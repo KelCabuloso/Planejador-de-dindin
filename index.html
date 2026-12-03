@@ -661,8 +661,11 @@ try {
   const p = JSON.parse(localStorage.getItem('planejador-financeiro-v1-prefs'));
   const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const effDark = p && p.theme === 'dark' ? true : (p && p.theme === 'light' ? false : sysDark);
+  const effColor = effDark ? '#17181b' : '#f3f6fc';
+  document.documentElement.style.colorScheme = effDark ? 'dark' : 'light';
+  document.documentElement.style.backgroundColor = effColor;
   const tc = document.getElementById('metaThemeColor');
-  if (tc) tc.setAttribute('content', effDark ? '#17181b' : '#f3f6fc');
+  if (tc) tc.setAttribute('content', effColor);
   if (p && (p.theme === 'light' || p.theme === 'dark')) {
     document.documentElement.setAttribute('data-theme', p.theme);
   }
@@ -1900,8 +1903,18 @@ function syncStatusBarTheme(mode){
   const m = (mode === 'light' || mode === 'dark') ? mode : 'system';
   const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const isDark = m === 'dark' || (m === 'system' && sysDark);
-  const tc = $('metaThemeColor');
-  if (tc) tc.setAttribute('content', isDark ? '#17181b' : '#f3f6fc');
+  const color = isDark ? '#17181b' : '#f3f6fc';
+
+  document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+  document.documentElement.style.backgroundColor = color;
+
+  const oldMeta = $('metaThemeColor');
+  if (oldMeta) oldMeta.remove();
+  const meta = document.createElement('meta');
+  meta.name = 'theme-color';
+  meta.id = 'metaThemeColor';
+  meta.content = color;
+  document.head.appendChild(meta);
 }
 
 function applyTheme(mode){
@@ -1939,49 +1952,7 @@ document.querySelectorAll('[data-theme-val]').forEach(btn => {
   btn.onclick = () => {
     prefs.theme = btn.dataset.themeVal;
     savePrefs();
-    function applyReduceMotion(enabled){
-  const on = !!enabled;
-  if (on) document.documentElement.setAttribute('data-reduce-motion', 'true');
-  else document.documentElement.removeAttribute('data-reduce-motion');
-  const cb = $('optReduceMotion');
-  if (cb) cb.checked = on;
-}
-
-$('optReduceMotion').onchange = e => {
-  prefs.reduceMotion = e.target.checked;
-  savePrefs();
-  applyReduceMotion(prefs.reduceMotion);
-};
-
-/* ---------- modal "O que foi adicionado" ---------- */
-const whatsNewModal = $('whatsNewModal');
-function openWhatsNew(){
-  toggleSettings(false);
-  whatsNewModal.classList.add('show');
-}
-function closeWhatsNew(){
-  whatsNewModal.classList.remove('show');
-}
-
-$('openWhatsNew').onclick = openWhatsNew;
-$('closeWhatsNew').onclick = closeWhatsNew;
-$('closeWhatsNewBtn').onclick = closeWhatsNew;
-whatsNewModal.onclick = e => { if (e.target === whatsNewModal) closeWhatsNew(); };
-$('loadSample').onclick = () => { toggleSettings(false); loadSampleData(); };
-$('wnSampleBtn').onclick = () => { closeWhatsNew(); loadSampleData(); };
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    if (whatsNewModal.classList.contains('show')) return closeWhatsNew();
-    if (editing) {
-      const activeCard = document.querySelector('.card.editing');
-      if (activeCard) closePanel(activeCard.id);
-    }
-  }
-});
-
-applyTheme(prefs.theme);
-applyReduceMotion(prefs.reduceMotion);
+    applyTheme(prefs.theme);
   };
 });
 
