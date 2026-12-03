@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" id="metaThemeColor" content="#f3f6fc">
-<title>Planejador do mês</title>
+<title>DinDin</title>
+<link rel="icon" id="faviconLink" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%23f1f4f9%22/%3E%3Cg%20transform%3D%22translate%2817.78%2C%208%29%20scale%280.748%29%22%20fill%3D%22%235a6068%22%3E%3Cpolygon%20points%3D%2216.18%2017.8%2020.49%2023.14%2021.82%2013.08%2016.18%2017.8%22/%3E%3Cpolygon%20points%3D%2229.73%2029.97%2029.73%2043.21%2035.94%2042%2035.1%2030.32%2029.73%2029.97%22/%3E%3Cpolygon%20points%3D%2221.79%2044.75%2024.26%2044.27%2025.24%2029.68%2023.02%2029.54%2021.79%2044.75%22/%3E%3Cpath%20d%3D%22M40.15%2C23.16l-2.99-.1%2C3-11.53-6.43-3.82-1.5-.43V0h-11.21l-.77%2C5.87-14.72%2C10.43%2C10.44%2C15.28.88.06-1.05%2C7.95-3.75-4.3L0%2C43.15l13.9%2C10.88-.83%2C6.28%2C9.65%2C3.87.15-1.86h9.36v-9.34l12.2-5.52L40.15%2C23.16ZM29.73%2C51.37v8.45h-6.52l.38-5.67-2.66%2C1.21-.43%2C5.24-4.7-1.89.76-5.77-12.27-9.61%2C7.31-4.76%2C5.96%2C6.83%2C2.12-16.08-2.33-.15-8.37-12.25%2C13.6-9.64.64-4.78h1.99l-.43%2C5.23%2C1.91.55.39-5.78h2.65v6.66l3%2C.86%2C4.54%2C2.7-1.66%2C6.38-5.88-3.88v10.1l8.31.27%2C3.59%2C20.4L29.73%2C51.37Z%22/%3E%3Cpolygon%20points%3D%2223.38%2025.12%2025.55%2025.19%2026.37%2013%2024.46%2011.74%2023.38%2025.12%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" id="appleTouchIcon">
 <style>
 :root{
   --bg:#f3f6fc; --bg2:#fafbfd; --surface:#fff; --s2:#f1f4f9; --text:#1f2125; --muted:#5a6068;
@@ -46,7 +48,12 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);box-shadow:var(--sh)}
 .bar{max-width:1360px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:6px}
 .bar h1{font-size:20px;font-weight:500;margin:0 auto 0 0;display:flex;align-items:center;gap:10px}
-.logo{width:34px;height:34px;border-radius:12px;background:var(--btn);color:var(--onbtn);display:grid;place-items:center;font-size:13px;font-weight:700}
+.logo{width:34px;height:34px;border-radius:12px;background:var(--s2);color:var(--muted);display:grid;place-items:center;flex-shrink:0;transition:background .2s,color .2s}
+.logo svg{width:17px;height:24px;fill:currentColor;display:block}
+:root[data-theme="dark"] .logo{color:var(--green)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .logo{color:var(--green)}
+}
 .nav{display:flex;align-items:center;background:var(--s2);border-radius:999px;padding:2px}
 .month{min-width:150px;text-align:center;font-weight:500;text-transform:capitalize}
 .sep{width:8px}
@@ -381,7 +388,7 @@ li.menu-open .item-menu{opacity:1;transform:translateY(0) scale(1);pointer-event
 #toast:empty{display:none}
 .tbtn{color:#8ab4f8;font-weight:500;padding:8px 14px;border-radius:999px;min-height:40px}
 .tbtn:hover{background:rgba(138,180,248,.16)}
-@media (max-width:560px){.bar h1 span:last-child{display:none}.month{min-width:110px}}
+@media (max-width:560px){.month{min-width:110px}}
 
 /* Ajustes exclusivos para celular (<= 680px): não afeta desktop nem tablet */
 @media (max-width:680px){
@@ -436,8 +443,9 @@ li.menu-open .item-menu{opacity:1;transform:translateY(0) scale(1);pointer-event
     order:2;
     margin:0 auto 0 2px;
   }
-  .bar h1 span:last-child{
-    display:none;
+  .bar h1{
+    font-size:18.5px;
+    gap:8px;
   }
   #undo{
     order:3;
@@ -691,7 +699,7 @@ try {
 <body>
 <header>
   <div class="bar">
-    <h1><span class="logo">R$</span><span>Planejador do mês</span></h1>
+    <h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 44.43 64.18"><polygon points="16.18 17.8 20.49 23.14 21.82 13.08 16.18 17.8"/><polygon points="29.73 29.97 29.73 43.21 35.94 42 35.1 30.32 29.73 29.97"/><polygon points="21.79 44.75 24.26 44.27 25.24 29.68 23.02 29.54 21.79 44.75"/><path d="M40.15,23.16l-2.99-.1,3-11.53-6.43-3.82-1.5-.43V0h-11.21l-.77,5.87-14.72,10.43,10.44,15.28.88.06-1.05,7.95-3.75-4.3L0,43.15l13.9,10.88-.83,6.28,9.65,3.87.15-1.86h9.36v-9.34l12.2-5.52L40.15,23.16ZM29.73,51.37v8.45h-6.52l.38-5.67-2.66,1.21-.43,5.24-4.7-1.89.76-5.77-12.27-9.61,7.31-4.76,5.96,6.83,2.12-16.08-2.33-.15-8.37-12.25,13.6-9.64.64-4.78h1.99l-.43,5.23,1.91.55.39-5.78h2.65v6.66l3,.86,4.54,2.7-1.66,6.38-5.88-3.88v10.1l8.31.27,3.59,20.4L29.73,51.37Z"/><polygon points="23.38 25.12 25.55 25.19 26.37 13 24.46 11.74 23.38 25.12"/></svg></span><span>DinDin</span></h1>
     <button class="icon" id="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" disabled><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
     <button class="icon" id="redo" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer" disabled><svg viewBox="0 0 24 24"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg></button>
     <div class="sep"></div>
@@ -1030,9 +1038,9 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.0 · Atualização</span>
+        <span class="wn-ver">Versão 2.1 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
-        <p>Novos recursos e melhorias do seu planejador financeiro.</p>
+        <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
       <button type="button" class="icon" id="closeWhatsNew" title="Fechar" aria-label="Fechar novidades">✕</button>
     </div>
@@ -1040,22 +1048,22 @@ try {
       <div class="wn-item">
         <div class="wn-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
         <div class="wn-txt">
-          <b>Calendário anual no cabeçalho</b>
-          <span>Clique no ícone de calendário ao lado do mês para saltar rapidamente entre qualquer mês e ano, com indicadores nos meses que já têm lançamentos.</span>
+          <b>Navegação rápida por mês e ano</b>
+          <span>No celular, toque direto no nome do mês centralizado abaixo do topo para abrir o calendário anual. No computador, use o ícone de calendário ao lado do mês.</span>
         </div>
       </div>
       <div class="wn-item">
-        <div class="wn-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+        <div class="wn-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></div>
         <div class="wn-txt">
-          <b>Menu de configurações e temas</b>
-          <span>Alterne entre modo Claro, Escuro ou Sistema, ative "Diminuir animações", puxe itens do mês anterior ou gerencie seus backups em um só lugar.</span>
+          <b>Visual mais limpo e menu de 3 pontinhos nos itens</b>
+          <span>Os lançamentos exibem o nome completo sem cortes e contam com um menu discreto (⋮) para editar ou excluir cada item com mais facilidade.</span>
         </div>
       </div>
       <div class="wn-item">
-        <div class="wn-ico"><svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+        <div class="wn-ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div>
         <div class="wn-txt">
-          <b>Lixeira de 7 dias</b>
-          <span>Apagou um registro sem querer? O botão no canto inferior esquerdo guarda itens excluídos por 7 dias para restauração com um clique.</span>
+          <b>Menu superior organizado e "Pagos no fim" automático</b>
+          <span>No celular, a Lixeira de 7 dias, os temas (Claro, Escuro ou Sistema) e a opção "Pagos no fim" (ativada por padrão) ficam reunidos no menu superior esquerdo.</span>
         </div>
       </div>
       <div class="wn-item">
@@ -1066,7 +1074,7 @@ try {
         </div>
       </div>
       <div class="wn-tip">
-        <b>Dica importante:</b> Seus dados ficam salvos localmente neste navegador. Se abrir o arquivo pelo navegador interno do WhatsApp/Instagram ou trocar de aparelho, use <b>Exportar backup</b> para não perder nada.
+        <b>Dica importante:</b> Seus dados ficam salvos localmente neste navegador. Se abrir o link pelo navegador interno do WhatsApp/Instagram ou trocar de aparelho, use <b>Exportar backup</b> para não perder nada.
       </div>
     </div>
     <div class="wn-foot">
@@ -2005,7 +2013,32 @@ function syncStatusBarTheme(mode){
   meta.id = 'metaThemeColor';
   meta.content = color;
   document.head.appendChild(meta);
+
+  const favBg = isDark ? '#27282c' : '#f1f4f9';
+  const favFg = isDark ? '#81c995' : '#5a6068';
+  const favSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${favBg}"/><g transform="translate(17.78, 8) scale(0.748)" fill="${favFg}"><polygon points="16.18 17.8 20.49 23.14 21.82 13.08 16.18 17.8"/><polygon points="29.73 29.97 29.73 43.21 35.94 42 35.1 30.32 29.73 29.97"/><polygon points="21.79 44.75 24.26 44.27 25.24 29.68 23.02 29.54 21.79 44.75"/><path d="M40.15,23.16l-2.99-.1,3-11.53-6.43-3.82-1.5-.43V0h-11.21l-.77,5.87-14.72,10.43,10.44,15.28.88.06-1.05,7.95-3.75-4.3L0,43.15l13.9,10.88-.83,6.28,9.65,3.87.15-1.86h9.36v-9.34l12.2-5.52L40.15,23.16ZM29.73,51.37v8.45h-6.52l.38-5.67-2.66,1.21-.43,5.24-4.7-1.89.76-5.77-12.27-9.61,7.31-4.76,5.96,6.83,2.12-16.08-2.33-.15-8.37-12.25,13.6-9.64.64-4.78h1.99l-.43,5.23,1.91.55.39-5.78h2.65v6.66l3,.86,4.54,2.7-1.66,6.38-5.88-3.88v10.1l8.31.27,3.59,20.4L29.73,51.37Z"/><polygon points="23.38 25.12 25.55 25.19 26.37 13 24.46 11.74 23.38 25.12"/></g></svg>`;
+  const favLink = $('faviconLink');
+  if (favLink) favLink.href = 'data:image/svg+xml,' + encodeURIComponent(favSvg);
 }
+
+(function buildAppleTouchIcon(){
+  try {
+    const c = document.createElement('canvas');
+    c.width = 180; c.height = 180;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = '#17181b';
+    ctx.fillRect(0, 0, 180, 180);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 64 64"><g transform="translate(17.78, 8) scale(0.748)" fill="#81c995"><polygon points="16.18 17.8 20.49 23.14 21.82 13.08 16.18 17.8"/><polygon points="29.73 29.97 29.73 43.21 35.94 42 35.1 30.32 29.73 29.97"/><polygon points="21.79 44.75 24.26 44.27 25.24 29.68 23.02 29.54 21.79 44.75"/><path d="M40.15,23.16l-2.99-.1,3-11.53-6.43-3.82-1.5-.43V0h-11.21l-.77,5.87-14.72,10.43,10.44,15.28.88.06-1.05,7.95-3.75-4.3L0,43.15l13.9,10.88-.83,6.28,9.65,3.87.15-1.86h9.36v-9.34l12.2-5.52L40.15,23.16ZM29.73,51.37v8.45h-6.52l.38-5.67-2.66,1.21-.43,5.24-4.7-1.89.76-5.77-12.27-9.61,7.31-4.76,5.96,6.83,2.12-16.08-2.33-.15-8.37-12.25,13.6-9.64.64-4.78h1.99l-.43,5.23,1.91.55.39-5.78h2.65v6.66l3,.86,4.54,2.7-1.66,6.38-5.88-3.88v10.1l8.31.27,3.59,20.4L29.73,51.37Z"/><polygon points="23.38 25.12 25.55 25.19 26.37 13 24.46 11.74 23.38 25.12"/></g></svg>`;
+    const img = new Image();
+    img.onload = () => {
+      ctx.drawImage(img, 0, 0, 180, 180);
+      const link = $('appleTouchIcon');
+      if (link) link.href = c.toDataURL('image/png');
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  } catch(_) {}
+})();
 
 function applyTheme(mode){
   const m = (mode === 'light' || mode === 'dark') ? mode : 'system';
