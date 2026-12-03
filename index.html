@@ -1625,7 +1625,15 @@ forms.forEach(f => {
       }
     }, id ? 'Alterações salvas' : (kind === 'in' ? 'Entrada adicionada' : 'Gasto adicionado'), true);
 
-    f.desc.focus();
+    if (window.matchMedia && window.matchMedia('(max-width: 680px)').matches) {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      f.querySelectorAll('input, select').forEach(el => el.blur());
+      closePanel(kind === 'in' ? 'cardIn' : 'cardOut');
+    } else {
+      f.desc.focus();
+    }
   };
 });
 
