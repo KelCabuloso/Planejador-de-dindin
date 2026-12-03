@@ -305,6 +305,8 @@ li .icon{width:34px;height:34px;font-size:15px;flex-shrink:0}
 .wn-tip{padding:11px 14px;border-radius:14px;background:var(--abg);color:var(--amber);font-size:12.5px;line-height:1.45}
 .wn-foot{padding:12px 20px 16px;border-top:1px solid var(--s2);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .new-pill{margin-left:auto;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--pbg);color:var(--primary)}
+.new-pill:empty{display:none}
+.mob-only-item{display:none}
 
 /* Modal da Lixeira (7 dias) */
 .trash-modal-box{background:var(--surface);color:var(--text);border-radius:26px;box-shadow:0 20px 48px rgba(0,0,0,.28);
@@ -431,41 +433,83 @@ li .icon{width:34px;height:34px;font-size:15px;flex-shrink:0}
     display:none;
   }
 
-  /* Barra logo abaixo do cabeçalho: controles de calendário à esquerda e "Pagos no fim" à direita */
+  /* Esconde lixeira flutuante da home e exibe dentro do menu de 3 linhas no mobile */
+  .trash-fab{
+    display:none;
+  }
+  .mob-only-item{
+    display:flex;
+  }
+
+  /* Barra logo abaixo do cabeçalho: pílula larga do mês centralizada e "Pagos no fim" alinhado à direita */
   .mob-top-bar{
     display:flex;
-    align-items:center;
-    justify-content:space-between;
-    flex-wrap:wrap;
-    gap:8px;
+    flex-direction:column;
+    align-items:stretch;
+    gap:10px;
     padding:2px 4px 12px;
     position:relative;
     z-index:4;
   }
   .mob-cal-slot{
+    position:relative;
     display:flex;
     align-items:center;
-    gap:4px;
-    min-width:0;
+    justify-content:center;
+    width:100%;
+  }
+  .mob-cal-slot #btnCal{
+    display:none;
   }
   .mob-cal-slot .nav{
     background:var(--surface);
-    box-shadow:0 1px 2px rgba(60,64,67,.08);
+    box-shadow:0 1px 3px rgba(60,64,67,.1);
+    padding:3px 6px;
+    min-width:min(310px, 100%);
+    justify-content:space-between;
   }
   .mob-cal-slot .month{
-    min-width:112px;
-    font-size:14px;
+    flex:1;
+    min-width:150px;
+    font-size:15px;
+    padding:6px 10px;
+    border-radius:999px;
+    cursor:pointer;
+    user-select:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    transition:background .15s,color .15s;
+  }
+  .mob-cal-slot .month::after{
+    content:"▾";
+    font-size:12px;
+    color:var(--muted);
+  }
+  .mob-cal-slot .month:active{
+    background:var(--pbg);
+    color:var(--primary);
   }
   .mob-cal-slot .icon{
     width:38px;
     height:38px;
   }
+  .mob-cal-slot .cal-wrap{
+    position:static;
+  }
   .mob-cal-slot .cal-menu{
-    left:0;
+    left:50%;
     right:auto;
-    transform-origin:top left;
+    top:calc(100% + 6px);
+    transform:translateX(-50%) translateY(-8px) scale(.96);
+    transform-origin:top center;
+  }
+  .mob-cal-slot .cal-menu.open{
+    transform:translateX(-50%) translateY(0) scale(1);
   }
   .mob-top-bar .tog-wrap{
+    align-self:flex-end;
     font-size:12.5px;
     color:var(--text);
   }
@@ -706,6 +750,11 @@ try {
           <span>Carregar exemplo</span>
         </button>
         <div class="s-sep"></div>
+        <button type="button" class="s-item mob-only-item" id="openTrashMenu" role="menuitem">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Lixeira</span>
+          <span class="new-pill" id="trashMenuCount"></span>
+        </button>
         <button type="button" class="s-item" id="openWhatsNew" role="menuitem">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
           <span>O que foi adicionado</span>
@@ -1642,8 +1691,11 @@ function loadSampleData(){
 /* ---------- lixeira (últimos 7 dias) ---------- */
 function updateTrashBadge(){
   trash = pruneTrash(trash);
+  const countTxt = trash.length ? String(trash.length) : '';
   const badge = $('trashCount');
-  if (badge) badge.textContent = trash.length ? String(trash.length) : '';
+  if (badge) badge.textContent = countTxt;
+  const menuBadge = $('trashMenuCount');
+  if (menuBadge) menuBadge.textContent = countTxt;
 }
 
 function formatDeletedWhen(ts){
@@ -1735,6 +1787,10 @@ function closeTrashModal(){
 }
 
 $('openTrash').onclick = openTrashModal;
+if ($('openTrashMenu')) $('openTrashMenu').onclick = () => {
+  toggleSettings(false);
+  openTrashModal();
+};
 $('closeTrash').onclick = closeTrashModal;
 $('closeTrashBtn').onclick = closeTrashModal;
 $('trashModal').onclick = e => { if (e.target === $('trashModal')) closeTrashModal(); };
@@ -1815,6 +1871,11 @@ btnCal.onclick = e => {
   e.stopPropagation();
   toggleCalMenu();
 };
+$('month').onclick = e => {
+  if (!window.matchMedia('(max-width: 680px)').matches) return;
+  e.stopPropagation();
+  toggleCalMenu();
+};
 $('calPrevY').onclick = () => { calYear--; renderCalMenu(); };
 $('calNextY').onclick = () => { calYear++; renderCalMenu(); };
 $('calToday').onclick = () => {
@@ -1823,7 +1884,7 @@ $('calToday').onclick = () => {
 };
 
 document.addEventListener('pointerdown', e => {
-  if (calMenu.classList.contains('open') && !e.target.closest('.cal-wrap')) {
+  if (calMenu.classList.contains('open') && !e.target.closest('.cal-wrap') && !e.target.closest('#month')) {
     toggleCalMenu(false);
   }
 });
