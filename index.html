@@ -180,14 +180,30 @@ li.done .desc-txt,li.done .val{text-decoration:line-through;color:var(--muted)}
 li.done .pill{opacity:.65}
 li.late .txt small{color:var(--red);font-weight:500}
 
-/* Botões de editar/excluir só ocupam espaço no hover/foco no desktop */
-li .actions{display:flex;align-items:center;gap:2px;flex-shrink:0}
+/* Botão de 3 pontinhos verticais e menuzinho de Editar/Excluir */
+li .actions{position:relative;display:flex;align-items:center;flex-shrink:0}
+li.menu-open{z-index:12}
 @media (hover:hover){
   li .actions{width:0;overflow:hidden;opacity:0;transition:width .18s ease,opacity .15s ease}
-  li:hover .actions,li:focus-within .actions,li.edit .actions{width:70px;opacity:1}
+  li:hover .actions,li:focus-within .actions,li.edit .actions,li.menu-open .actions{width:38px;opacity:1;overflow:visible}
 }
-li .icon{width:34px;height:34px;font-size:15px;flex-shrink:0}
-@media (pointer:coarse){li .icon{width:42px;height:42px}.icon{width:44px;height:44px}}
+li .more-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--muted);transition:background .15s,color .15s}
+li .more-btn:hover,li.menu-open .more-btn{background:var(--pbg);color:var(--primary)}
+li .more-btn svg{width:19px;height:19px;fill:currentColor}
+.item-menu{position:absolute;top:calc(100% + 4px);right:0;z-index:18;min-width:144px;
+  background:var(--surface);color:var(--text);border-radius:16px;padding:6px;
+  box-shadow:0 8px 24px rgba(0,0,0,.2),0 2px 6px rgba(0,0,0,.08);
+  border:1px solid color-mix(in srgb,var(--s2) 85%,var(--text) 8%);
+  opacity:0;transform:translateY(-6px) scale(.95);transform-origin:top right;pointer-events:none;
+  transition:opacity .15s ease,transform .18s cubic-bezier(.22,1,.36,1)}
+li.menu-open .item-menu{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.item-menu button{width:100%;display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:11px;
+  font-size:13.5px;font-weight:500;color:var(--text);text-align:left;transition:background .15s,color .15s}
+.item-menu button:hover{background:var(--pbg);color:var(--primary)}
+.item-menu button.del-opt{color:var(--red)}
+.item-menu button.del-opt:hover{background:color-mix(in srgb,var(--red) 12%,transparent)}
+.item-menu svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+@media (pointer:coarse){li .more-btn{width:40px;height:40px}.icon{width:44px;height:44px}}
 
 .empty{padding:30px 16px;text-align:center;color:var(--muted)}
 .empty svg{width:44px;height:44px;fill:var(--primary);opacity:.55;display:block;margin:0 auto 8px}
@@ -306,7 +322,7 @@ li .icon{width:34px;height:34px;font-size:15px;flex-shrink:0}
 .wn-foot{padding:12px 20px 16px;border-top:1px solid var(--s2);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .new-pill{margin-left:auto;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--pbg);color:var(--primary)}
 .new-pill:empty{display:none}
-.mob-only-item{display:none}
+.mob-only-item,.mob-only-tog{display:none}
 
 /* Modal da Lixeira (7 dias) */
 .trash-modal-box{background:var(--surface);color:var(--text);border-radius:26px;box-shadow:0 20px 48px rgba(0,0,0,.28);
@@ -437,7 +453,8 @@ li .icon{width:34px;height:34px;font-size:15px;flex-shrink:0}
   .trash-fab{
     display:none;
   }
-  .mob-only-item{
+  .mob-only-item,
+  .mob-only-tog{
     display:flex;
   }
 
@@ -593,14 +610,14 @@ li .icon{width:34px;height:34px;font-size:15px;flex-shrink:0}
     }
   }
 
-  /* Itens das listas em 2 linhas no mobile: linha 1 com o nome completo; linha 2 com data, tag, valor e ações */
+  /* Itens das listas em 2 linhas no mobile com os 3 pontinhos verticais centralizados na altura do item */
   ul li{
     display:grid;
-    grid-template-columns:40px minmax(0,1fr) auto auto auto;
+    grid-template-columns:40px minmax(0,1fr) auto auto 36px;
     grid-template-rows:auto auto;
     align-items:center;
     gap:3px 6px;
-    padding:9px 8px 9px 2px;
+    padding:9px 6px 9px 2px;
     min-height:66px;
   }
   ul li .chk{
@@ -615,12 +632,12 @@ li .icon{width:34px;height:34px;font-size:15px;flex-shrink:0}
     display:contents;
   }
   ul li .desc-txt{
-    grid-column:2 / -1;
+    grid-column:2 / 5;
     grid-row:1;
     font-weight:500;
     font-size:15px;
     line-height:1.3;
-    padding-right:4px;
+    padding-right:2px;
   }
   ul li small{
     grid-column:2;
@@ -645,13 +662,13 @@ li .icon{width:34px;height:34px;font-size:15px;flex-shrink:0}
   }
   ul li .actions{
     grid-column:5;
-    grid-row:2;
-    gap:0;
+    grid-row:1 / span 2;
+    align-self:center;
+    justify-self:center;
   }
-  ul li .icon{
-    width:34px;
-    height:34px;
-    font-size:15px;
+  ul li .more-btn{
+    width:36px;
+    height:36px;
   }
 }
 
@@ -734,6 +751,16 @@ try {
             <span class="tog-track"><span class="tog-thumb"></span></span>
           </span>
         </label>
+        <label class="s-tog-row mob-only-tog" title="Enviar itens já recebidos e pagos para o fim das listas">
+          <span class="s-tog-lbl">
+            <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>
+            <span>Pagos no fim</span>
+          </span>
+          <span class="tog-wrap" style="margin-left:0">
+            <input type="checkbox" id="mobAllEnd">
+            <span class="tog-track"><span class="tog-thumb"></span></span>
+          </span>
+        </label>
         <div class="s-sep"></div>
         <div class="s-sec-title">Dados e Mês</div>
         <button type="button" class="s-item" id="copy" role="menuitem">
@@ -772,11 +799,6 @@ try {
 <main>
 <div class="mob-top-bar" id="mobTopBar">
   <div class="mob-cal-slot" id="mobCalSlot"></div>
-  <label class="tog-wrap" title="Enviar itens já recebidos e pagos para o fim das listas">
-    <input type="checkbox" id="mobAllEnd">
-    <span class="tog-track"><span class="tog-thumb"></span></span>
-    <span>Pagos no fim</span>
-  </label>
 </div>
 <div class="cols">
 
@@ -1078,13 +1100,17 @@ const norm = arr => {
 };
 function mk(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-let items = [], prefs = {inEnd:false, outEnd:false, theme:'system', reduceMotion:false}, trash = [];
+const isMobileDefault = window.matchMedia && window.matchMedia('(max-width: 680px)').matches;
+let items = [], prefs = {inEnd:isMobileDefault, outEnd:isMobileDefault, theme:'system', reduceMotion:false}, trash = [];
 const pruneTrash = arr => {
   const cutoff = Date.now() - SEVEN_DAYS_MS;
   return (Array.isArray(arr) ? arr : []).filter(x => x && typeof x.deletedAt === 'number' && x.deletedAt >= cutoff);
 };
 try { items = norm(JSON.parse(localStorage.getItem(KEY)) || []); } catch(e) {}
-try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PKEY))); } catch(e) {}
+try {
+  const savedPrefs = JSON.parse(localStorage.getItem(PKEY));
+  if (savedPrefs && typeof savedPrefs === 'object') prefs = Object.assign(prefs, savedPrefs);
+} catch(e) {}
 try { trash = pruneTrash(JSON.parse(localStorage.getItem(TKEY)) || []); } catch(e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch(e) {} };
 const savePrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch(e) {} };
@@ -1316,6 +1342,20 @@ const ICON = {
   out:'M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z'
 };
 
+function closeItemMenus(){
+  document.querySelectorAll('li.menu-open').forEach(el => {
+    el.classList.remove('menu-open');
+    const b = el.querySelector('.more-btn');
+    if (b) b.setAttribute('aria-expanded', 'false');
+  });
+}
+document.addEventListener('pointerdown', e => {
+  if (!e.target.closest('li .actions')) closeItemMenus();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeItemMenus();
+});
+
 function renderList(kind, ul){
   let list = monthItems(kind);
   if (kind === 'out' && filter !== 'all') list = list.filter(i => i.type === filter);
@@ -1384,13 +1424,37 @@ function renderList(kind, ul){
 
     const [,m,d] = i.date.split('-');
     const status = i.paid ? (kind === 'in' ? ' · recebido' : ' · pago') : (late ? ' · atrasado' : '');
-    txt.append(titleRow, mk('small','', 'dia ' + d + '/' + m + status));
+    txt.append(titleRow, mk('small','', d + '/' + m + status));
 
     const actions = mk('div','actions');
-    const ed = mk('button','icon','✎'); ed.title = 'Editar'; ed.setAttribute('aria-label','Editar ' + i.desc);
-    ed.onclick = () => startEdit(i);
-    const del = mk('button','icon','✕'); del.title = 'Excluir'; del.setAttribute('aria-label','Excluir ' + i.desc);
-    del.onclick = () => {
+    const moreBtn = mk('button','more-btn');
+    moreBtn.type = 'button';
+    moreBtn.title = 'Mais opções';
+    moreBtn.setAttribute('aria-label', 'Opções para ' + i.desc);
+    moreBtn.setAttribute('aria-haspopup', 'menu');
+    moreBtn.setAttribute('aria-expanded', 'false');
+    moreBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+
+    const menu = mk('div','item-menu');
+    menu.setAttribute('role','menu');
+
+    const ed = mk('button','');
+    ed.type = 'button';
+    ed.setAttribute('role','menuitem');
+    ed.innerHTML = '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>Editar</span>';
+    ed.onclick = e => {
+      e.stopPropagation();
+      closeItemMenus();
+      startEdit(i);
+    };
+
+    const del = mk('button','del-opt');
+    del.type = 'button';
+    del.setAttribute('role','menuitem');
+    del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Excluir</span>';
+    del.onclick = e => {
+      e.stopPropagation();
+      closeItemMenus();
       cancelPendingSettle(i.id);
       if (editing === i.id) { resetForms(); closePanel(i.kind === 'in' ? 'cardIn' : 'cardOut'); }
       const run = () => {
@@ -1401,7 +1465,19 @@ function renderList(kind, ul){
       li.style.height = li.offsetHeight + 'px'; li.offsetHeight;
       li.classList.add('removing'); setTimeout(run, 230);
     };
-    actions.append(ed, del);
+
+    moreBtn.onclick = e => {
+      e.stopPropagation();
+      const willOpen = !li.classList.contains('menu-open');
+      closeItemMenus();
+      if (willOpen) {
+        li.classList.add('menu-open');
+        moreBtn.setAttribute('aria-expanded', 'true');
+      }
+    };
+
+    menu.append(ed, del);
+    actions.append(moreBtn, menu);
 
     li.append(chk, txt, mk('div','val', brl(i.val)), actions);
     ul.append(li);
