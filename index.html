@@ -525,11 +525,6 @@ li.menu-open .item-menu{opacity:1;transform:translateY(0) scale(1);pointer-event
   .mob-cal-slot .cal-menu.open{
     transform:translateX(-50%) translateY(0) scale(1);
   }
-  .mob-top-bar .tog-wrap{
-    align-self:flex-end;
-    font-size:12.5px;
-    color:var(--text);
-  }
 
   /* Unifica cabeçalho de preenchimento + filtros + lista no mesmo quadro visual */
   .cols{
@@ -539,6 +534,7 @@ li.menu-open .item-menu{opacity:1;transform:translateY(0) scale(1);pointer-event
     gap:0;
     border-radius:24px;
     box-shadow:var(--sh);
+    overflow-anchor:none;
   }
   .col-stack .card{
     box-shadow:none;
@@ -1630,7 +1626,17 @@ forms.forEach(f => {
         document.activeElement.blur();
       }
       f.querySelectorAll('input, select').forEach(el => el.blur());
-      closePanel(kind === 'in' ? 'cardIn' : 'cardOut');
+      const targetCardId = kind === 'in' ? 'cardIn' : 'cardOut';
+      closePanel(targetCardId);
+      requestAnimationFrame(() => {
+        const cardEl = $(targetCardId);
+        const headerEl = document.querySelector('header');
+        if (cardEl) {
+          const offset = (headerEl ? headerEl.offsetHeight : 56) + 12;
+          const top = cardEl.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top: Math.max(0, top), behavior: prefs.reduceMotion ? 'auto' : 'smooth' });
+        }
+      });
     } else {
       f.desc.focus();
     }
