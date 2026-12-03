@@ -55,6 +55,7 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--surfac
 .icon:active:not(:disabled){transform:scale(.92)}
 .icon:disabled{opacity:.35;cursor:default}
 .icon svg{width:20px;height:20px;fill:currentColor}
+.ico-menu{display:none;stroke:currentColor;stroke-width:2.3;fill:none!important;stroke-linecap:round}
 main{max-width:1360px;margin:20px auto;padding:0 16px 115px}
 
 /* Colunas independentes + proporção equilibrada entre listas e resumo */
@@ -372,15 +373,97 @@ li .icon{width:34px;height:34px;font-size:15px;flex-shrink:0}
   input, select {
     font-size: 16px;
   }
+  form{
+    width:100%;
+    min-width:0;
+  }
+  .f-val, .f-date{
+    flex:1 1 calc(50% - 5px);
+    min-width:0;
+    max-width:calc(50% - 5px);
+  }
+  input[type="date"]{
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    height:42px;
+    min-height:42px;
+    padding:0 8px;
+    display:block;
+    overflow:hidden;
+  }
   main{
     margin-top:12px;
   }
-  /* Barra superior mobile com toggle global "Pagos no fim" */
+  /* Cabeçalho mobile limpo: [☰] [R$] à esquerda e [Desfazer] [Refazer] à direita */
+  .bar{
+    padding:8px 12px;
+    gap:6px;
+  }
+  .settings-wrap{
+    order:1;
+  }
+  #btnSettings .ico-gear{
+    display:none;
+  }
+  #btnSettings .ico-menu{
+    display:block;
+  }
+  .settings-menu{
+    left:0;
+    right:auto;
+    transform-origin:top left;
+  }
+  .bar h1{
+    order:2;
+    margin:0 auto 0 2px;
+  }
+  .bar h1 span:last-child{
+    display:none;
+  }
+  #undo{
+    order:3;
+  }
+  #redo{
+    order:4;
+  }
+  .bar .sep{
+    display:none;
+  }
+
+  /* Barra logo abaixo do cabeçalho: controles de calendário à esquerda e "Pagos no fim" à direita */
   .mob-top-bar{
     display:flex;
     align-items:center;
-    justify-content:flex-end;
-    padding:0 6px 10px;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:2px 4px 12px;
+    position:relative;
+    z-index:4;
+  }
+  .mob-cal-slot{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    min-width:0;
+  }
+  .mob-cal-slot .nav{
+    background:var(--surface);
+    box-shadow:0 1px 2px rgba(60,64,67,.08);
+  }
+  .mob-cal-slot .month{
+    min-width:112px;
+    font-size:14px;
+  }
+  .mob-cal-slot .icon{
+    width:38px;
+    height:38px;
+  }
+  .mob-cal-slot .cal-menu{
+    left:0;
+    right:auto;
+    transform-origin:top left;
   }
   .mob-top-bar .tog-wrap{
     font-size:12.5px;
@@ -575,7 +658,8 @@ try {
     </div>
     <div class="settings-wrap">
       <button class="icon" id="btnSettings" title="Configurações" aria-label="Abrir configurações" aria-expanded="false" aria-haspopup="true">
-        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <svg class="ico-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <svg class="ico-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
       <div class="settings-menu" id="settingsMenu" role="menu">
         <div class="s-sec-title">Aparência</div>
@@ -634,7 +718,8 @@ try {
 </header>
 
 <main>
-<div class="mob-top-bar">
+<div class="mob-top-bar" id="mobTopBar">
+  <div class="mob-cal-slot" id="mobCalSlot"></div>
   <label class="tog-wrap" title="Enviar itens já recebidos e pagos para o fim das listas">
     <input type="checkbox" id="mobAllEnd">
     <span class="tog-track"><span class="tog-thumb"></span></span>
@@ -1916,6 +2001,32 @@ if (window.matchMedia('(max-width: 680px)').matches) {
     lastTouchEnd = nowTouch;
   }, { passive: false });
 }
+
+/* Move os controles do calendário para abaixo do cabeçalho apenas no mobile (<= 680px) */
+(function syncMobileHeaderLayout(){
+  const mq = window.matchMedia('(max-width: 680px)');
+  const bar = document.querySelector('header .bar');
+  const sep = bar ? bar.querySelector('.sep') : null;
+  const calWrap = document.querySelector('.cal-wrap');
+  const nav = document.querySelector('header .nav') || document.querySelector('.nav');
+  const mobSlot = $('mobCalSlot');
+  if (!bar || !calWrap || !nav || !mobSlot) return;
+
+  const applyLayout = isMobile => {
+    if (isMobile) {
+      if (calWrap.parentElement !== mobSlot) mobSlot.append(calWrap, nav);
+    } else {
+      if (calWrap.parentElement !== bar) {
+        if (sep && sep.nextSibling) bar.insertBefore(calWrap, sep.nextSibling);
+        else bar.append(calWrap);
+        bar.insertBefore(nav, calWrap.nextSibling);
+      }
+    }
+  };
+
+  applyLayout(mq.matches);
+  if (mq.addEventListener) mq.addEventListener('change', e => applyLayout(e.matches));
+})();
 
 updateTrashBadge();
 resetForms(); render();
