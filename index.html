@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Planejador do mês</title>
 <style>
 :root{
@@ -360,6 +360,77 @@ li .icon{width:34px;height:34px;font-size:15px;flex-shrink:0}
 .tbtn{color:#8ab4f8;font-weight:500;padding:8px 14px;border-radius:999px;min-height:40px}
 .tbtn:hover{background:rgba(138,180,248,.16)}
 @media (max-width:560px){.bar h1 span:last-child{display:none}.month{min-width:110px}}
+
+/* Ajustes exclusivos para celular (<= 680px): bloqueia zoom acidental e auto-zoom do Safari nos campos */
+@media (max-width:680px){
+  html, body, button, input, select, label, li, .card, .icon, .chipbtn, .btn, .btn-expand, .cal-m-btn {
+    touch-action: manipulation;
+  }
+  input, select {
+    font-size: 16px;
+  }
+  /* Itens das listas em 2 linhas no mobile: linha 1 com o nome completo; linha 2 com data, tag, valor e ações */
+  ul li{
+    display:grid;
+    grid-template-columns:40px minmax(0,1fr) auto auto auto;
+    grid-template-rows:auto auto;
+    align-items:center;
+    gap:3px 6px;
+    padding:9px 8px 9px 2px;
+    min-height:66px;
+  }
+  ul li .chk{
+    grid-column:1;
+    grid-row:1 / span 2;
+    width:40px;
+    height:40px;
+    align-self:center;
+  }
+  ul li .txt,
+  ul li .title-row{
+    display:contents;
+  }
+  ul li .desc-txt{
+    grid-column:2 / -1;
+    grid-row:1;
+    font-weight:500;
+    font-size:15px;
+    line-height:1.3;
+    padding-right:4px;
+  }
+  ul li small{
+    grid-column:2;
+    grid-row:2;
+    font-size:12px;
+    color:var(--muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  ul li .pill{
+    grid-column:3;
+    grid-row:2;
+    font-size:10.5px;
+    padding:1px 7px;
+  }
+  ul li .val{
+    grid-column:4;
+    grid-row:2;
+    font-size:14px;
+    padding-right:0;
+  }
+  ul li .actions{
+    grid-column:5;
+    grid-row:2;
+    gap:0;
+  }
+  ul li .icon{
+    width:34px;
+    height:34px;
+    font-size:15px;
+  }
+}
+
 </style>
 <script>
 try {
@@ -1698,6 +1769,19 @@ document.addEventListener('keydown', e => {
 
 applyTheme(prefs.theme);
 applyReduceMotion(prefs.reduceMotion);
+
+
+/* Bloqueio extra de zoom por duplo toque rápido no Safari iOS (apenas mobile <= 680px) */
+if (window.matchMedia('(max-width: 680px)').matches) {
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', e => {
+    const nowTouch = Date.now();
+    if (nowTouch - lastTouchEnd <= 300) {
+      e.preventDefault();
+    }
+    lastTouchEnd = nowTouch;
+  }, { passive: false });
+}
 
 updateTrashBadge();
 resetForms(); render();
