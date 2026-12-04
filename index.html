@@ -428,12 +428,33 @@ body.menu-locked{overflow:hidden}
   }
 }
 .chat-view.show{display:flex}
-body.chat-open{overflow:hidden!important;height:100dvh!important;overscroll-behavior:none!important}
+html:has(body.chat-open),body.chat-open{
+  background:#efeae2!important;
+  overflow:hidden!important;height:100dvh!important;overscroll-behavior:none!important;
+}
+:root[data-theme="dark"] html:has(body.chat-open),
+:root[data-theme="dark"] body.chat-open,
+html[data-theme="dark"]:has(body.chat-open){
+  background:#0b141a!important;
+}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]):has(body.chat-open),
+  :root:not([data-theme="light"]) body.chat-open{
+    background:#0b141a!important;
+  }
+}
 @media (max-width:680px){
   body.chat-open > header,
   body.chat-open > main,
   body.chat-open > .mob-tab-nav{display:none!important}
-  .chat-view{height:var(--vvh, 100dvh);bottom:auto}
+  .chat-view{
+    top:0;left:0;right:0;bottom:auto;
+    height:var(--vvh, 100dvh);
+    will-change:height,transform;
+  }
+  .chat-view.vp-anim{
+    transition:height .24s cubic-bezier(.22,1,.36,1),top .24s cubic-bezier(.22,1,.36,1);
+  }
 }
 
 .chat-shell{
@@ -1383,7 +1404,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.33</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.34</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -1687,7 +1708,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.33 · Novidades</span>
+        <span class="wn-ver">Versão 2.34 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -3953,21 +3974,41 @@ function updateChatPinnedSummary(){
 }
 
 let chatHistoryPushed = false;
+let lastVvHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+let vpAnimTimer = null;
 
-function syncChatViewport(){
+function syncChatViewport(animateExpand = false){
   if (!chatView || !chatView.classList.contains('show')) return;
   if (window.visualViewport){
     const vv = window.visualViewport;
+    const isExpanding = animateExpand || vv.height > lastVvHeight + 40;
+    lastVvHeight = vv.height;
+
+    clearTimeout(vpAnimTimer);
+    if (isExpanding && !prefs.reduceMotion){
+      chatView.classList.add('vp-anim');
+      vpAnimTimer = setTimeout(() => chatView.classList.remove('vp-anim'), 280);
+    } else {
+      chatView.classList.remove('vp-anim');
+    }
+
     document.documentElement.style.setProperty('--vvh', vv.height + 'px');
-    chatView.style.top = vv.offsetTop + 'px';
+    chatView.style.top = Math.max(0, vv.offsetTop) + 'px';
     if (window.scrollY !== 0) window.scrollTo(0, 0);
   }
-  chatFeed.scrollTop = chatFeed.scrollHeight;
+  requestAnimationFrame(() => {
+    chatFeed.scrollTop = chatFeed.scrollHeight;
+  });
 }
 
 if (window.visualViewport){
-  window.visualViewport.addEventListener('resize', syncChatViewport);
-  window.visualViewport.addEventListener('scroll', syncChatViewport);
+  window.visualViewport.addEventListener('resize', () => syncChatViewport(false));
+  window.visualViewport.addEventListener('scroll', () => syncChatViewport(false));
+}
+if (chatInput){
+  chatInput.addEventListener('blur', () => {
+    setTimeout(() => syncChatViewport(true), 30);
+  });
 }
 
 function openChatTab(){
