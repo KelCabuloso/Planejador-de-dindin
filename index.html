@@ -1404,7 +1404,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.34</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.35</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -1708,7 +1708,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.34 · Novidades</span>
+        <span class="wn-ver">Versão 2.35 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -4011,7 +4011,18 @@ if (chatInput){
   });
 }
 
-function openChatTab(){
+function getRequestedDeepLinkTab(){
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const q = (params.get('aba') || params.get('tab') || params.get('open') || '').toLowerCase();
+    const h = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+    if (q === 'chat' || h === 'chat') return 'chat';
+    if (q === 'home' || h === 'home') return 'home';
+  } catch(_) {}
+  return null;
+}
+
+function openChatTab(fromDeepLink = false){
   if (chatView.classList.contains('show')) return;
   toggleSettings(false);
   if (typeof calMenu !== 'undefined' && calMenu.classList.contains('open')) toggleCalMenu(false);
@@ -4025,9 +4036,12 @@ function openChatTab(){
 
   // Empilha um estado no histórico para o gesto de voltar do iOS Safari e o botão Voltar do Android fecharem o Chat
   try {
-    if (!history.state || !history.state.dindinChat){
+    if (!fromDeepLink && (!history.state || !history.state.dindinChat)){
       history.pushState({ dindinChat: true }, '', '#chat');
       chatHistoryPushed = true;
+    } else if (fromDeepLink){
+      history.replaceState({ dindinChat: true }, '', window.location.pathname + window.location.search + '#chat');
+      chatHistoryPushed = false;
     }
   } catch(_) {}
 
@@ -4059,6 +4073,12 @@ function closeChatTab(fromPopState = false){
     } catch(_) {}
   } else {
     chatHistoryPushed = false;
+    try {
+      const cleanUrl = window.location.pathname;
+      if (window.location.hash === '#chat' || window.location.search){
+        history.replaceState(null, '', cleanUrl);
+      }
+    } catch(_) {}
   }
 }
 
@@ -4125,9 +4145,9 @@ window.addEventListener('popstate', () => {
   chatView.addEventListener('touchcancel', finishSwipe, { passive: true });
 })();
 
-if ($('openChatHdrBtn')) $('openChatHdrBtn').onclick = openChatTab;
-if ($('openChatMenuBtn')) $('openChatMenuBtn').onclick = openChatTab;
-if ($('tabChatBtn')) $('tabChatBtn').onclick = openChatTab;
+if ($('openChatHdrBtn')) $('openChatHdrBtn').onclick = () => openChatTab(false);
+if ($('openChatMenuBtn')) $('openChatMenuBtn').onclick = () => openChatTab(false);
+if ($('tabChatBtn')) $('tabChatBtn').onclick = () => openChatTab(false);
 if ($('tabHomeBtn')) $('tabHomeBtn').onclick = () => closeChatTab(false);
 if ($('closeChatBtn')) $('closeChatBtn').onclick = () => closeChatTab(false);
 
@@ -4904,6 +4924,18 @@ ensureFixedForCurrentMonth(true);
 resetForms();
 render();
 
+function applyDeepLinkRoute(){
+  const reqTab = getRequestedDeepLinkTab();
+  if (reqTab === 'chat'){
+    openChatTab(true);
+  } else if (reqTab === 'home' && chatView.classList.contains('show')){
+    closeChatTab(false);
+  }
+}
+
+applyDeepLinkRoute();
+window.addEventListener('hashchange', applyDeepLinkRoute);
+
 /* ---------- Onboarding / Boas-vindas (Unboxing estilo Apple) ---------- */
 const ONBOARDED_KEY = KEY + '-onboarded-v1';
 const unboxOverlay = $('unboxOverlay');
@@ -5096,7 +5128,7 @@ if (sb){
         initialAuthChecked = true;
         let ack = false;
         try { ack = sessionStorage.getItem(GUEST_ACK_KEY) === '1'; } catch(_) {}
-        if (!ack && !unboxOverlay.classList.contains('show')) openAuthModal('login');
+        if (!ack && !unboxOverlay.classList.contains('show') && !chatView.classList.contains('show')) openAuthModal('login');
       }
     }
     initialAuthChecked = true;
@@ -5104,7 +5136,7 @@ if (sb){
 } else {
   let ack = false;
   try { ack = sessionStorage.getItem(GUEST_ACK_KEY) === '1'; } catch(_) {}
-  if (!ack && !unboxOverlay.classList.contains('show')) openAuthModal('login');
+  if (!ack && !unboxOverlay.classList.contains('show') && !chatView.classList.contains('show')) openAuthModal('login');
 }
 
 </script>
