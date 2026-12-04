@@ -420,6 +420,7 @@ li.menu-open .item-menu{opacity:1;transform:translateY(0) scale(1);pointer-event
 .wn-foot{padding:12px 20px 16px;border-top:1px solid var(--s2);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .new-pill{margin-left:auto;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--pbg);color:var(--primary)}
 .new-pill:empty{display:none}
+.s-ver-foot{padding:6px 10px 2px;font-size:11px;font-weight:500;color:var(--muted);text-align:center;letter-spacing:.03em;opacity:.8;user-select:all}
 .mob-only-item,.mob-only-tog{display:none}
 
 /* Modal da Lixeira (7 dias) */
@@ -790,6 +791,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.15</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -1058,7 +1060,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.1 · Novidades</span>
+        <span class="wn-ver">Versão 2.15 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -1191,14 +1193,7 @@ try { trash = pruneTrash(JSON.parse(localStorage.getItem(TKEY)) || []); } catch(
 const SUPABASE_URL = 'https://keeiupmpbezoxvohoven.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_spyqNxDVq-2KBferZimZaw_x5GHeocH';
 const sb = (window.supabase && typeof window.supabase.createClient === 'function')
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true,
-        storageKey: 'dindin-sb-auth'
-      }
-    })
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
 let currentUser = null;
@@ -1675,7 +1670,7 @@ document.querySelectorAll('[data-close]').forEach(btn => {
 });
 
 /* ---------- formulários ---------- */
-const forms = document.querySelectorAll('form');
+const forms = document.querySelectorAll('form[data-kind]');
 function resetForms(){
   editing = null;
   forms.forEach(f => {
