@@ -355,6 +355,123 @@ body.menu-locked{overflow:hidden}
 .trash-badge:empty{display:none}
 
 
+/* Onboarding / Boas-vindas (Unboxing estilo Apple para novos usuários) */
+.unbox-overlay{position:fixed;inset:0;z-index:40;background:var(--bg);color:var(--text);
+  display:none;align-items:center;justify-content:center;padding:24px 16px 32px;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;transition:opacity .32s ease,background .3s ease,color .3s ease}
+.unbox-overlay.show{display:flex}
+.unbox-overlay.closing{opacity:0;pointer-events:none}
+.unbox-ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.unbox-orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;
+  transition:transform 1.2s cubic-bezier(.22,1,.36,1),background 1.2s ease}
+.unbox-orb-1{width:460px;height:460px;top:-140px;left:-100px;background:radial-gradient(circle,rgba(26,115,232,.26),transparent 70%)}
+.unbox-orb-2{width:420px;height:420px;bottom:-140px;right:-90px;background:radial-gradient(circle,rgba(52,168,83,.22),transparent 70%)}
+:root[data-theme="dark"] .unbox-orb-1{background:radial-gradient(circle,rgba(138,180,248,.16),transparent 70%)}
+:root[data-theme="dark"] .unbox-orb-2{background:radial-gradient(circle,rgba(129,201,149,.14),transparent 70%)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .unbox-orb-1{background:radial-gradient(circle,rgba(138,180,248,.16),transparent 70%)}
+  :root:not([data-theme="light"]) .unbox-orb-2{background:radial-gradient(circle,rgba(129,201,149,.14),transparent 70%)}
+}
+.unbox-card{position:relative;z-index:1;width:100%;max-width:460px;
+  background:color-mix(in srgb,var(--surface) 92%,transparent);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid color-mix(in srgb,var(--text) 8%,transparent);
+  border-radius:32px;box-shadow:0 24px 64px rgba(15,23,42,.14),0 4px 16px rgba(15,23,42,.06);
+  padding:32px 28px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;
+  overflow:hidden;transition:background .3s ease,border-color .3s ease}
+.unbox-dots{display:flex;align-items:center;gap:6px;margin-bottom:24px}
+.unbox-dot{width:6px;height:6px;border-radius:999px;background:var(--s2);
+  transition:width .35s cubic-bezier(.22,1,.36,1),background .35s ease}
+.unbox-dot.active{width:22px;background:var(--primary)}
+.unbox-dot.done{background:color-mix(in srgb,var(--primary) 45%,transparent)}
+.unbox-viewport{width:100%;position:relative;min-height:355px;display:flex;align-items:center;justify-content:center}
+.unbox-slide{width:100%;display:none;flex-direction:column;align-items:center;
+  animation:unboxSlideEnter .52s cubic-bezier(.22,1,.36,1) forwards}
+.unbox-slide.active{display:flex}
+@keyframes unboxSlideEnter{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.unbox-visual{width:100%;height:176px;margin-bottom:22px;display:flex;align-items:center;justify-content:center;position:relative}
+.unbox-logo-halo{width:92px;height:92px;border-radius:28px;background:var(--pbg);display:grid;place-items:center;position:relative;
+  box-shadow:0 12px 30px rgba(26,115,232,.16),inset 0 1px 0 rgba(255,255,255,.5);animation:unboxFloat 4s ease-in-out infinite}
+.unbox-logo-halo svg{width:40px;height:54px;fill:var(--primary)}
+:root[data-theme="dark"] .unbox-logo-halo svg{fill:var(--green)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .unbox-logo-halo svg{fill:var(--green)}}
+@keyframes unboxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.unbox-mini-board{width:100%;max-width:330px;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+.unbox-mini-card{background:var(--s2);border-radius:18px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--text) 8%,transparent);position:relative;overflow:hidden}
+.unbox-mini-card::before{content:"";position:absolute;top:0;left:0;right:0;height:2.5px}
+.unbox-mini-card.in::before{background:linear-gradient(90deg,#34a853,#81c995)}
+.unbox-mini-card.out::before{background:linear-gradient(90deg,#f97316,#fb923c)}
+.unbox-mini-card span{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.unbox-mini-card b{display:block;font-size:15px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.unbox-mini-card.in b{color:var(--green)}
+.unbox-mini-card.out b{color:var(--red)}
+.unbox-mini-sobra{grid-column:1 / -1;background:var(--pbg);border-radius:20px;padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.unbox-mini-sobra span{font-size:12px;color:var(--primary);font-weight:500}
+.unbox-mini-sobra b{font-size:17px;color:var(--primary);font-weight:700;font-variant-numeric:tabular-nums}
+.unbox-demo-item{width:100%;max-width:320px;background:var(--s2);border:1px solid color-mix(in srgb,var(--text) 8%,transparent);
+  border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;
+  transition:transform .15s,background .25s}
+.unbox-demo-item:active{transform:scale(.97)}
+.unbox-demo-circle{width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);flex-shrink:0;display:grid;place-items:center;
+  transition:all .22s cubic-bezier(.2,1.6,.4,1)}
+.unbox-demo-item.checked .unbox-demo-circle{background:var(--btn);border-color:transparent;transform:scale(1.1)}
+.unbox-demo-circle::after{content:"";width:5px;height:10px;border:solid var(--onbtn);border-width:0 2.5px 2.5px 0;
+  transform:rotate(45deg) scale(0);margin-top:-2px;transition:transform .2s}
+.unbox-demo-item.checked .unbox-demo-circle::after{transform:rotate(45deg) scale(1)}
+.unbox-demo-txt{flex:1;text-align:left}
+.unbox-demo-txt b{display:block;font-size:14px;font-weight:500;transition:color .2s}
+.unbox-demo-txt small{display:block;font-size:11.5px;color:var(--muted)}
+.unbox-demo-item.checked .unbox-demo-txt b,.unbox-demo-item.checked .unbox-demo-val{text-decoration:line-through;color:var(--muted)}
+.unbox-demo-val{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.unbox-demo-hint{font-size:11.5px;color:var(--primary);margin-top:10px;font-weight:500}
+.unbox-theme-picker{width:100%;max-width:336px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.unbox-theme-choice{background:var(--s2);border:1.5px solid color-mix(in srgb,var(--text) 8%,transparent);border-radius:22px;padding:12px 8px 11px;
+  display:flex;flex-direction:column;align-items:center;gap:9px;cursor:pointer;
+  transition:transform .16s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease}
+.unbox-theme-choice:hover{background:color-mix(in srgb,var(--s2) 75%,var(--primary) 8%)}
+.unbox-theme-choice:active{transform:scale(.96)}
+.unbox-theme-choice.selected{border-color:var(--primary);background:var(--pbg);box-shadow:0 6px 18px rgba(26,115,232,.14)}
+.unbox-swatch{width:100%;height:56px;border-radius:13px;position:relative;overflow:hidden;border:1px solid rgba(128,128,128,.18);
+  display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px}
+.unbox-swatch.light{background:#f3f6fc}
+.unbox-swatch.light i{background:#ffffff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.unbox-swatch.dark{background:#17181b}
+.unbox-swatch.dark i{background:#27282c}
+.unbox-swatch.system{background:linear-gradient(135deg,#f3f6fc 50%,#17181b 50%)}
+.unbox-swatch.system i{background:linear-gradient(135deg,#ffffff 50%,#27282c 50%)}
+.unbox-swatch i{display:block;height:10px;border-radius:5px;width:100%}
+.unbox-swatch i:last-child{width:68%}
+.unbox-theme-choice span{font-size:12.5px;font-weight:600;color:var(--muted);transition:color .2s}
+.unbox-theme-choice.selected span{color:var(--primary)}
+.unbox-cloud-vis{display:flex;align-items:center;gap:14px}
+.unbox-dev{width:64px;height:64px;border-radius:20px;background:var(--s2);border:1px solid color-mix(in srgb,var(--text) 8%,transparent);
+  display:grid;place-items:center;color:var(--text)}
+.unbox-dev svg{width:28px;height:28px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.unbox-sync-wave{display:flex;align-items:center;gap:5px;color:var(--green);font-size:12px;font-weight:600;
+  background:color-mix(in srgb,var(--green) 14%,transparent);padding:6px 12px;border-radius:999px}
+.unbox-sync-wave i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;animation:pulseDot 1.2s infinite alternate}
+.unbox-eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);margin-bottom:6px}
+.unbox-card h2{margin:0 0 10px;font-size:26px;font-weight:700;letter-spacing:-.025em;line-height:1.18}
+.unbox-lead{margin:0;font-size:14.5px;color:var(--muted);line-height:1.55;max-width:360px}
+.unbox-actions{width:100%;margin-top:26px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.unbox-btn-primary{width:100%;min-height:48px;border-radius:999px;background:var(--btn);color:var(--onbtn);border:0;font-size:15px;font-weight:600;
+  box-shadow:0 6px 20px rgba(26,115,232,.28);transition:filter .15s,transform .12s}
+.unbox-btn-primary:hover{filter:brightness(1.06)}
+.unbox-btn-primary:active{transform:scale(.97)}
+.unbox-btn-google{width:100%;min-height:48px;border-radius:999px;background:var(--surface);color:var(--text);
+  border:1px solid color-mix(in srgb,var(--text) 12%,transparent);font-size:14.5px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:background .15s,transform .12s}
+.unbox-btn-google:hover{background:var(--s2)}
+.unbox-btn-google:active{transform:scale(.97)}
+.unbox-btn-skip{margin-top:4px;background:none;border:0;color:var(--muted);font-size:13px;font-weight:500;padding:8px 16px;border-radius:999px;
+  transition:color .15s,background .15s}
+.unbox-btn-skip:hover{color:var(--text);background:var(--s2)}
+@media (max-width:480px){
+  .unbox-card{padding:28px 20px 20px;border-radius:28px}
+  .unbox-card h2{font-size:23px}
+  .unbox-viewport{min-height:335px}
+}
+
 /* Conta e Sincronização na Nuvem (Supabase) */
 .acct-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--s2);margin-bottom:6px}
 .acct-av{width:34px;height:34px;border-radius:50%;background:var(--btn);color:var(--onbtn);display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0;overflow:hidden}
@@ -795,12 +912,16 @@ try {
           <span>Lixeira</span>
           <span class="new-pill" id="trashMenuCount"></span>
         </button>
+        <button type="button" class="s-item" id="openUnboxMenu" role="menuitem">
+          <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>Tour de boas-vindas</span>
+        </button>
         <button type="button" class="s-item" id="openWhatsNew" role="menuitem">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.19</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.20</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -1069,7 +1190,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.19 · Novidades</span>
+        <span class="wn-ver">Versão 2.20 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -1165,6 +1286,130 @@ try {
       </div>
     </div>
   </div>
+</div>
+
+<!-- Tela de Boas-vindas / Unboxing (primeiro acesso) -->
+<div class="unbox-overlay" id="unboxOverlay" role="dialog" aria-modal="true" aria-labelledby="unboxTitle1">
+  <div class="unbox-ambient" aria-hidden="true">
+    <div class="unbox-orb unbox-orb-1" id="unboxOrb1"></div>
+    <div class="unbox-orb unbox-orb-2" id="unboxOrb2"></div>
+  </div>
+
+  <section class="unbox-card" aria-live="polite">
+    <div class="unbox-dots" id="unboxDots">
+      <span class="unbox-dot active"></span>
+      <span class="unbox-dot"></span>
+      <span class="unbox-dot"></span>
+      <span class="unbox-dot"></span>
+      <span class="unbox-dot"></span>
+    </div>
+
+    <div class="unbox-viewport">
+      <!-- PASSO 1: BOAS-VINDAS -->
+      <div class="unbox-slide active" data-unbox-step="0">
+        <div class="unbox-visual">
+          <div class="unbox-logo-halo">
+            <svg viewBox="0 0 44.43 64.18" aria-hidden="true">
+              <polygon points="16.18 17.8 20.49 23.14 21.82 13.08 16.18 17.8"/>
+              <polygon points="29.73 29.97 29.73 43.21 35.94 42 35.1 30.32 29.73 29.97"/>
+              <polygon points="21.79 44.75 24.26 44.27 25.24 29.68 23.02 29.54 21.79 44.75"/>
+              <path d="M40.15,23.16l-2.99-.1,3-11.53-6.43-3.82-1.5-.43V0h-11.21l-.77,5.87-14.72,10.43,10.44,15.28.88.06-1.05,7.95-3.75-4.3L0,43.15l13.9,10.88-.83,6.28,9.65,3.87.15-1.86h9.36v-9.34l12.2-5.52L40.15,23.16ZM29.73,51.37v8.45h-6.52l.38-5.67-2.66,1.21-.43,5.24-4.7-1.89.76-5.77-12.27-9.61,7.31-4.76,5.96,6.83,2.12-16.08-2.33-.15-8.37-12.25,13.6-9.64.64-4.78h1.99l-.43,5.23,1.91.55.39-5.78h2.65v6.66l3,.86,4.54,2.7-1.66,6.38-5.88-3.88v10.1l8.31.27,3.59,20.4L29.73,51.37Z"/>
+              <polygon points="23.38 25.12 25.55 25.19 26.37 13 24.46 11.74 23.38 25.12"/>
+            </svg>
+          </div>
+        </div>
+        <div class="unbox-eyebrow">Bem-vindo ao DinDin</div>
+        <h2 id="unboxTitle1">Seu mês financeiro, sem complicação.</h2>
+        <p class="unbox-lead">Organize o que entra, o que sai e descubra exatamente quanto vai sobrar no fim do mês — em segundos.</p>
+      </div>
+
+      <!-- PASSO 2: CLAREZA VISUAL -->
+      <div class="unbox-slide" data-unbox-step="1">
+        <div class="unbox-visual">
+          <div class="unbox-mini-board">
+            <div class="unbox-mini-card in">
+              <span>Entradas</span>
+              <b>R$ 4.500,00</b>
+            </div>
+            <div class="unbox-mini-card out">
+              <span>Gastos</span>
+              <b>R$ 2.580,40</b>
+            </div>
+            <div class="unbox-mini-sobra">
+              <span>Sobra prevista do mês</span>
+              <b>R$ 1.919,60</b>
+            </div>
+          </div>
+        </div>
+        <h2>Tudo separado em três blocos claros.</h2>
+        <p class="unbox-lead">Acompanhe ENTRADAS, SAÍDAS e a SOBRA DO MÊS.</p>
+      </div>
+
+      <!-- PASSO 3: INTERATIVO -->
+      <div class="unbox-slide" data-unbox-step="2">
+        <div class="unbox-visual" style="flex-direction:column">
+          <div class="unbox-demo-item" id="unboxDemoCheck" role="checkbox" aria-checked="false" tabindex="0">
+            <span class="unbox-demo-circle" id="unboxDemoCircle"></span>
+            <div class="unbox-demo-txt">
+              <b>Internet e Celular</b>
+              <small id="unboxDemoStatus">dia 20 · pendente</small>
+            </div>
+            <span class="unbox-demo-val">R$ 149,90</span>
+          </div>
+          <div class="unbox-demo-hint" id="unboxDemoHint">Toque no item acima para experimentar</div>
+        </div>
+        <h2>Pagou? Basta um toque para concluir.</h2>
+        <p class="unbox-lead">Marque contas pagas, desfaça cliques acidentais e recupere itens apagados na lixeira por até 7 dias.</p>
+      </div>
+
+      <!-- PASSO 4: ESCOLHA DE APARÊNCIA -->
+      <div class="unbox-slide" data-unbox-step="3">
+        <div class="unbox-visual">
+          <div class="unbox-theme-picker" role="radiogroup" aria-label="Escolha a aparência">
+            <button type="button" class="unbox-theme-choice" data-unbox-theme="light" role="radio" aria-checked="false">
+              <div class="unbox-swatch light"><i></i><i></i></div>
+              <span>Claro</span>
+            </button>
+            <button type="button" class="unbox-theme-choice" data-unbox-theme="dark" role="radio" aria-checked="false">
+              <div class="unbox-swatch dark"><i></i><i></i></div>
+              <span>Escuro</span>
+            </button>
+            <button type="button" class="unbox-theme-choice selected" data-unbox-theme="system" role="radio" aria-checked="true">
+              <div class="unbox-swatch system"><i></i><i></i></div>
+              <span>Sistema</span>
+            </button>
+          </div>
+        </div>
+        <h2>Escolha sua aparência.</h2>
+        <p class="unbox-lead">Independente em cada aparelho.</p>
+      </div>
+
+      <!-- PASSO 5: CONTA E NUVEM -->
+      <div class="unbox-slide" data-unbox-step="4">
+        <div class="unbox-visual">
+          <div class="unbox-cloud-vis">
+            <div class="unbox-dev" title="Celular">
+              <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </div>
+            <div class="unbox-sync-wave">
+              <i></i>
+              <span>Nuvem</span>
+            </div>
+            <div class="unbox-dev" title="Computador">
+              <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            </div>
+          </div>
+        </div>
+        <h2>Sincronizado entre celular e computador.</h2>
+        <p class="unbox-lead">Entre com sua conta Google ou e-mail para manter seus lançamentos salvos na nuvem e atualizados em todos os seus aparelhos.</p>
+      </div>
+    </div>
+
+    <div class="unbox-actions" id="unboxActions">
+      <button type="button" class="unbox-btn-primary" id="unboxNextBtn">Continuar</button>
+      <button type="button" class="unbox-btn-skip" id="unboxSkipBtn">Pular introdução</button>
+    </div>
+  </section>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -2708,6 +2953,147 @@ updateTrashBadge();
 resetForms();
 render();
 
+/* ---------- Onboarding / Boas-vindas (Unboxing estilo Apple) ---------- */
+const ONBOARDED_KEY = KEY + '-onboarded-v1';
+const unboxOverlay = $('unboxOverlay');
+const unboxSlides = Array.from(document.querySelectorAll('.unbox-slide'));
+const unboxDots = Array.from(document.querySelectorAll('.unbox-dot'));
+const unboxActions = $('unboxActions');
+let unboxStep = 0;
+
+function isOnboardingDone(){
+  try {
+    if (localStorage.getItem(ONBOARDED_KEY) === '1') return true;
+  } catch(_) {}
+  // Se o usuário já tinha lançamentos salvos antes desta atualização, não interrompe com unboxing
+  if (items.length > 0){
+    try { localStorage.setItem(ONBOARDED_KEY, '1'); } catch(_) {}
+    return true;
+  }
+  return false;
+}
+
+function syncUnboxThemeCards(){
+  const activeMode = ['light','dark','system'].includes(prefs.theme) ? prefs.theme : 'system';
+  document.querySelectorAll('[data-unbox-theme]').forEach(btn => {
+    const on = btn.dataset.unboxTheme === activeMode;
+    btn.classList.toggle('selected', on);
+    btn.setAttribute('aria-checked', on);
+  });
+}
+
+document.querySelectorAll('[data-unbox-theme]').forEach(btn => {
+  btn.onclick = () => {
+    prefs.theme = btn.dataset.unboxTheme;
+    savePrefsLocalOnly();
+    applyTheme(prefs.theme);
+    syncUnboxThemeCards();
+  };
+});
+
+function renderUnboxStep(){
+  unboxSlides.forEach((s, idx) => s.classList.toggle('active', idx === unboxStep));
+  unboxDots.forEach((d, idx) => {
+    d.classList.toggle('active', idx === unboxStep);
+    d.classList.toggle('done', idx < unboxStep);
+  });
+
+  const orb1 = $('unboxOrb1');
+  const orb2 = $('unboxOrb2');
+  if (orb1) orb1.style.transform = `translate(${unboxStep * 24}px, ${unboxStep * 12}px)`;
+  if (orb2) orb2.style.transform = `translate(${-unboxStep * 20}px, ${-unboxStep * 14}px)`;
+
+  if (unboxStep === 3) syncUnboxThemeCards();
+
+  if (unboxStep < unboxSlides.length - 1){
+    unboxActions.innerHTML = `
+      <button type="button" class="unbox-btn-primary" id="unboxNextBtn">Continuar</button>
+      <button type="button" class="unbox-btn-skip" id="unboxSkipBtn">Pular introdução</button>
+    `;
+    $('unboxNextBtn').onclick = () => { unboxStep++; renderUnboxStep(); };
+    $('unboxSkipBtn').onclick = () => completeOnboarding('skip');
+  } else {
+    unboxActions.innerHTML = `
+      <button type="button" class="unbox-btn-google" id="unboxGoogleBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>Começar com Google</span>
+      </button>
+      <button type="button" class="unbox-btn-primary" id="unboxEmailBtn">Entrar ou criar conta</button>
+      <button type="button" class="unbox-btn-skip" id="unboxSkipBtn">Pular e usar sem conta</button>
+    `;
+    $('unboxGoogleBtn').onclick = () => completeOnboarding('google');
+    $('unboxEmailBtn').onclick = () => completeOnboarding('email');
+    $('unboxSkipBtn').onclick = () => completeOnboarding('guest');
+  }
+}
+
+function openOnboarding(){
+  toggleSettings(false);
+  closeAuthModal();
+  unboxStep = 0;
+  // Garante que comece respeitando a preferência atual (por padrão 'system', seguindo o aparelho do usuário)
+  applyTheme(prefs.theme || 'system');
+  syncUnboxThemeCards();
+  unboxOverlay.classList.remove('closing');
+  unboxOverlay.classList.add('show');
+  document.body.classList.add('menu-locked');
+  renderUnboxStep();
+}
+
+function closeOnboarding(){
+  unboxOverlay.classList.add('closing');
+  document.body.classList.remove('menu-locked');
+  setTimeout(() => {
+    unboxOverlay.classList.remove('show', 'closing');
+  }, 260);
+}
+
+function completeOnboarding(action){
+  try { localStorage.setItem(ONBOARDED_KEY, '1'); } catch(_) {}
+  closeOnboarding();
+
+  if (action === 'google'){
+    $('googleLoginBtn').click();
+  } else if (action === 'email'){
+    setTimeout(() => openAuthModal('login'), 180);
+  } else if (action === 'guest'){
+    try { sessionStorage.setItem(GUEST_ACK_KEY, '1'); } catch(_) {}
+  } else if (action === 'skip'){
+    if (!currentUser){
+      let ack = false;
+      try { ack = sessionStorage.getItem(GUEST_ACK_KEY) === '1'; } catch(_) {}
+      if (!ack) setTimeout(() => openAuthModal('login'), 200);
+    }
+  }
+}
+
+/* Micro-interação do Passo 3 do Unboxing */
+const unboxDemoCheck = $('unboxDemoCheck');
+const unboxDemoCircle = $('unboxDemoCircle');
+const unboxDemoStatus = $('unboxDemoStatus');
+const unboxDemoHint = $('unboxDemoHint');
+function toggleUnboxDemo(){
+  const on = unboxDemoCheck.classList.toggle('checked');
+  unboxDemoCheck.setAttribute('aria-checked', on);
+  unboxDemoStatus.textContent = on ? 'dia 20 · pago' : 'dia 20 · pendente';
+  unboxDemoHint.textContent = on ? 'Perfeito! Simples assim.' : 'Toque no item acima para experimentar';
+  if (on) spawnSparkles(unboxDemoCircle);
+}
+unboxDemoCheck.onclick = toggleUnboxDemo;
+unboxDemoCheck.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); toggleUnboxDemo(); } };
+
+if ($('openUnboxMenu')) $('openUnboxMenu').onclick = openOnboarding;
+
+// Exibe o unboxing imediatamente se for a primeira visita do usuário
+if (!isOnboardingDone()){
+  openOnboarding();
+}
+
 if (sb){
   let lastHandledUserId = null;
   let initialAuthChecked = false;
@@ -2745,6 +3131,8 @@ if (sb){
     updateAccountUI(user);
     if (user && user.id !== lastHandledUserId){
       lastHandledUserId = user.id;
+      try { localStorage.setItem(ONBOARDED_KEY, '1'); } catch(_) {}
+      if (unboxOverlay.classList.contains('show')) closeOnboarding();
       closeAuthModal();
       setupRealtime(user.id);
       // Adia 120ms para o cliente Supabase finalizar o lock interno de troca de sessão OAuth
@@ -2756,7 +3144,7 @@ if (sb){
         initialAuthChecked = true;
         let ack = false;
         try { ack = sessionStorage.getItem(GUEST_ACK_KEY) === '1'; } catch(_) {}
-        if (!ack) openAuthModal('login');
+        if (!ack && !unboxOverlay.classList.contains('show')) openAuthModal('login');
       }
     }
     initialAuthChecked = true;
@@ -2764,7 +3152,7 @@ if (sb){
 } else {
   let ack = false;
   try { ack = sessionStorage.getItem(GUEST_ACK_KEY) === '1'; } catch(_) {}
-  if (!ack) openAuthModal('login');
+  if (!ack && !unboxOverlay.classList.contains('show')) openAuthModal('login');
 }
 
 </script>
