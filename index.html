@@ -140,14 +140,22 @@ main{max-width:1360px;margin:20px auto;padding:0 16px 115px}
 
 /* Estado Aberto */
 .card.open .collapsed-bar-wrap{max-height:0;opacity:0;pointer-events:none;transition:none}
-.card.open .expand-panel-wrap{max-height:360px;opacity:1;transform:translateY(0)}
+.card.open .expand-panel-wrap{max-height:520px;opacity:1;transform:translateY(0)}
 
 form{display:flex;flex-wrap:wrap;gap:10px;padding:0 16px 8px;align-items:flex-end}
 label{display:flex;flex-direction:column;font-size:12px;font-weight:500;color:var(--muted);gap:4px}
 input,select{font:inherit;font-size:14px;color:var(--text);background:var(--s2);border:0;border-radius:14px;padding:9px 12px;min-width:0;width:100%;min-height:42px;transition:box-shadow .15s,background .15s}
 input:hover,select:hover{background:color-mix(in srgb,var(--s2) 85%,var(--primary))}
 input:focus,select:focus{outline:0;box-shadow:inset 0 0 0 2px var(--primary)}
-.f-desc{flex:1 1 100%}.f-val{flex:1 1 90px}.f-date{flex:1 1 130px}.f-type{flex:1 1 120px}
+.f-desc{flex:1 1 100%}.f-val{flex:1 1 90px}.f-date{flex:1 1 130px}.f-type{flex:1 1 135px}
+.f-fixed-box{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:0 12px;border-radius:14px;background:var(--s2);cursor:pointer;user-select:none;flex:0 0 auto;font-size:12.5px;font-weight:500;color:var(--text);transition:background .15s}
+.f-fixed-box:hover{background:color-mix(in srgb,var(--s2) 85%,var(--primary))}
+.f-fixed-box .tog-track{background:var(--tog-off)}
+.f-fixed-box input:checked + .tog-track{background:var(--primary)}
+.f-inst-row{display:flex;flex-wrap:wrap;gap:10px;width:100%;align-items:flex-end}
+.f-inst-row[hidden]{display:none}
+.f-inst-cur,.f-inst-tot{flex:1 1 105px}
+.f-inst-hint{flex:1 1 100%;font-size:11.5px;color:var(--primary);margin-top:-4px;padding-left:2px}
 .btn,.chipbtn{position:relative;overflow:hidden;transition:filter .15s,transform .1s,background .15s}
 .btn{background:var(--btn);color:var(--onbtn);border-radius:999px;padding:0 20px;font-weight:500;min-height:42px;box-shadow:0 1px 3px rgba(26,115,232,.35)}
 .btn:hover{filter:brightness(1.1)} .btn:active,.chipbtn:active{transform:scale(.96)}
@@ -157,6 +165,7 @@ input:focus,select:focus{outline:0;box-shadow:inset 0 0 0 2px var(--primary)}
 .mob-top-bar{display:none}
 /* Filtros e Toggle integrados no quadro unificado entre o preenchimento e a lista */
 .filters-bar{display:flex;gap:6px;padding:8px 18px 10px;align-items:center;justify-content:space-between;flex-wrap:nowrap;background:var(--surface);border-top:1px solid var(--s2)}
+.col-stack .filters-bar .tog-wrap{display:none}
 .f-group{display:flex;gap:5px;align-items:center;min-width:0}
 .filters-bar .hint{color:var(--muted);font-size:12px;white-space:nowrap}
 .chipbtn{background:var(--s2);border-radius:999px;padding:0 11px;min-height:31px;font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap;flex-shrink:1;box-shadow:none}
@@ -227,6 +236,8 @@ li.removing{height:0!important;min-height:0!important;opacity:0;padding-top:0;pa
 .pill{flex-shrink:0;font-size:11px;font-weight:500;border-radius:999px;padding:1px 8px;white-space:nowrap;transition:opacity .25s ease}
 .pill.deb{background:var(--pbg);color:var(--primary)}
 .pill.cred{background:var(--abg);color:var(--amber)}
+.pill.inst{background:color-mix(in srgb,var(--primary) 13%,transparent);color:var(--primary);font-variant-numeric:tabular-nums}
+.pill.fix{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
 li.done .desc-txt,li.done .val{text-decoration:line-through;color:var(--muted)}
 li.done .pill{opacity:.65}
 li.late .txt small{color:var(--red);font-weight:500}
@@ -540,7 +551,7 @@ body.menu-locked{overflow:hidden}
 .new-pill{margin-left:auto;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--pbg);color:var(--primary)}
 .new-pill:empty{display:none}
 .s-ver-foot{padding:6px 10px 2px;font-size:11px;font-weight:500;color:var(--muted);text-align:center;letter-spacing:.03em;opacity:.8;user-select:all}
-.mob-only-item,.mob-only-tog{display:none}
+.mob-only-item{display:none}
 
 /* Modal da Lixeira (7 dias) */
 .trash-modal-box{background:var(--surface);color:var(--text);border-radius:26px;box-shadow:0 20px 48px rgba(0,0,0,.28);
@@ -738,10 +749,10 @@ body.menu-locked{overflow:hidden}
   /* Itens das listas em 2 linhas no mobile com os 3 pontinhos verticais centralizados na altura do item */
   ul li{
     display:grid;
-    grid-template-columns:40px minmax(0,1fr) auto auto 36px;
+    grid-template-columns:40px minmax(0,1fr) auto auto auto 36px;
     grid-template-rows:auto auto;
     align-items:center;
-    gap:3px 6px;
+    gap:3px 5px;
     padding:9px 6px 9px 2px;
     min-height:66px;
   }
@@ -757,7 +768,7 @@ body.menu-locked{overflow:hidden}
     display:contents;
   }
   ul li .desc-txt{
-    grid-column:2 / 5;
+    grid-column:2 / 6;
     grid-row:1;
     font-weight:500;
     font-size:15px;
@@ -773,20 +784,28 @@ body.menu-locked{overflow:hidden}
     overflow:hidden;
     text-overflow:ellipsis;
   }
-  ul li .pill{
+  ul li .pill.deb,
+  ul li .pill.cred,
+  ul li .pill.fix{
     grid-column:3;
     grid-row:2;
     font-size:10.5px;
     padding:1px 7px;
   }
-  ul li .val{
+  ul li .pill.inst{
     grid-column:4;
+    grid-row:2;
+    font-size:10.5px;
+    padding:1px 7px;
+  }
+  ul li .val{
+    grid-column:5;
     grid-row:2;
     font-size:14px;
     padding-right:0;
   }
   ul li .actions{
-    grid-column:5;
+    grid-column:6;
     grid-row:1 / span 2;
     align-self:center;
     justify-self:center;
@@ -921,7 +940,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.20</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.23</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -980,8 +999,27 @@ try {
       <div class="expand-panel-wrap">
         <form data-kind="in" autocomplete="off">
           <label class="f-desc">Entrada<input name="desc" required placeholder="Ex.: Salário"></label>
-          <label class="f-val">Valor (R$)<input name="val" type="number" step="0.01" min="0.01" required></label>
+          <label class="f-val"><span id="inValLabel">Valor (R$)</span><input name="val" type="number" step="0.01" min="0.01" required></label>
           <label class="f-date">Data prevista<input name="date" type="date" required></label>
+          <label class="f-fixed-box" id="inFixedWrap" title="Repete automaticamente nos próximos meses">
+            <span>Entrada fixa</span>
+            <span class="tog-wrap" style="margin-left:2px">
+              <input type="checkbox" name="fixed" id="inFixedChk">
+              <span class="tog-track"><span class="tog-thumb"></span></span>
+            </span>
+          </label>
+          <label class="f-fixed-box" id="inInstToggleWrap" title="Dividir em parcelas mensais">
+            <span>Parcelado</span>
+            <span class="tog-wrap" style="margin-left:2px">
+              <input type="checkbox" name="instMode" id="inInstChk">
+              <span class="tog-track"><span class="tog-thumb"></span></span>
+            </span>
+          </label>
+          <div class="f-inst-row" id="inInstRow" hidden>
+            <label class="f-inst-tot">Total de parcelas<input name="instTot" id="inInstTot" type="number" min="1" max="120" step="1" value="2" placeholder="Ex.: 6"></label>
+            <label class="f-inst-cur">Parcela atual<input name="instCur" id="inInstCur" type="number" min="1" max="120" step="1" value="1" placeholder="Ex.: 1"></label>
+            <div class="f-inst-hint" id="inInstHint">Informe o valor de cada parcela acima.</div>
+          </div>
           <button class="btn">Adicionar</button>
         </form>
       </div>
@@ -1024,11 +1062,23 @@ try {
       <div class="expand-panel-wrap">
         <form data-kind="out" autocomplete="off">
           <label class="f-desc">Gasto<input name="desc" required placeholder="Ex.: Aluguel"></label>
-          <label class="f-val">Valor (R$)<input name="val" type="number" step="0.01" min="0.01" required></label>
+          <label class="f-val"><span id="outValLabel">Valor (R$)</span><input name="val" type="number" step="0.01" min="0.01" required></label>
           <label class="f-date">Data prevista<input name="date" type="date" required></label>
           <label class="f-type">Forma de pagamento
-            <select name="type"><option value="deb">Débito / Pix</option><option value="cred">Crédito</option></select>
+            <select name="type" id="outPayType"><option value="deb">Débito / Pix</option><option value="cred">Crédito</option></select>
           </label>
+          <label class="f-fixed-box" id="outFixedWrap" title="Repete automaticamente nos próximos meses">
+            <span>Gasto fixo</span>
+            <span class="tog-wrap" style="margin-left:2px">
+              <input type="checkbox" name="fixed" id="outFixedChk">
+              <span class="tog-track"><span class="tog-thumb"></span></span>
+            </span>
+          </label>
+          <div class="f-inst-row" id="outInstRow" hidden>
+            <label class="f-inst-tot">Total de parcelas<input name="instTot" id="outInstTot" type="number" min="1" max="120" step="1" value="1" placeholder="Ex.: 12"></label>
+            <label class="f-inst-cur">Parcela atual<input name="instCur" id="outInstCur" type="number" min="1" max="120" step="1" value="1" placeholder="Ex.: 2"></label>
+            <div class="f-inst-hint" id="outInstHint">Informe o valor de cada parcela acima.</div>
+          </div>
           <button class="btn">Adicionar</button>
         </form>
       </div>
@@ -1190,7 +1240,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.20 · Novidades</span>
+        <span class="wn-ver">Versão 2.23 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -1427,13 +1477,23 @@ const norm = arr => {
   arr.forEach(i => {
     if (!i.kind) { i.kind = 'out'; i.type = 'deb'; }
     i.val = Math.round(Number(i.val) * 100) / 100;
+    if (i.fixed) i.fixed = true;
+    else delete i.fixed;
+    if (i.instTot && Number(i.instTot) > 1){
+      i.instTot = Math.max(2, Math.round(Number(i.instTot)));
+      i.instCur = Math.min(i.instTot, Math.max(1, Math.round(Number(i.instCur || 1))));
+    } else {
+      delete i.instCur;
+      delete i.instTot;
+      delete i.seriesId;
+    }
   });
   return arr;
 };
 function mk(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
 const isMobileDefault = window.matchMedia && window.matchMedia('(max-width: 680px)').matches;
-let items = [], prefs = {inEnd:isMobileDefault, outEnd:isMobileDefault, theme:'system', reduceMotion:false}, trash = [];
+let items = [], prefs = {inEnd:true, outEnd:true, theme:'system', reduceMotion:false}, trash = [];
 const pruneTrash = arr => {
   const cutoff = Date.now() - SEVEN_DAYS_MS;
   return (Array.isArray(arr) ? arr : []).filter(x => x && typeof x.deletedAt === 'number' && x.deletedAt >= cutoff);
@@ -1691,6 +1751,77 @@ const itemViewKey = i => i.viewMonth || i.date.slice(0, 7);
 const monthItems = kind => items.filter(i => i.kind === kind && itemViewKey(i) === curKey())
   .sort((a,b) => a.date.localeCompare(b.date) || a.desc.localeCompare(b.desc));
 
+function addMonthsToDateStr(dateStr, offsetMonths){
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const target = new Date(y, (m - 1) + offsetMonths, 1);
+  const ty = target.getFullYear();
+  const tm = target.getMonth();
+  const maxDay = new Date(ty, tm + 1, 0).getDate();
+  const td = Math.min(d, maxDay);
+  return `${ty}-${pad(tm + 1)}-${pad(td)}`;
+}
+
+/* Gera automaticamente entradas e gastos fixos nos meses seguintes quando o usuário navega para eles */
+function ensureFixedForCurrentMonth(silent = false){
+  const targetYm = curKey();
+  const fixedTemplates = new Map();
+  for (const item of items){
+    if (!item.fixed) continue;
+    const kindKey = item.kind === 'in' ? 'in' : 'out';
+    const key = kindKey + ':' + (item.seriesId || item.id);
+    const itemYm = itemViewKey(item);
+    if (itemYm <= targetYm){
+      const prev = fixedTemplates.get(key);
+      if (!prev || itemYm > itemViewKey(prev)) fixedTemplates.set(key, item);
+    }
+  }
+  if (!fixedTemplates.size) return false;
+
+  const existingSeriesInMonth = new Set(
+    items.filter(x => itemViewKey(x) === targetYm && (x.seriesId || x.id))
+      .map(x => (x.kind === 'in' ? 'in' : 'out') + ':' + (x.seriesId || x.id))
+  );
+  const trashedSeriesInMonth = new Set(
+    pruneTrash(trash).filter(x => itemViewKey(x) === targetYm && (x.seriesId || x.id))
+      .map(x => (x.kind === 'in' ? 'in' : 'out') + ':' + (x.seriesId || x.id))
+  );
+
+  let addedIn = 0, addedOut = 0;
+  for (const [compoundKey, tpl] of fixedTemplates.entries()){
+    if (existingSeriesInMonth.has(compoundKey) || trashedSeriesInMonth.has(compoundKey)) continue;
+    const seriesKey = tpl.seriesId || tpl.id;
+    const kind = tpl.kind === 'in' ? 'in' : 'out';
+    const [ty, tm] = targetYm.split('-').map(Number);
+    const maxDay = new Date(ty, tm, 0).getDate();
+    const day = Math.min(parseInt(tpl.date.slice(8), 10) || 1, maxDay);
+    const newItem = {
+      id: uid(),
+      kind,
+      desc: tpl.desc,
+      val: tpl.val,
+      date: `${targetYm}-${pad(day)}`,
+      paid: false,
+      fixed: true,
+      seriesId: seriesKey
+    };
+    if (kind === 'out') newItem.type = tpl.type || 'deb';
+    items.push(newItem);
+    if (kind === 'in') addedIn++;
+    else addedOut++;
+  }
+  const totalAdded = addedIn + addedOut;
+  if (totalAdded > 0){
+    save();
+    if (!silent){
+      if (addedIn && addedOut) toast(`${addedIn} entrada(s) e ${addedOut} gasto(s) fixo(s) adicionados neste mês`);
+      else if (addedIn) toast(`${addedIn} entrada(s) fixa(s) adicionada(s) neste mês`);
+      else toast(`${addedOut} gasto(s) fixo(s) adicionado(s) neste mês`);
+    }
+    return true;
+  }
+  return false;
+}
+
 /* números que "rolam" até o novo valor */
 function setMoney(el, v){
   cancelAnimationFrame(el._r);
@@ -1735,7 +1866,7 @@ function renderList(kind, ul){
 
   const t = todayStr();
   const sig = JSON.stringify(list.map(i => [
-    i.id, i.desc, i.val, i.date, i.type || '', !!i.paid,
+    i.id, i.desc, i.val, i.date, i.type || '', !!i.paid, !!i.fixed, i.instCur || 0, i.instTot || 0,
     !i.paid && (i.date < t || (i.viewMonth && i.date.slice(0,7) < i.viewMonth)),
     pendingSettle.has(i.id), i.id === editing, i.id === flashId, i.id === popId
   ]));
@@ -1788,7 +1919,10 @@ function renderList(kind, ul){
     const descSpan = mk('span','desc-txt', i.desc);
     descSpan.title = i.desc;
     titleRow.append(descSpan);
-    if (kind === 'out') titleRow.append(mk('span','pill ' + i.type, i.type === 'cred' ? 'Crédito' : 'Débito/Pix'));
+    if (kind === 'out') {
+      titleRow.append(mk('span','pill ' + i.type, i.type === 'cred' ? 'Crédito' : 'Débito/Pix'));
+    }
+    if (i.fixed) titleRow.append(mk('span','pill fix', 'Fixo'));
 
     const [,m,d] = i.date.split('-');
     const status = i.paid ? (kind === 'in' ? ' · recebido' : ' · pago') : (late ? ' · atrasado' : '');
@@ -1847,7 +1981,11 @@ function renderList(kind, ul){
     menu.append(ed, del);
     actions.append(moreBtn, menu);
 
-    li.append(chk, txt, mk('div','val', brl(i.val)), actions);
+    if (i.instTot && i.instTot > 1){
+      li.append(chk, txt, mk('span','pill inst', `Parcela ${i.instCur || 1}/${i.instTot}`), mk('div','val', brl(i.val)), actions);
+    } else {
+      li.append(chk, txt, mk('div','val', brl(i.val)), actions);
+    }
     ul.append(li);
   }
   if (focusCtx){
@@ -1925,6 +2063,88 @@ document.querySelectorAll('[data-close]').forEach(btn => {
 
 /* ---------- formulários ---------- */
 const forms = document.querySelectorAll('form[data-kind]');
+const inFixedChk = $('inFixedChk');
+const inInstChk = $('inInstChk');
+const inInstRow = $('inInstRow');
+const inInstCur = $('inInstCur');
+const inInstTot = $('inInstTot');
+const inValLabel = $('inValLabel');
+const inInstHint = $('inInstHint');
+
+function syncInFormExtras(){
+  if (!inInstRow) return;
+  const isFixed = !!(inFixedChk && inFixedChk.checked);
+  const isInst = !isFixed && !!(inInstChk && inInstChk.checked);
+  if (isFixed && inInstChk) inInstChk.checked = false;
+  inInstRow.hidden = !isInst;
+  if (!isInst && inInstTot) inInstTot.value = '2';
+  const tot = Math.max(2, parseInt(inInstTot?.value || '2', 10) || 2);
+  if (inInstCur && parseInt(inInstCur.value || '1', 10) > tot) inInstCur.value = String(tot);
+  const cur = Math.max(1, parseInt(inInstCur?.value || '1', 10) || 1);
+
+  if (inValLabel){
+    inValLabel.textContent = isInst ? 'Valor da parcela (R$)' : 'Valor (R$)';
+  }
+  if (inInstHint && isInst){
+    const rem = tot - cur;
+    inInstHint.textContent = rem > 0
+      ? `Serão lançadas ${rem + 1} parcelas (${cur}/${tot} até ${tot}/${tot}) nos próximos meses.`
+      : `Última parcela (${cur}/${tot}) será lançada neste mês.`;
+  }
+}
+
+if (inFixedChk) inFixedChk.onchange = () => {
+  if (inFixedChk.checked && inInstChk) inInstChk.checked = false;
+  syncInFormExtras();
+};
+if (inInstChk) inInstChk.onchange = () => {
+  if (inInstChk.checked && inFixedChk) inFixedChk.checked = false;
+  syncInFormExtras();
+};
+if (inInstCur) inInstCur.oninput = syncInFormExtras;
+if (inInstTot) inInstTot.oninput = syncInFormExtras;
+
+const outPayType = $('outPayType');
+const outFixedChk = $('outFixedChk');
+const outInstRow = $('outInstRow');
+const outInstCur = $('outInstCur');
+const outInstTot = $('outInstTot');
+const outValLabel = $('outValLabel');
+const outInstHint = $('outInstHint');
+
+function syncOutFormExtras(){
+  if (!outPayType || !outInstRow) return;
+  const isCred = outPayType.value === 'cred';
+  const isFixed = !!(outFixedChk && outFixedChk.checked);
+  outInstRow.hidden = !isCred || isFixed;
+  if (isFixed && outInstTot) outInstTot.value = '1';
+  const tot = Math.max(1, parseInt(outInstTot?.value || '1', 10) || 1);
+  if (outInstCur && parseInt(outInstCur.value || '1', 10) > tot) outInstCur.value = String(tot);
+  const cur = Math.max(1, parseInt(outInstCur?.value || '1', 10) || 1);
+
+  if (outValLabel){
+    outValLabel.textContent = (isCred && !isFixed && tot > 1) ? 'Valor da parcela (R$)' : 'Valor (R$)';
+  }
+  if (outInstHint){
+    if (tot > 1){
+      const rem = tot - cur;
+      outInstHint.textContent = rem > 0
+        ? `Serão lançadas ${rem + 1} parcelas (${cur}/${tot} até ${tot}/${tot}) nos próximos meses.`
+        : `Última parcela (${cur}/${tot}) será lançada neste mês.`;
+    } else {
+      outInstHint.textContent = 'Para compra parcelada, informe o total de parcelas e a parcela atual (ex.: 12 e 2).';
+    }
+  }
+}
+
+if (outPayType) outPayType.onchange = syncOutFormExtras;
+if (outFixedChk) outFixedChk.onchange = () => {
+  if (outFixedChk.checked && outInstTot) outInstTot.value = '1';
+  syncOutFormExtras();
+};
+if (outInstCur) outInstCur.oninput = syncOutFormExtras;
+if (outInstTot) outInstTot.oninput = syncOutFormExtras;
+
 function resetForms(){
   editing = null;
   forms.forEach(f => {
@@ -1933,6 +2153,16 @@ function resetForms(){
     f.querySelector('.btn').textContent = 'Adicionar';
     f.closest('.card').classList.remove('editing');
   });
+  if (inFixedChk) inFixedChk.checked = false;
+  if (inInstChk) inInstChk.checked = false;
+  if (inInstCur) inInstCur.value = '1';
+  if (inInstTot) inInstTot.value = '2';
+  syncInFormExtras();
+
+  if (outFixedChk) outFixedChk.checked = false;
+  if (outInstCur) outInstCur.value = '1';
+  if (outInstTot) outInstTot.value = '1';
+  syncOutFormExtras();
 }
 function startEdit(i){
   resetForms();
@@ -1942,6 +2172,19 @@ function startEdit(i){
   const f = document.querySelector('form[data-kind="' + i.kind + '"]');
   f.desc.value = i.desc; f.val.value = i.val; f.date.value = i.date;
   if (f.type) f.type.value = i.type;
+  if (i.kind === 'in'){
+    const hasInst = !!(i.instTot && i.instTot > 1);
+    if (inFixedChk) inFixedChk.checked = !!i.fixed && !hasInst;
+    if (inInstChk) inInstChk.checked = hasInst;
+    if (inInstCur) inInstCur.value = String(i.instCur || 1);
+    if (inInstTot) inInstTot.value = String(i.instTot || 2);
+    syncInFormExtras();
+  } else {
+    if (outFixedChk) outFixedChk.checked = !!i.fixed;
+    if (outInstCur) outInstCur.value = String(i.instCur || 1);
+    if (outInstTot) outInstTot.value = String(i.instTot || 1);
+    syncOutFormExtras();
+  }
   f.querySelector('.btn').textContent = 'Salvar';
   const card = f.closest('.card');
   card.classList.add('editing');
@@ -1955,7 +2198,32 @@ forms.forEach(f => {
     const kind = f.dataset.kind;
     const rawVal = parseFloat(f.val.value);
     const data = {desc: f.desc.value.trim(), val: Math.round(rawVal * 100) / 100, date: f.date.value};
-    if (kind === 'out') data.type = f.type.value;
+    let isFixed = false;
+    let instCur = 1;
+    let instTot = 1;
+    if (kind === 'in'){
+      isFixed = !!(f.fixed && f.fixed.checked);
+      if (isFixed) data.fixed = true;
+      const isInst = !isFixed && !!(f.instMode && f.instMode.checked);
+      if (isInst){
+        instTot = Math.min(120, Math.max(2, parseInt(f.instTot?.value || '2', 10) || 2));
+        instCur = Math.min(instTot, Math.max(1, parseInt(f.instCur?.value || '1', 10) || 1));
+        data.instCur = instCur;
+        data.instTot = instTot;
+      }
+    } else if (kind === 'out'){
+      data.type = f.type.value;
+      isFixed = !!(f.fixed && f.fixed.checked);
+      if (isFixed) data.fixed = true;
+      if (data.type === 'cred' && !isFixed){
+        instTot = Math.min(120, Math.max(1, parseInt(f.instTot?.value || '1', 10) || 1));
+        instCur = Math.min(instTot, Math.max(1, parseInt(f.instCur?.value || '1', 10) || 1));
+        if (instTot > 1){
+          data.instCur = instCur;
+          data.instTot = instTot;
+        }
+      }
+    }
     if (!data.desc || isNaN(data.val) || data.val <= 0 || !data.date) return toast('Informe um valor maior que zero');
 
     const currentViewKey = curKey();
@@ -1975,6 +2243,8 @@ forms.forEach(f => {
     flashId = id || nid;
     resetForms();
 
+    let toastMsg = id ? 'Alterações salvas' : (kind === 'in' ? 'Entrada adicionada' : 'Gasto adicionado');
+
     mutate(() => {
       if (keepInCurrentMonth){
         data.viewMonth = currentViewKey;
@@ -1987,11 +2257,75 @@ forms.forEach(f => {
       if (id){
         const target = items.find(x => x.id === id);
         if (!keepInCurrentMonth) delete target.viewMonth;
+        if (!isFixed) delete target.fixed;
+        if (instTot <= 1){
+          delete target.instCur;
+          delete target.instTot;
+          delete target.seriesId;
+        }
+        if (isFixed && !target.seriesId) target.seriesId = target.id;
         Object.assign(target, data);
+
+        // Se editou um lançamento parcelado para ter parcelas futuras e ainda não tinha série, gera as restantes
+        if (instTot > 1 && !target.seriesId){
+          const sid = uid();
+          target.seriesId = sid;
+          for (let p = instCur + 1; p <= instTot; p++){
+            const stepOffset = p - instCur;
+            const nextDate = addMonthsToDateStr(data.date, stepOffset);
+            const futureItem = {
+              id: uid(),
+              kind,
+              desc: data.desc,
+              val: data.val,
+              date: nextDate,
+              paid: false,
+              instCur: p,
+              instTot: instTot,
+              seriesId: sid
+            };
+            if (kind === 'out') futureItem.type = 'cred';
+            if (keepInCurrentMonth) futureItem.viewMonth = addMonthsToDateStr(currentViewKey + '-01', stepOffset).slice(0, 7);
+            items.push(futureItem);
+          }
+          toastMsg = `Parcelas ${instCur}/${instTot} a ${instTot}/${instTot} criadas`;
+        }
       } else {
+        const sid = (isFixed || instTot > 1) ? uid() : null;
+        if (sid) data.seriesId = sid;
         items.push({id: nid, kind, paid:false, ...data});
+
+        // Se for lançamento parcelado (entrada ou gasto no crédito), cria automaticamente as parcelas seguintes!
+        if (instTot > 1){
+          for (let p = instCur + 1; p <= instTot; p++){
+            const stepOffset = p - instCur;
+            const nextDate = addMonthsToDateStr(data.date, stepOffset);
+            const futureItem = {
+              id: uid(),
+              kind,
+              desc: data.desc,
+              val: data.val,
+              date: nextDate,
+              paid: false,
+              instCur: p,
+              instTot: instTot,
+              seriesId: sid
+            };
+            if (kind === 'out') futureItem.type = 'cred';
+            if (keepInCurrentMonth) futureItem.viewMonth = addMonthsToDateStr(currentViewKey + '-01', stepOffset).slice(0, 7);
+            items.push(futureItem);
+          }
+          const createdCount = instTot - instCur + 1;
+          toastMsg = createdCount > 1
+            ? `${createdCount} parcelas lançadas (${instCur}/${instTot} a ${instTot}/${instTot})`
+            : `Parcela ${instCur}/${instTot} adicionada`;
+        } else if (isFixed){
+          toastMsg = kind === 'in'
+            ? 'Entrada fixa adicionada (repetirá nos próximos meses)'
+            : 'Gasto fixo adicionado (repetirá nos próximos meses)';
+        }
       }
-    }, id ? 'Alterações salvas' : (kind === 'in' ? 'Entrada adicionada' : 'Gasto adicionado'), true);
+    }, toastMsg, true);
 
     if (window.matchMedia && window.matchMedia('(max-width: 680px)').matches) {
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
@@ -2047,8 +2381,8 @@ function shift(n){
   pendingSettle.clear();
   const d = new Date(ym.y, ym.m + n, 1);
   ym = {y: d.getFullYear(), m: d.getMonth()};
-  
-resetForms(); render();
+  ensureFixedForCurrentMonth(false);
+  resetForms(); render();
   if (!prefs.reduceMotion) document.querySelectorAll('.lin,.lout').forEach(el => {
     if (el.animate) el.animate([{opacity:0, transform:`translateX(${n > 0 ? 18 : -18}px)`},{opacity:1, transform:'none'}], {duration:260, easing:'ease-out'});
   });
@@ -2284,6 +2618,7 @@ function goToMonth(targetY, targetM){
   pendingSettle.forEach(v => clearTimeout(v.timer));
   pendingSettle.clear();
   ym = {y: targetY, m: targetM};
+  ensureFixedForCurrentMonth(false);
   resetForms(); render();
   if (!prefs.reduceMotion) document.querySelectorAll('.lin,.lout').forEach(el => {
     if (el.animate) el.animate([{opacity:0, transform:`translateX(${dir > 0 ? 18 : -18}px)`},{opacity:1, transform:'none'}], {duration:260, easing:'ease-out'});
@@ -2576,6 +2911,10 @@ function toDbItem(i, userId){
     type: i.kind === 'out' ? (i.type === 'cred' ? 'cred' : 'deb') : null,
     paid: !!i.paid,
     view_month: i.viewMonth || null,
+    fixed: !!i.fixed,
+    inst_cur: i.instTot ? Number(i.instCur || 1) : null,
+    inst_tot: i.instTot ? Number(i.instTot) : null,
+    series_id: i.seriesId ? String(i.seriesId) : null,
     updated_at: new Date().toISOString()
   };
 }
@@ -2591,6 +2930,12 @@ function fromDbItem(row){
   };
   if (item.kind === 'out') item.type = row.type === 'cred' ? 'cred' : 'deb';
   if (row.view_month) item.viewMonth = row.view_month;
+  if (row.fixed) item.fixed = true;
+  if (row.inst_tot && Number(row.inst_tot) > 1){
+    item.instCur = Number(row.inst_cur || 1);
+    item.instTot = Number(row.inst_tot);
+  }
+  if (row.series_id) item.seriesId = String(row.series_id);
   return item;
 }
 
@@ -2605,6 +2950,10 @@ function toDbTrash(t, userId){
     type: t.kind === 'out' ? (t.type === 'cred' ? 'cred' : 'deb') : null,
     paid: !!t.paid,
     view_month: t.viewMonth || null,
+    fixed: !!t.fixed,
+    inst_cur: t.instTot ? Number(t.instCur || 1) : null,
+    inst_tot: t.instTot ? Number(t.instTot) : null,
+    series_id: t.seriesId ? String(t.seriesId) : null,
     deleted_at: Number(t.deletedAt) || Date.now()
   };
 }
@@ -2663,8 +3012,12 @@ async function syncAllToCloud(){
       const delRes = await withTimeout(sb.from('items').delete().eq('user_id', uidCur).in('id', toDeleteIds));
       if (delRes.error) throw delRes.error;
     }
+    const stripExtraCols = rows => rows.map(({fixed, inst_cur, inst_tot, series_id, ...rest}) => rest);
     if (dbItems.length){
-      const upRes = await withTimeout(sb.from('items').upsert(dbItems));
+      let upRes = await withTimeout(sb.from('items').upsert(dbItems));
+      if (upRes.error && /column .* does not exist|PGRST204/i.test(upRes.error.message || '')){
+        upRes = await withTimeout(sb.from('items').upsert(stripExtraCols(dbItems)));
+      }
       if (upRes.error) throw upRes.error;
     }
 
@@ -2672,7 +3025,10 @@ async function syncAllToCloud(){
     trash = pruneTrash(trash);
     const dbTrash = trash.map(t => toDbTrash(t, uidCur));
     if (dbTrash.length){
-      const tUpRes = await withTimeout(sb.from('trash_items').upsert(dbTrash));
+      let tUpRes = await withTimeout(sb.from('trash_items').upsert(dbTrash));
+      if (tUpRes.error && /column .* does not exist|PGRST204/i.test(tUpRes.error.message || '')){
+        tUpRes = await withTimeout(sb.from('trash_items').upsert(stripExtraCols(dbTrash)));
+      }
       if (tUpRes.error) throw tUpRes.error;
     }
     const tSelRes = await withTimeout(sb.from('trash_items').select('id').eq('user_id', uidCur));
@@ -2764,6 +3120,7 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
 
       saveLocalOnly();
       saveTrashLocalOnly();
+      ensureFixedForCurrentMonth(true);
       if (editing && !items.some(x => x.id === editing)) resetForms();
       render();
       if ($('trashModal').classList.contains('show')) renderTrash();
@@ -2950,6 +3307,7 @@ document.addEventListener('keydown', e => {
 
 // Inicializa imediatamente a interface antes de qualquer chamada de rede
 updateTrashBadge();
+ensureFixedForCurrentMonth(true);
 resetForms();
 render();
 
