@@ -800,7 +800,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.18</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.19</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -1069,7 +1069,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.18 · Novidades</span>
+        <span class="wn-ver">Versão 2.19 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -2300,6 +2300,7 @@ if (window.matchMedia('(max-width: 680px)').matches) {
 /* ---------- integração com Supabase (Autenticação e Sincronização na Nuvem) ---------- */
 let isSyncInFlight = false;
 let syncQueuedAgain = false;
+let pullQueuedAgain = false;
 
 function withTimeout(promise, ms = 10000, label = 'Tempo limite excedido na conexão'){
   let timer;
@@ -2407,19 +2408,19 @@ async function syncAllToCloud(){
   try {
     setSyncState('syncing', 'Salvando...');
 
-    // 1. Sincroniza lançamentos ativos (upsert dos atuais + remove os que não existem mais)
+    // 1. Sincroniza lançamentos ativos (remove primeiro os excluídos e faz upsert dos atuais)
     const dbItems = items.map(i => toDbItem(i, uidCur));
-    if (dbItems.length){
-      const upRes = await withTimeout(sb.from('items').upsert(dbItems));
-      if (upRes.error) throw upRes.error;
-    }
     const selRes = await withTimeout(sb.from('items').select('id').eq('user_id', uidCur));
     if (selRes.error) throw selRes.error;
-    const localIdSet = new Set(dbItems.map(x => x.id));
-    const toDeleteIds = (selRes.data || []).map(r => r.id).filter(id => !localIdSet.has(id));
+    const localIdSet = new Set(dbItems.map(x => String(x.id)));
+    const toDeleteIds = (selRes.data || []).map(r => String(r.id)).filter(id => !localIdSet.has(id));
     if (toDeleteIds.length){
       const delRes = await withTimeout(sb.from('items').delete().eq('user_id', uidCur).in('id', toDeleteIds));
       if (delRes.error) throw delRes.error;
+    }
+    if (dbItems.length){
+      const upRes = await withTimeout(sb.from('items').upsert(dbItems));
+      if (upRes.error) throw upRes.error;
     }
 
     // 2. Sincroniza lixeira (7 dias)
@@ -2448,13 +2449,19 @@ async function syncAllToCloud(){
     if (syncQueuedAgain){
       syncQueuedAgain = false;
       scheduleCloudSync();
+    } else if (pullQueuedAgain){
+      pullQueuedAgain = false;
+      pullFromCloud(false, false);
     }
   }
 }
 
 async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
   if (!sb || !currentUser) return false;
-  if (isSyncInFlight) return false;
+  if (isSyncInFlight){
+    pullQueuedAgain = true;
+    return false;
+  }
   isSyncInFlight = true;
   const uidCur = currentUser.id;
   try {
@@ -2468,11 +2475,17 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
     if (trashRes.error) throw trashRes.error;
     if (prefsRes.error) throw prefsRes.error;
 
-    const cloudItems = norm((itemsRes.data || []).map(fromDbItem));
-    const cloudTrash = pruneTrash((trashRes.data || []).map(fromDbTrash));
+    const rawCloudTrash = pruneTrash((trashRes.data || []).map(fromDbTrash));
+    const cloudTrashIds = new Set(rawCloudTrash.map(x => String(x.id)));
+    const cloudItems = norm((itemsRes.data || []).map(fromDbItem).filter(x => !cloudTrashIds.has(String(x.id))));
+    const cloudTrash = rawCloudTrash;
 
-    // Se a conta na nuvem ainda está vazia e existem dados locais no navegador, envia-os para a nuvem!
-    if (isInitialLogin && cloudItems.length === 0 && items.length > 0){
+    // Filtra itens locais que já foram excluídos na nuvem (estão na lixeira da nuvem)
+    const validLocalItems = items.filter(x => !cloudTrashIds.has(String(x.id)));
+
+    // Se a conta na nuvem ainda está vazia e existem dados locais válidos no navegador, envia-os para a nuvem!
+    if (isInitialLogin && cloudItems.length === 0 && validLocalItems.length > 0){
+      items = validLocalItems;
       isSyncInFlight = false;
       await syncAllToCloud();
       await syncPrefsToCloud();
@@ -2480,13 +2493,13 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
       return true;
     }
 
-    // Caso contrário, mescla itens locais inéditos (se houver no primeiro login) com os da nuvem
+    // Caso contrário, mescla apenas itens locais inéditos que NÃO estejam na lixeira da nuvem
     isPullingCloud = true;
     let hadLocalMerge = false;
     try {
-      if (isInitialLogin && items.length > 0){
-        const cloudIds = new Set(cloudItems.map(x => x.id));
-        const localOnly = items.filter(x => !cloudIds.has(x.id));
+      if (isInitialLogin && validLocalItems.length > 0){
+        const cloudIds = new Set(cloudItems.map(x => String(x.id)));
+        const localOnly = validLocalItems.filter(x => !cloudIds.has(String(x.id)));
         hadLocalMerge = localOnly.length > 0;
         items = norm([...cloudItems, ...localOnly]);
       } else {
@@ -2525,6 +2538,13 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
     return false;
   } finally {
     isSyncInFlight = false;
+    if (syncQueuedAgain){
+      syncQueuedAgain = false;
+      scheduleCloudSync();
+    } else if (pullQueuedAgain){
+      pullQueuedAgain = false;
+      pullFromCloud(false, false);
+    }
   }
 }
 
@@ -2659,8 +2679,8 @@ $('signOutBtn').onclick = async () => {
   if (cloudSyncTimer) {
     clearTimeout(cloudSyncTimer);
     cloudSyncTimer = null;
-    await syncAllToCloud();
   }
+  await syncAllToCloud();
   await sb.auth.signOut();
   pendingSettle.forEach(v => clearTimeout(v.timer));
   pendingSettle.clear();
