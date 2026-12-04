@@ -791,7 +791,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.15</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.16</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -1060,7 +1060,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.15 · Novidades</span>
+        <span class="wn-ver">Versão 2.16 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -2360,7 +2360,6 @@ async function syncPrefsToCloud(){
       user_id: currentUser.id,
       in_end: !!prefs.inEnd,
       out_end: !!prefs.outEnd,
-      theme: ['light','dark','system'].includes(prefs.theme) ? prefs.theme : 'system',
       reduce_motion: !!prefs.reduceMotion,
       updated_at: new Date().toISOString()
     }));
@@ -2482,11 +2481,9 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
         prefs = Object.assign(prefs, {
           inEnd: !!prefsRes.data.in_end,
           outEnd: !!prefsRes.data.out_end,
-          theme: ['light','dark','system'].includes(prefsRes.data.theme) ? prefsRes.data.theme : prefs.theme,
           reduceMotion: !!prefsRes.data.reduce_motion
         });
         savePrefsLocalOnly();
-        applyTheme(prefs.theme);
         applyReduceMotion(prefs.reduceMotion);
       }
 
@@ -2533,7 +2530,10 @@ function updateAccountUI(user){
     } else {
       av.textContent = fullName.charAt(0).toUpperCase();
     }
-    setSyncState('online', 'Nuvem');
+    const pill = $('syncStatusBtn');
+    if (pill && !pill.classList.contains('syncing') && !pill.classList.contains('err')) {
+      setSyncState('online', 'Nuvem');
+    }
   } else {
     outBox.hidden = false;
     inBox.hidden = true;
@@ -2674,16 +2674,47 @@ render();
 if (sb){
   let lastHandledUserId = null;
   let initialAuthChecked = false;
+  let realtimeChannel = null;
+  let lastVisibilityPullAt = 0;
+
+  function setupRealtime(userId){
+    if (realtimeChannel){
+      try { sb.removeChannel(realtimeChannel); } catch(_) {}
+      realtimeChannel = null;
+    }
+    if (!userId) return;
+    realtimeChannel = sb.channel('dindin-sync-' + userId)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'items', filter: 'user_id=eq.' + userId }, () => {
+        if (!isSyncInFlight && !cloudSyncTimer) pullFromCloud(false, false);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'trash_items', filter: 'user_id=eq.' + userId }, () => {
+        if (!isSyncInFlight && !cloudSyncTimer) pullFromCloud(false, false);
+      })
+      .subscribe();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && currentUser && !isSyncInFlight && !cloudSyncTimer){
+      const nowMs = Date.now();
+      if (nowMs - lastVisibilityPullAt > 2500){
+        lastVisibilityPullAt = nowMs;
+        pullFromCloud(false, false);
+      }
+    }
+  });
+
   sb.auth.onAuthStateChange((event, session) => {
     const user = session?.user || null;
     updateAccountUI(user);
     if (user && user.id !== lastHandledUserId){
       lastHandledUserId = user.id;
       closeAuthModal();
+      setupRealtime(user.id);
       // Adia 120ms para o cliente Supabase finalizar o lock interno de troca de sessão OAuth
       setTimeout(() => { pullFromCloud(true, false); }, 120);
     } else if (!user){
       lastHandledUserId = null;
+      setupRealtime(null);
       if (!initialAuthChecked){
         initialAuthChecked = true;
         let ack = false;
