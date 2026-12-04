@@ -7,6 +7,7 @@
 <title>DinDin</title>
 <link rel="icon" id="faviconLink" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2046%2064%22%3E%3Cg%20transform%3D%22translate%280.78%2C%200%29%22%20fill%3D%22%235a6068%22%3E%3Cpolygon%20points%3D%2216.18%2017.8%2020.49%2023.14%2021.82%2013.08%2016.18%2017.8%22/%3E%3Cpolygon%20points%3D%2229.73%2029.97%2029.73%2043.21%2035.94%2042%2035.1%2030.32%2029.73%2029.97%22/%3E%3Cpolygon%20points%3D%2221.79%2044.75%2024.26%2044.27%2025.24%2029.68%2023.02%2029.54%2021.79%2044.75%22/%3E%3Cpath%20d%3D%22M40.15%2C23.16l-2.99-.1%2C3-11.53-6.43-3.82-1.5-.43V0h-11.21l-.77%2C5.87-14.72%2C10.43%2C10.44%2C15.28.88.06-1.05%2C7.95-3.75-4.3L0%2C43.15l13.9%2C10.88-.83%2C6.28%2C9.65%2C3.87.15-1.86h9.36v-9.34l12.2-5.52L40.15%2C23.16ZM29.73%2C51.37v8.45h-6.52l.38-5.67-2.66%2C1.21-.43%2C5.24-4.7-1.89.76-5.77-12.27-9.61%2C7.31-4.76%2C5.96%2C6.83%2C2.12-16.08-2.33-.15-8.37-12.25%2C13.6-9.64.64-4.78h1.99l-.43%2C5.23%2C1.91.55.39-5.78h2.65v6.66l3%2C.86%2C4.54%2C2.7-1.66%2C6.38-5.88-3.88v10.1l8.31.27%2C3.59%2C20.4L29.73%2C51.37Z%22/%3E%3Cpolygon%20points%3D%2223.38%2025.12%2025.55%2025.19%2026.37%2013%2024.46%2011.74%2023.38%2025.12%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="appleTouchIcon">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
   --bg:#f3f6fc; --bg2:#fafbfd; --surface:#fff; --s2:#f1f4f9; --text:#1f2125; --muted:#5a6068;
@@ -352,6 +353,54 @@ li.menu-open .item-menu{opacity:1;transform:translateY(0) scale(1);pointer-event
 .trash-badge:empty{display:none}
 
 
+/* Conta e Sincronização na Nuvem (Supabase) */
+.acct-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--s2);margin-bottom:6px}
+.acct-av{width:34px;height:34px;border-radius:50%;background:var(--btn);color:var(--onbtn);display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0;overflow:hidden}
+.acct-av img{width:100%;height:100%;object-fit:cover;display:block}
+.acct-info{flex:1;min-width:0}
+.acct-name{font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-sub{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sync-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;color:var(--muted);background:var(--s2);padding:5px 10px;border-radius:999px;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+.sync-pill:hover{background:var(--pbg);color:var(--primary)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.sync-pill.online .sync-dot{background:var(--tog-on)}
+.sync-pill.syncing .sync-dot{background:var(--primary);animation:pulseDot .9s infinite alternate}
+.sync-pill.err .sync-dot{background:var(--red)}
+@keyframes pulseDot{from{opacity:.35;transform:scale(.85)}to{opacity:1;transform:scale(1.15)}}
+@media (max-width:680px){.sync-pill span.sync-txt{display:none}.sync-pill{padding:7px}}
+
+/* Modal de Login / Perfil */
+.auth-modal-box{background:var(--surface);color:var(--text);border-radius:26px;box-shadow:0 20px 48px rgba(0,0,0,.28);
+  max-width:400px;width:100%;overflow:hidden;transform:translateY(14px) scale(.96);transition:transform .26s cubic-bezier(.22,1,.36,1)}
+.modal-backdrop.show .auth-modal-box{transform:translateY(0) scale(1)}
+.auth-hero{padding:20px 22px 16px;background:var(--head);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.auth-hero h3{margin:0;font-size:19px;font-weight:600}
+.auth-hero p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.auth-body{padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.btn-google{width:100%;min-height:44px;border-radius:999px;background:var(--s2);color:var(--text);font-weight:500;font-size:14px;
+  display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid color-mix(in srgb,var(--s2) 70%,var(--text) 12%);
+  transition:background .15s,transform .1s}
+.btn-google:hover{background:var(--pbg);color:var(--primary)}
+.btn-google:active{transform:scale(.97)}
+.btn-google svg{width:18px;height:18px;flex-shrink:0}
+.auth-div{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.auth-div::before,.auth-div::after{content:"";flex:1;height:1px;background:var(--s2)}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--s2);padding:4px;border-radius:14px}
+.auth-tab{padding:7px;border-radius:10px;font-size:13px;font-weight:500;color:var(--muted);transition:background .15s,color .15s}
+.auth-tab.on{background:var(--surface);color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.auth-form{display:flex;flex-direction:column;gap:10px;padding:0}
+.auth-form label{width:100%}
+.auth-err{font-size:12.5px;color:var(--red);background:color-mix(in srgb,var(--red) 11%,transparent);padding:8px 12px;border-radius:12px;display:none}
+.auth-err.show{display:block}
+.auth-note{font-size:12px;color:var(--muted);line-height:1.45;text-align:center}
+.auth-guest-box{margin-top:2px;padding:11px 12px;border-radius:16px;background:var(--abg);color:var(--amber);display:flex;flex-direction:column;gap:8px}
+.auth-guest-warn{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.42}
+.auth-guest-warn svg{width:17px;height:17px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;margin-top:1px}
+.btn-guest{width:100%;min-height:38px;border-radius:999px;background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber);font-size:13px;font-weight:600;
+  border:1px solid color-mix(in srgb,var(--amber) 32%,transparent);transition:background .15s,transform .1s}
+.btn-guest:hover{background:color-mix(in srgb,var(--amber) 22%,transparent)}
+.btn-guest:active{transform:scale(.97)}
+
 /* Modal "Novidades / O que foi adicionado" (estilo Chrome) */
 .wn-modal-box{background:var(--surface);color:var(--text);border-radius:26px;box-shadow:0 20px 48px rgba(0,0,0,.28);
   max-width:500px;width:100%;max-height:min(84vh,660px);display:flex;flex-direction:column;overflow:hidden;
@@ -651,6 +700,32 @@ try {
         <svg class="ico-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
       <div class="settings-menu" id="settingsMenu" role="menu">
+        <div class="s-sec-title">Conta e Nuvem</div>
+        <div id="acctLoggedOut">
+          <button type="button" class="s-item" id="openAuthBtn" role="menuitem">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Entrar ou criar conta</span>
+            <span class="new-pill">Nuvem</span>
+          </button>
+        </div>
+        <div id="acctLoggedIn" hidden>
+          <div class="acct-card">
+            <div class="acct-av" id="acctAvatar">U</div>
+            <div class="acct-info">
+              <div class="acct-name" id="acctName">Usuário</div>
+              <div class="acct-sub" id="acctEmail">Sincronizado</div>
+            </div>
+          </div>
+          <button type="button" class="s-item" id="syncNowBtn" role="menuitem">
+            <svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+            <span>Sincronizar agora</span>
+          </button>
+          <button type="button" class="s-item" id="signOutBtn" role="menuitem" style="color:var(--red)">
+            <svg viewBox="0 0 24 24" style="color:var(--red)"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Sair da conta</span>
+          </button>
+        </div>
+        <div class="s-sep"></div>
         <div class="s-sec-title">Aparência</div>
         <div class="theme-seg" role="group" aria-label="Tema de cores">
           <button type="button" class="theme-opt" data-theme-val="light">
@@ -741,6 +816,10 @@ try {
       </div>
     </div>
     <div class="bar-right">
+      <button type="button" class="sync-pill" id="syncStatusBtn" title="Status da sincronização na nuvem">
+        <span class="sync-dot"></span>
+        <span class="sync-txt" id="syncStatusTxt">Local</span>
+      </button>
       <button class="icon" id="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" disabled><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
       <button class="icon" id="redo" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer" disabled><svg viewBox="0 0 24 24"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg></button>
     </div>
@@ -1025,6 +1104,58 @@ try {
   </div>
 </div>
 
+<!-- Modal de Login / Perfil (Supabase) -->
+<div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle" style="color-scheme:inherit">
+  <div class="auth-modal-box">
+    <div class="auth-hero">
+      <div>
+        <h3 id="authTitle">Sua conta no DinDin</h3>
+        <p>Salve e sincronize seus lançamentos entre celular e computador.</p>
+      </div>
+      <button type="button" class="icon" id="closeAuth" title="Fechar" aria-label="Fechar janela de conta">✕</button>
+    </div>
+    <div class="auth-body">
+      <button type="button" class="btn-google" id="googleLoginBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>Continuar com Google</span>
+      </button>
+
+      <div class="auth-div">ou com e-mail</div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab on" id="tabLogin" role="tab" aria-selected="true">Entrar</button>
+        <button type="button" class="auth-tab" id="tabSignup" role="tab" aria-selected="false">Criar conta</button>
+      </div>
+
+      <form class="auth-form" id="authForm" autocomplete="on">
+        <label>E-mail
+          <input type="email" id="authEmail" required placeholder="voce@exemplo.com" autocomplete="email">
+        </label>
+        <label>Senha
+          <input type="password" id="authPass" required minlength="6" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
+        </label>
+        <div class="auth-err" id="authErr"></div>
+        <button type="submit" class="btn" id="authSubmitBtn" style="width:100%">Entrar</button>
+      </form>
+
+      <div class="auth-note">Se você já lançou dados neste navegador antes de entrar, eles serão enviados automaticamente para sua conta.</div>
+
+      <div class="auth-guest-box">
+        <div class="auth-guest-warn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span><b>Atenção:</b> sem uma conta, seus lançamentos ficarão salvos <b>apenas neste navegador</b> e não aparecerão em outros aparelhos (e podem ser perdidos se você limpar os dados do navegador).</span>
+        </div>
+        <button type="button" class="btn-guest" id="continueGuestBtn">Continuar sem conta</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1057,12 +1188,48 @@ try {
   if (savedPrefs && typeof savedPrefs === 'object') prefs = Object.assign(prefs, savedPrefs);
 } catch(e) {}
 try { trash = pruneTrash(JSON.parse(localStorage.getItem(TKEY)) || []); } catch(e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch(e) {} };
-const savePrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch(e) {} };
-const saveTrash = () => {
+const SUPABASE_URL = 'https://keeiupmpbezoxvohoven.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_spyqNxDVq-2KBferZimZaw_x5GHeocH';
+const sb = (window.supabase && typeof window.supabase.createClient === 'function')
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+let currentUser = null;
+let isPullingCloud = false;
+let cloudSyncTimer = null;
+
+function setSyncState(state, text){
+  const pill = $('syncStatusBtn');
+  const lbl = $('syncStatusTxt');
+  if (!pill || !lbl) return;
+  pill.classList.remove('online', 'syncing', 'err');
+  if (state) pill.classList.add(state);
+  lbl.textContent = text;
+}
+
+const saveLocalOnly = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(items)); } catch(e) {}
+};
+const savePrefsLocalOnly = () => {
+  try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch(e) {}
+};
+const saveTrashLocalOnly = () => {
   trash = pruneTrash(trash);
   try { localStorage.setItem(TKEY, JSON.stringify(trash)); } catch(e) {}
   updateTrashBadge();
+};
+
+const save = () => {
+  saveLocalOnly();
+  if (currentUser && !isPullingCloud) scheduleCloudSync();
+};
+const savePrefs = () => {
+  savePrefsLocalOnly();
+  if (currentUser && !isPullingCloud) syncPrefsToCloud();
+};
+const saveTrash = () => {
+  saveTrashLocalOnly();
+  if (currentUser && !isPullingCloud) scheduleCloudSync();
 };
 function moveToTrash(item){
   if (!item) return;
@@ -2110,6 +2277,358 @@ if (window.matchMedia('(max-width: 680px)').matches) {
   applyLayout(mq.matches);
   if (mq.addEventListener) mq.addEventListener('change', e => applyLayout(e.matches));
 })();
+
+/* ---------- integração com Supabase (Autenticação e Sincronização na Nuvem) ---------- */
+function toDbItem(i, userId){
+  return {
+    id: String(i.id),
+    user_id: userId,
+    kind: i.kind === 'in' ? 'in' : 'out',
+    desc: String(i.desc || '').trim(),
+    val: Math.round(Number(i.val) * 100) / 100,
+    date: i.date,
+    type: i.kind === 'out' ? (i.type === 'cred' ? 'cred' : 'deb') : null,
+    paid: !!i.paid,
+    view_month: i.viewMonth || null,
+    updated_at: new Date().toISOString()
+  };
+}
+
+function fromDbItem(row){
+  const item = {
+    id: row.id,
+    kind: row.kind === 'in' ? 'in' : 'out',
+    desc: row.desc,
+    val: Math.round(Number(row.val) * 100) / 100,
+    date: row.date,
+    paid: !!row.paid
+  };
+  if (item.kind === 'out') item.type = row.type === 'cred' ? 'cred' : 'deb';
+  if (row.view_month) item.viewMonth = row.view_month;
+  return item;
+}
+
+function toDbTrash(t, userId){
+  return {
+    id: String(t.id),
+    user_id: userId,
+    kind: t.kind === 'in' ? 'in' : 'out',
+    desc: String(t.desc || '').trim(),
+    val: Math.round(Number(t.val) * 100) / 100,
+    date: t.date,
+    type: t.kind === 'out' ? (t.type === 'cred' ? 'cred' : 'deb') : null,
+    paid: !!t.paid,
+    view_month: t.viewMonth || null,
+    deleted_at: Number(t.deletedAt) || Date.now()
+  };
+}
+
+function fromDbTrash(row){
+  const t = fromDbItem(row);
+  t.deletedAt = Number(row.deleted_at);
+  return t;
+}
+
+async function syncPrefsToCloud(){
+  if (!sb || !currentUser) return;
+  try {
+    setSyncState('syncing', 'Salvando...');
+    const { error } = await sb.from('user_prefs').upsert({
+      user_id: currentUser.id,
+      in_end: !!prefs.inEnd,
+      out_end: !!prefs.outEnd,
+      theme: ['light','dark','system'].includes(prefs.theme) ? prefs.theme : 'system',
+      reduce_motion: !!prefs.reduceMotion,
+      updated_at: new Date().toISOString()
+    });
+    if (error) throw error;
+    setSyncState('online', 'Nuvem');
+  } catch(e) {
+    console.error('Erro ao salvar preferências:', e);
+    setSyncState('err', 'Erro sync');
+  }
+}
+
+function scheduleCloudSync(){
+  if (!sb || !currentUser) return;
+  setSyncState('syncing', 'Salvando...');
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(() => { syncAllToCloud(); }, 450);
+}
+
+async function syncAllToCloud(){
+  if (!sb || !currentUser) return;
+  const uidCur = currentUser.id;
+  try {
+    setSyncState('syncing', 'Salvando...');
+
+    // 1. Sincroniza lançamentos ativos (upsert dos atuais + remove os que não existem mais)
+    const dbItems = items.map(i => toDbItem(i, uidCur));
+    if (dbItems.length){
+      const { error: upErr } = await sb.from('items').upsert(dbItems);
+      if (upErr) throw upErr;
+    }
+    const { data: remoteIds, error: selErr } = await sb.from('items').select('id').eq('user_id', uidCur);
+    if (selErr) throw selErr;
+    const localIdSet = new Set(dbItems.map(x => x.id));
+    const toDeleteIds = (remoteIds || []).map(r => r.id).filter(id => !localIdSet.has(id));
+    if (toDeleteIds.length){
+      const { error: delErr } = await sb.from('items').delete().eq('user_id', uidCur).in('id', toDeleteIds);
+      if (delErr) throw delErr;
+    }
+
+    // 2. Sincroniza lixeira (7 dias)
+    trash = pruneTrash(trash);
+    const dbTrash = trash.map(t => toDbTrash(t, uidCur));
+    if (dbTrash.length){
+      const { error: tUpErr } = await sb.from('trash_items').upsert(dbTrash);
+      if (tUpErr) throw tUpErr;
+    }
+    const { data: remoteTrashIds, error: tSelErr } = await sb.from('trash_items').select('id').eq('user_id', uidCur);
+    if (tSelErr) throw tSelErr;
+    const localTrashSet = new Set(dbTrash.map(x => x.id));
+    const trashToDel = (remoteTrashIds || []).map(r => r.id).filter(id => !localTrashSet.has(id));
+    if (trashToDel.length){
+      const { error: tDelErr } = await sb.from('trash_items').delete().eq('user_id', uidCur).in('id', trashToDel);
+      if (tDelErr) throw tDelErr;
+    }
+
+    setSyncState('online', 'Nuvem');
+  } catch(e) {
+    console.error('Erro ao sincronizar com Supabase:', e);
+    setSyncState('err', 'Offline / Erro');
+  }
+}
+
+async function pullFromCloud(isInitialLogin = false){
+  if (!sb || !currentUser) return;
+  const uidCur = currentUser.id;
+  try {
+    setSyncState('syncing', 'Sincronizando...');
+    const [itemsRes, trashRes, prefsRes] = await Promise.all([
+      sb.from('items').select('*').eq('user_id', uidCur),
+      sb.from('trash_items').select('*').eq('user_id', uidCur),
+      sb.from('user_prefs').select('*').eq('user_id', uidCur).maybeSingle()
+    ]);
+    if (itemsRes.error) throw itemsRes.error;
+    if (trashRes.error) throw trashRes.error;
+    if (prefsRes.error) throw prefsRes.error;
+
+    const cloudItems = norm((itemsRes.data || []).map(fromDbItem));
+    const cloudTrash = pruneTrash((trashRes.data || []).map(fromDbTrash));
+
+    // Se a conta na nuvem ainda está vazia e existem dados locais no navegador, envia-os para a nuvem!
+    if (isInitialLogin && cloudItems.length === 0 && items.length > 0){
+      await syncAllToCloud();
+      await syncPrefsToCloud();
+      toast('Seus lançamentos locais foram salvos na sua conta!');
+      return;
+    }
+
+    // Caso contrário, mescla itens locais inéditos (se houver no primeiro login) com os da nuvem
+    isPullingCloud = true;
+    try {
+      if (isInitialLogin && items.length > 0){
+        const cloudIds = new Set(cloudItems.map(x => x.id));
+        const localOnly = items.filter(x => !cloudIds.has(x.id));
+        items = norm([...cloudItems, ...localOnly]);
+      } else {
+        items = cloudItems;
+      }
+      trash = cloudTrash;
+
+      if (prefsRes.data){
+        prefs = Object.assign(prefs, {
+          inEnd: !!prefsRes.data.in_end,
+          outEnd: !!prefsRes.data.out_end,
+          theme: ['light','dark','system'].includes(prefsRes.data.theme) ? prefsRes.data.theme : prefs.theme,
+          reduceMotion: !!prefsRes.data.reduce_motion
+        });
+        savePrefsLocalOnly();
+        applyTheme(prefs.theme);
+        applyReduceMotion(prefs.reduceMotion);
+      }
+
+      saveLocalOnly();
+      saveTrashLocalOnly();
+      if (editing && !items.some(x => x.id === editing)) resetForms();
+      render();
+      if ($('trashModal').classList.contains('show')) renderTrash();
+    } finally {
+      isPullingCloud = false;
+    }
+
+    // Se havia itens locais mesclados no primeiro login, sobe o resultado consolidado
+    if (isInitialLogin) await syncAllToCloud();
+    setSyncState('online', 'Nuvem');
+  } catch(e) {
+    console.error('Erro ao baixar dados da nuvem:', e);
+    setSyncState('err', 'Erro sync');
+    toast('Não foi possível sincronizar agora');
+  }
+}
+
+function updateAccountUI(user){
+  currentUser = user || null;
+  const outBox = $('acctLoggedOut');
+  const inBox = $('acctLoggedIn');
+  if (!outBox || !inBox) return;
+
+  if (currentUser){
+    outBox.hidden = true;
+    inBox.hidden = false;
+    const meta = currentUser.user_metadata || {};
+    const fullName = meta.full_name || meta.name || (currentUser.email ? currentUser.email.split('@')[0] : 'Usuário');
+    $('acctName').textContent = fullName;
+    $('acctEmail').textContent = currentUser.email || 'Conectado';
+    const av = $('acctAvatar');
+    if (meta.avatar_url || meta.picture){
+      av.innerHTML = `<img src="${meta.avatar_url || meta.picture}" alt="">`;
+    } else {
+      av.textContent = fullName.charAt(0).toUpperCase();
+    }
+    setSyncState('online', 'Nuvem');
+  } else {
+    outBox.hidden = false;
+    inBox.hidden = true;
+    setSyncState('', 'Local');
+  }
+}
+
+/* Modal de Login / Cadastro */
+const authModal = $('authModal');
+let authMode = 'login';
+
+function openAuthModal(mode = 'login'){
+  toggleSettings(false);
+  setAuthMode(mode);
+  $('authErr').classList.remove('show');
+  authModal.classList.add('show');
+  setTimeout(() => $('authEmail')?.focus(), 80);
+}
+function closeAuthModal(){
+  authModal.classList.remove('show');
+}
+function setAuthMode(mode){
+  authMode = mode === 'signup' ? 'signup' : 'login';
+  $('tabLogin').classList.toggle('on', authMode === 'login');
+  $('tabLogin').setAttribute('aria-selected', authMode === 'login');
+  $('tabSignup').classList.toggle('on', authMode === 'signup');
+  $('tabSignup').setAttribute('aria-selected', authMode === 'signup');
+  $('authSubmitBtn').textContent = authMode === 'login' ? 'Entrar' : 'Criar conta';
+  $('authPass').setAttribute('autocomplete', authMode === 'login' ? 'current-password' : 'new-password');
+  $('authErr').classList.remove('show');
+}
+
+$('openAuthBtn').onclick = () => openAuthModal('login');
+$('closeAuth').onclick = closeAuthModal;
+authModal.onclick = e => { if (e.target === authModal) closeAuthModal(); };
+$('tabLogin').onclick = () => setAuthMode('login');
+$('tabSignup').onclick = () => setAuthMode('signup');
+
+$('syncStatusBtn').onclick = () => {
+  if (!currentUser) openAuthModal('login');
+  else pullFromCloud(false).then(() => toast('Sincronizado com a nuvem'));
+};
+$('syncNowBtn').onclick = () => {
+  toggleSettings(false);
+  pullFromCloud(false).then(() => toast('Sincronizado com a nuvem'));
+};
+
+$('googleLoginBtn').onclick = async () => {
+  if (!sb) return toast('Serviço de autenticação indisponível');
+  $('authErr').classList.remove('show');
+  const redirectTo = window.location.origin + window.location.pathname;
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo }
+  });
+  if (error){
+    $('authErr').textContent = error.message || 'Erro ao iniciar login com Google.';
+    $('authErr').classList.add('show');
+  }
+};
+
+$('authForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!sb) return toast('Serviço de autenticação indisponível');
+  const email = $('authEmail').value.trim();
+  const password = $('authPass').value;
+  const errBox = $('authErr');
+  const btn = $('authSubmitBtn');
+  errBox.classList.remove('show');
+  btn.disabled = true;
+  const origLabel = btn.textContent;
+  btn.textContent = authMode === 'login' ? 'Entrando...' : 'Criando conta...';
+
+  try {
+    const res = authMode === 'login'
+      ? await sb.auth.signInWithPassword({ email, password })
+      : await sb.auth.signUp({ email, password });
+
+    if (res.error) throw res.error;
+    $('authForm').reset();
+    closeAuthModal();
+    toast(authMode === 'login' ? 'Bem-vindo de volta!' : 'Conta criada com sucesso!');
+  } catch(err) {
+    let msg = err.message || 'Não foi possível autenticar.';
+    if (/Invalid login credentials/i.test(msg)) msg = 'E-mail ou senha incorretos.';
+    else if (/User already registered/i.test(msg)) msg = 'Este e-mail já possui uma conta. Clique em "Entrar".';
+    else if (/Password should be at least/i.test(msg)) msg = 'A senha deve ter pelo menos 6 caracteres.';
+    errBox.textContent = msg;
+    errBox.classList.add('show');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origLabel;
+  }
+};
+
+const GUEST_ACK_KEY = KEY + '-guest-ack';
+function dismissAsGuest(){
+  try { sessionStorage.setItem(GUEST_ACK_KEY, '1'); } catch(_) {}
+  closeAuthModal();
+}
+$('continueGuestBtn').onclick = dismissAsGuest;
+
+$('signOutBtn').onclick = async () => {
+  toggleSettings(false);
+  if (!sb) return;
+  await sb.auth.signOut();
+  try { sessionStorage.removeItem(GUEST_ACK_KEY); } catch(_) {}
+  updateAccountUI(null);
+  toast('Você saiu da sua conta');
+};
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && authModal.classList.contains('show')) closeAuthModal();
+});
+
+if (sb){
+  let lastHandledUserId = null;
+  let initialAuthChecked = false;
+  sb.auth.onAuthStateChange((event, session) => {
+    const user = session?.user || null;
+    updateAccountUI(user);
+    if (user && user.id !== lastHandledUserId){
+      lastHandledUserId = user.id;
+      closeAuthModal();
+      pullFromCloud(true);
+    } else if (!user){
+      lastHandledUserId = null;
+      if (!initialAuthChecked){
+        initialAuthChecked = true;
+        let ack = false;
+        try { ack = sessionStorage.getItem(GUEST_ACK_KEY) === '1'; } catch(_) {}
+        if (!ack) openAuthModal('login');
+      }
+    }
+    initialAuthChecked = true;
+  });
+} else {
+  let ack = false;
+  try { ack = sessionStorage.getItem(GUEST_ACK_KEY) === '1'; } catch(_) {}
+  if (!ack) openAuthModal('login');
+}
 
 updateTrashBadge();
 resetForms(); render();
