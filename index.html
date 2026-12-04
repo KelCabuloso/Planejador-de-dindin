@@ -366,6 +366,411 @@ body.menu-locked{overflow:hidden}
 .trash-badge:empty{display:none}
 
 
+/* ---------- Aba Chat Rápido (estilo WhatsApp integrado ao DinDin) ---------- */
+.chat-view{
+  position:fixed;inset:0;z-index:25;
+  display:none;flex-direction:column;
+  --wa-header:#008069;
+  --wa-header-txt:#ffffff;
+  --wa-header-sub:rgba(255,255,255,.84);
+  --wa-bg:#efeae2;
+  --wa-pattern:rgba(134,150,160,.11);
+  --wa-in:#ffffff;
+  --wa-out:#d9fdd3;
+  --wa-text:#111b21;
+  --wa-muted:#667781;
+  --wa-tick:#53bdeb;
+  --wa-input-bg:#ffffff;
+  --wa-send:#00a884;
+  --wa-chip-bg:#ffffff;
+  --wa-chip-border:rgba(17,27,33,.09);
+  --wa-card-bg:#f7f8fa;
+  --wa-card-border:rgba(17,27,33,.08);
+  background:var(--wa-bg);color:var(--wa-text);
+  overflow:hidden;
+}
+:root[data-theme="dark"] .chat-view{
+  --wa-header:#202c33;
+  --wa-header-txt:#e9edef;
+  --wa-header-sub:#8696a0;
+  --wa-bg:#0b141a;
+  --wa-pattern:rgba(233,237,239,.04);
+  --wa-in:#202c33;
+  --wa-out:#005c4b;
+  --wa-text:#e9edef;
+  --wa-muted:#8696a0;
+  --wa-tick:#53bdeb;
+  --wa-input-bg:#2a3942;
+  --wa-send:#00a884;
+  --wa-chip-bg:#202c33;
+  --wa-chip-border:rgba(233,237,239,.08);
+  --wa-card-bg:#182229;
+  --wa-card-border:rgba(233,237,239,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .chat-view{
+    --wa-header:#202c33;
+    --wa-header-txt:#e9edef;
+    --wa-header-sub:#8696a0;
+    --wa-bg:#0b141a;
+    --wa-pattern:rgba(233,237,239,.04);
+    --wa-in:#202c33;
+    --wa-out:#005c4b;
+    --wa-text:#e9edef;
+    --wa-muted:#8696a0;
+    --wa-tick:#53bdeb;
+    --wa-input-bg:#2a3942;
+    --wa-send:#00a884;
+    --wa-chip-bg:#202c33;
+    --wa-chip-border:rgba(233,237,239,.08);
+    --wa-card-bg:#182229;
+    --wa-card-border:rgba(233,237,239,.08);
+  }
+}
+.chat-view.show{display:flex}
+body.chat-open{overflow:hidden!important;height:100dvh!important}
+
+.chat-shell{
+  width:100%;max-width:560px;height:100%;margin:0 auto;
+  display:flex;flex-direction:column;background:var(--wa-bg);position:relative;overflow:hidden;
+}
+@media (min-width:681px){
+  .chat-view{background:rgba(15,18,24,.56);backdrop-filter:blur(6px);padding:16px}
+  .chat-shell{border-radius:26px;box-shadow:0 24px 64px rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.08)}
+}
+
+.chat-view .wa-top{
+  background:var(--wa-header);color:var(--wa-header-txt);
+  padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px 6px;
+  display:flex;align-items:center;gap:8px;flex-shrink:0;z-index:5;
+  box-shadow:0 1px 3px rgba(0,0,0,.16);
+}
+.chat-view .wa-back{
+  display:inline-flex;align-items:center;gap:3px;border:0;background:none;color:var(--wa-header-txt);
+  padding:6px 8px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:500;
+}
+.chat-view .wa-back:active{background:rgba(255,255,255,.14)}
+.chat-view .wa-back svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+.chat-view .wa-avatar{
+  width:38px;height:38px;border-radius:50%;background:#ffffff;color:#008069;
+  display:grid;place-items:center;flex-shrink:0;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.18);
+}
+:root[data-theme="dark"] .chat-view .wa-avatar{background:#111b21;color:#81c995}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chat-view .wa-avatar{background:#111b21;color:#81c995}}
+.chat-view .wa-avatar svg{width:19px;height:26px;fill:currentColor}
+.chat-view .wa-online-dot{
+  position:absolute;bottom:1px;right:1px;width:9px;height:9px;border-radius:50%;
+  background:#25d366;border:2px solid var(--wa-header);
+}
+.chat-view .wa-peer{flex:1;min-width:0}
+.chat-view .wa-peer-name{font-size:15.5px;font-weight:600;line-height:1.2;display:flex;align-items:center;gap:5px}
+.chat-view .wa-verified{width:15px;height:15px;fill:#25d366;flex-shrink:0}
+.chat-view .wa-peer-status{font-size:12px;color:var(--wa-header-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.chat-view .wa-pinned-bar{
+  background:color-mix(in srgb,var(--wa-in) 94%,transparent);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--wa-chip-border);
+  padding:7px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:12.5px;flex-shrink:0;z-index:4;
+}
+.chat-view .wa-pin-left{display:flex;align-items:center;gap:8px;min-width:0}
+.chat-view .wa-pin-stripe{width:3px;height:26px;border-radius:3px;background:var(--wa-send);flex-shrink:0}
+.chat-view .wa-pin-txt b{display:block;font-size:12px;color:var(--wa-send);font-weight:600;text-transform:capitalize}
+.chat-view .wa-pin-txt span{display:block;font-size:12px;color:var(--wa-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-view .wa-pin-val{font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.chat-view .wa-feed{
+  flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:12px 12px 14px;display:flex;flex-direction:column;gap:6px;
+  background-image:radial-gradient(var(--wa-pattern) 1.25px, transparent 1.25px),
+                   radial-gradient(var(--wa-pattern) 1.25px, transparent 1.25px);
+  background-size:28px 28px;background-position:0 0, 14px 14px;
+}
+.chat-view .wa-date-pill{
+  align-self:center;background:var(--wa-in);color:var(--wa-muted);
+  font-size:11px;font-weight:600;padding:4px 11px;border-radius:8px;
+  box-shadow:0 1px 1px rgba(0,0,0,.08);margin:2px 0 6px;
+}
+.chat-view .msg{
+  max-width:85%;padding:7px 10px 6px;border-radius:10px;position:relative;
+  box-shadow:0 1px 1.5px rgba(11,20,26,.11);word-wrap:break-word;
+  animation:waMsgPop .2s cubic-bezier(.22,1,.36,1);
+}
+@keyframes waMsgPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.chat-view .msg.out{align-self:flex-end;background:var(--wa-out);border-top-right-radius:2px}
+.chat-view .msg.out::after{
+  content:"";position:absolute;top:0;right:-7px;width:0;height:0;
+  border-top:8px solid var(--wa-out);border-right:8px solid transparent;
+}
+.chat-view .msg.in{align-self:flex-start;background:var(--wa-in);border-top-left-radius:2px}
+.chat-view .msg.in::before{
+  content:"";position:absolute;top:0;left:-7px;width:0;height:0;
+  border-top:8px solid var(--wa-in);border-left:8px solid transparent;
+}
+.chat-view .msg-body{font-size:14.5px;line-height:1.38}
+.chat-view .msg-meta{
+  display:flex;align-items:center;justify-content:flex-end;gap:4px;
+  font-size:10.5px;color:var(--wa-muted);margin-top:2px;user-select:none;
+}
+.chat-view .wa-ticks{width:15px;height:10px;fill:var(--wa-tick);display:inline-block}
+.chat-view .wa-peer-status.typing{color:#25d366;font-weight:600}
+.chat-view .typing-bubble{padding:10px 14px}
+.chat-view .typing-dots{display:inline-flex;align-items:center;gap:4px}
+.chat-view .typing-dots i{width:7px;height:7px;border-radius:50%;background:var(--wa-muted);display:inline-block;animation:waTypingBounce 1.15s infinite ease-in-out}
+.chat-view .typing-dots i:nth-child(2){animation-delay:.18s}
+.chat-view .typing-dots i:nth-child(3){animation-delay:.36s}
+@keyframes waTypingBounce{0%,80%,100%{transform:translateY(0);opacity:.42}40%{transform:translateY(-4px);opacity:1}}
+
+.chat-view .receipt-card{
+  margin-top:6px;background:var(--wa-card-bg);border:1px solid var(--wa-card-border);
+  border-radius:9px;padding:9px 11px;display:flex;flex-direction:column;gap:5px;
+  border-left:3.5px solid var(--green);
+}
+.chat-view .receipt-card.out-kind{border-left-color:var(--red)}
+.chat-view .receipt-card.undone{opacity:.52;text-decoration:line-through;border-left-color:var(--wa-muted)}
+.chat-view .rc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chat-view .rc-title-wrap{display:flex;align-items:center;gap:5px;min-width:0;flex:1}
+.chat-view .rc-title{font-weight:600;font-size:14px;color:var(--wa-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-view .rc-val{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chat-view .rc-val.in{color:var(--green)}
+.chat-view .rc-val.out{color:var(--red)}
+.chat-view .rc-tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11.5px;color:var(--wa-muted)}
+.chat-view .rc-pill{
+  font-size:10.5px;font-weight:600;padding:1.5px 7px;border-radius:999px;
+  background:rgba(0,128,105,.12);color:#008069;
+}
+.chat-view .rc-pill.cred{background:rgba(253,214,99,.28);color:var(--amber)}
+.chat-view .rc-pill.inst{background:rgba(26,115,232,.14);color:var(--primary)}
+.chat-view .rc-pill.pending{background:rgba(197,34,31,.12);color:var(--red)}
+.chat-view .rc-pill.paid{background:rgba(19,115,51,.14);color:var(--green)}
+:root[data-theme="dark"] .chat-view .rc-pill{background:rgba(129,201,149,.16);color:#81c995}
+:root[data-theme="dark"] .chat-view .rc-pill.cred{background:rgba(253,214,99,.18);color:var(--amber)}
+:root[data-theme="dark"] .chat-view .rc-pill.inst{background:rgba(138,180,248,.18);color:var(--primary)}
+:root[data-theme="dark"] .chat-view .rc-pill.pending{background:rgba(246,149,141,.18);color:var(--red)}
+:root[data-theme="dark"] .chat-view .rc-pill.paid{background:rgba(129,201,149,.20);color:var(--green)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .chat-view .rc-pill{background:rgba(129,201,149,.16);color:#81c995}
+  :root:not([data-theme="light"]) .chat-view .rc-pill.cred{background:rgba(253,214,99,.18);color:var(--amber)}
+  :root:not([data-theme="light"]) .chat-view .rc-pill.inst{background:rgba(138,180,248,.18);color:var(--primary)}
+  :root:not([data-theme="light"]) .chat-view .rc-pill.pending{background:rgba(246,149,141,.18);color:var(--red)}
+  :root:not([data-theme="light"]) .chat-view .rc-pill.paid{background:rgba(129,201,149,.20);color:var(--green)}
+}
+
+.chat-view .rc-edit-btn{
+  border:0;background:none;color:var(--wa-muted);padding:3px;border-radius:6px;
+  display:inline-grid;place-items:center;cursor:pointer;flex-shrink:0;
+}
+.chat-view .rc-edit-btn:hover{background:rgba(128,128,128,.14);color:var(--wa-text)}
+.chat-view .rc-edit-btn svg{width:13.5px;height:13.5px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.chat-view .rc-edit-row{display:flex;align-items:center;gap:6px;width:100%}
+.chat-view .rc-edit-input{
+  flex:1;min-width:0;min-height:32px;background:var(--wa-in);color:var(--wa-text);
+  border:1.5px solid var(--wa-send);border-radius:8px;padding:4px 8px;
+  font:inherit;font-size:14px;font-weight:600;outline:0;box-shadow:none;
+}
+.chat-view .rc-save-btn{
+  border:0;background:var(--wa-send);color:#fff;font-size:12px;font-weight:600;
+  padding:5px 10px;border-radius:8px;cursor:pointer;flex-shrink:0;
+}
+
+/* Data clicável com ícone sutil de calendário/lápis */
+.chat-view .rc-date-btn{
+  border:0;background:color-mix(in srgb,var(--wa-text) 6%,transparent);color:var(--wa-text);
+  font:inherit;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:4px;cursor:pointer;transition:background .15s;
+}
+.chat-view .rc-date-btn:hover{background:color-mix(in srgb,var(--wa-send) 15%,transparent);color:var(--wa-send)}
+.chat-view .rc-date-btn svg{width:11.5px;height:11.5px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.chat-view .rc-date-editor{
+  display:flex;align-items:center;gap:6px;width:100%;margin-top:2px;
+  background:var(--wa-in);padding:5px 7px;border-radius:10px;border:1px solid var(--wa-card-border);
+}
+.chat-view .rc-date-input{
+  flex:1;min-width:0;min-height:30px;height:30px;padding:2px 6px;border-radius:7px;
+  background:var(--wa-card-bg)!important;color:var(--wa-text);border:1px solid var(--wa-card-border);
+  font:inherit;font-size:13px;box-shadow:none!important;
+}
+
+/* Controles modernos do cartão: Toggle de Pago + Segmento Débito/Crédito + Desfazer */
+.chat-view .rc-controls{
+  display:flex;flex-direction:column;gap:8px;margin-top:6px;padding-top:8px;
+  border-top:1px solid var(--wa-card-border);
+}
+.chat-view .rc-ctrl-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.chat-view .rc-switch-lbl{
+  display:inline-flex;align-items:center;justify-content:space-between;gap:8px;
+  cursor:pointer;user-select:none;font-size:12.5px;font-weight:600;color:var(--wa-text);
+}
+.chat-view .rc-switch-lbl input{position:absolute;opacity:0;width:0;height:0;min-height:0;pointer-events:none}
+.chat-view .rc-sw-track{
+  position:relative;width:38px;height:22px;border-radius:999px;background:var(--tog-off);
+  transition:background .22s ease;flex-shrink:0;box-shadow:inset 0 1px 2px rgba(0,0,0,.14);
+}
+.chat-view .rc-sw-thumb{
+  position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .22s cubic-bezier(.2,0,0,1);
+}
+.chat-view .rc-switch-lbl input:checked + .rc-sw-track{background:var(--wa-send)}
+.chat-view .rc-switch-lbl input:checked + .rc-sw-track .rc-sw-thumb{transform:translateX(16px)}
+
+/* Controle segmentado Débito/Pix | Crédito */
+.chat-view .rc-seg{
+  display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:10px;
+  background:color-mix(in srgb,var(--wa-text) 7%,transparent);width:100%;
+}
+.chat-view .rc-seg-btn{
+  border:0;background:none;color:var(--wa-muted);font-size:12px;font-weight:600;
+  padding:5px 8px;border-radius:8px;cursor:pointer;transition:background .16s,color .16s,box-shadow .16s;
+}
+.chat-view .rc-seg-btn.on{
+  background:var(--wa-in);color:var(--wa-text);box-shadow:0 1px 3px rgba(0,0,0,.14);
+}
+.chat-view .rc-seg-btn.on.cred-on{color:var(--amber)}
+.chat-view .rc-seg-btn.on.deb-on{color:var(--primary)}
+
+.chat-view .rc-undo-pill{
+  border:0;background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red);
+  font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;transition:background .15s,transform .1s;
+}
+.chat-view .rc-undo-pill:hover{background:color-mix(in srgb,var(--red) 18%,transparent)}
+.chat-view .rc-undo-pill:active{transform:scale(.95)}
+.chat-view .rc-undo-pill:disabled{opacity:.45;cursor:default}
+.chat-view .rc-btn{
+  border:0;background:none;padding:2px 0;font-size:12.5px;font-weight:600;
+  color:#008069;cursor:pointer;display:inline-flex;align-items:center;gap:4px;
+}
+.chat-view .rc-btn.danger{color:var(--red)}
+.chat-view .rc-btn:disabled{opacity:.4;cursor:default}
+
+.chat-view .tut-grid{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.chat-view .tut-box{background:var(--wa-card-bg);border:1px solid var(--wa-card-border);border-radius:10px;padding:8px 10px;font-size:13px}
+.chat-view .tut-box b{display:block;font-size:12.5px;margin-bottom:2px;color:var(--wa-text)}
+.chat-view .tut-box span{color:var(--wa-muted);font-size:12px;line-height:1.4;display:block}
+.chat-view .tut-try{
+  margin-top:6px;display:inline-flex;align-items:center;gap:4px;border:0;
+  background:rgba(0,168,132,.14);color:var(--wa-send);font-size:12px;font-weight:600;
+  padding:5px 11px;border-radius:999px;cursor:pointer;
+}
+
+.chat-view .list-bubble-card{
+  margin-top:6px;background:var(--wa-card-bg);border:1px solid var(--wa-card-border);
+  border-radius:10px;padding:6px 10px;display:flex;flex-direction:column;gap:6px;
+}
+.chat-view .lb-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:4px 0;border-bottom:1px solid var(--wa-card-border);font-size:13px;
+}
+.chat-view .lb-row:last-child{border-bottom:0}
+.chat-view .lb-tot{
+  margin-top:4px;padding-top:6px;border-top:1px dashed var(--wa-card-border);
+  display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;
+}
+
+.chat-view .wa-bottom-dock{position:relative;flex-shrink:0;z-index:6}
+.chat-view .cmd-menu{
+  position:absolute;left:10px;right:10px;bottom:calc(100% + 6px);
+  background:var(--wa-in);border:1px solid var(--wa-chip-border);
+  border-radius:20px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.22);
+  display:none;flex-direction:column;gap:3px;max-height:260px;overflow-y:auto;
+  animation:waMsgPop .18s cubic-bezier(.22,1,.36,1);
+}
+.chat-view .cmd-menu.show{display:flex}
+.chat-view .cmd-item{
+  width:100%;border:0;background:none;color:var(--wa-text);text-align:left;
+  padding:9px 10px;border-radius:13px;cursor:pointer;
+  display:flex;align-items:center;gap:11px;font-size:14px;transition:background .12s,transform .1s;
+}
+.chat-view .cmd-item:hover,.chat-view .cmd-item.active{background:rgba(0,168,132,.12)}
+.chat-view .cmd-item:active{transform:scale(.985)}
+.chat-view .cmd-ico{
+  width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
+  font-size:15px;flex-shrink:0;background:rgba(0,168,132,.13);color:var(--wa-send);
+}
+.chat-view .cmd-ico.out-pay{background:rgba(197,34,31,.12);color:var(--red)}
+.chat-view .cmd-ico.in-rec{background:rgba(19,115,51,.14);color:var(--green)}
+.chat-view .cmd-ico.sum{background:rgba(26,115,232,.14);color:var(--primary)}
+.chat-view .cmd-txt{flex:1;min-width:0}
+.chat-view .cmd-title{display:block;font-weight:600;font-size:13.5px;color:var(--wa-text);line-height:1.25}
+.chat-view .cmd-chev{color:var(--wa-muted);font-size:15px;flex-shrink:0}
+
+.chat-view .wa-chips{
+  display:flex;gap:6px;padding:6px 10px 2px;overflow-x:auto;flex-shrink:0;scrollbar-width:none;
+}
+.chat-view .wa-chips::-webkit-scrollbar{display:none}
+.chat-view .wa-chip{
+  background:var(--wa-chip-bg);border:1px solid var(--wa-chip-border);color:var(--wa-text);
+  font-size:12.5px;padding:6px 12px;border-radius:999px;white-space:nowrap;cursor:pointer;
+  box-shadow:0 1px 2px rgba(0,0,0,.05);flex-shrink:0;display:inline-flex;align-items:center;gap:5px;
+}
+.chat-view .wa-chip.cmd-chip{
+  background:color-mix(in srgb,var(--wa-send) 12%,var(--wa-chip-bg));
+  border-color:rgba(0,168,132,.3);color:var(--wa-send);font-weight:600;
+}
+.chat-view .wa-chip:active{transform:scale(.96)}
+
+.chat-view .wa-composer{
+  padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:flex-end;gap:6px;flex-shrink:0;z-index:5;flex-wrap:nowrap;
+}
+.chat-view .wa-input-pill{
+  flex:1;background:var(--wa-input-bg);border-radius:24px;
+  padding:4px 10px 4px 14px;display:flex;align-items:center;gap:6px;min-height:46px;
+  box-shadow:0 1px 2px rgba(0,0,0,.1);min-width:0;
+}
+.chat-view .wa-input-pill input{
+  flex:1;border:0;background:none!important;color:var(--wa-text);font:inherit;font-size:16px;
+  outline:0;min-width:0;min-height:36px;padding:4px 0;box-shadow:none!important;border-radius:0;
+}
+.chat-view .wa-input-pill input::placeholder{color:var(--wa-muted)}
+.chat-view .wa-mini-btn{
+  border:0;background:none;color:var(--wa-muted);padding:4px;display:grid;place-items:center;cursor:pointer;flex-shrink:0;
+}
+.chat-view .wa-mini-btn svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.chat-view .wa-send-btn{
+  width:46px;height:46px;border-radius:50%;border:0;background:var(--wa-send);color:#ffffff;
+  display:grid;place-items:center;flex-shrink:0;cursor:pointer;
+  box-shadow:0 2px 6px rgba(0,168,132,.35);transition:transform .12s,filter .15s;
+}
+.chat-view .wa-send-btn:active{transform:scale(.92)}
+.chat-view .wa-send-btn svg{width:21px;height:21px;fill:currentColor}
+
+/* Botão discreto no cabeçalho desktop + Barra de abas inferior no mobile (Home | Chat) */
+.chat-hdr-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+  background:var(--pbg);color:var(--primary);font-size:12.5px;font-weight:600;
+  transition:filter .15s,transform .12s;white-space:nowrap;
+}
+.chat-hdr-btn:hover{filter:brightness(.96)}
+.chat-hdr-btn:active{transform:scale(.95)}
+.chat-hdr-btn svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:680px){.chat-hdr-btn{display:none}}
+
+.mob-tab-nav{display:none}
+@media (max-width:680px){
+  .mob-tab-nav{
+    position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+    z-index:8;display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;
+    background:color-mix(in srgb,var(--surface) 92%,transparent);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 8px 28px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08);
+    border:1px solid color-mix(in srgb,var(--text) 8%,transparent);
+  }
+  .mob-tab-btn{
+    display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:999px;
+    font-size:13.5px;font-weight:600;color:var(--muted);transition:background .18s,color .18s,transform .12s;
+  }
+  .mob-tab-btn:active{transform:scale(.96)}
+  .mob-tab-btn.on{background:var(--btn);color:var(--onbtn);box-shadow:0 2px 8px rgba(26,115,232,.32)}
+  .mob-tab-btn svg{width:17px;height:17px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  body.chat-open .mob-tab-nav{display:none}
+  #toast{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+}
+
 /* Onboarding / Boas-vindas (Unboxing estilo Apple para novos usuários) */
 .unbox-overlay{position:fixed;inset:0;z-index:40;background:var(--bg);color:var(--text);
   display:none;align-items:center;justify-content:center;padding:24px 16px 32px;
@@ -931,6 +1336,11 @@ try {
           <span>Carregar exemplo</span>
         </button>
         <div class="s-sep"></div>
+        <button type="button" class="s-item" id="openChatMenuBtn" role="menuitem">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Chat rápido</span>
+          <span class="new-pill">Novo</span>
+        </button>
         <button type="button" class="s-item" id="openTrashMenu" role="menuitem">
           <svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           <span>Lixeira</span>
@@ -945,7 +1355,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.25</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.30</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -972,6 +1382,10 @@ try {
       </div>
     </div>
     <div class="bar-right">
+      <button type="button" class="chat-hdr-btn" id="openChatHdrBtn" title="Lançar gastos por mensagem (Chat Rápido)">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Chat</span>
+      </button>
       <button type="button" class="sync-pill" id="syncStatusBtn" title="Status da sincronização na nuvem">
         <span class="sync-dot"></span>
         <span class="sync-txt" id="syncStatusTxt">Local</span>
@@ -1245,7 +1659,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.25 · Novidades</span>
+        <span class="wn-ver">Versão 2.30 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -1342,6 +1756,87 @@ try {
     </div>
   </div>
 </div>
+
+<!-- Barra inferior mobile de abas (Home | Chat) -->
+<nav class="mob-tab-nav" id="mobTabNav" aria-label="Abas principais">
+  <button type="button" class="mob-tab-btn on" id="tabHomeBtn" aria-current="page">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Home</span>
+  </button>
+  <button type="button" class="mob-tab-btn" id="tabChatBtn">
+    <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>Chat</span>
+  </button>
+</nav>
+
+<!-- Aba Chat Rápido (estilo WhatsApp, integrada diretamente ao estado da Home) -->
+<section class="chat-view" id="chatView" role="dialog" aria-modal="true" aria-label="Chat rápido do DinDin">
+  <div class="chat-shell">
+    <div class="wa-top">
+      <button type="button" class="wa-back" id="closeChatBtn" title="Voltar para a Home">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>Home</span>
+      </button>
+
+      <div class="wa-avatar" aria-hidden="true">
+        <svg viewBox="0 0 44.43 64.18">
+          <polygon points="16.18 17.8 20.49 23.14 21.82 13.08 16.18 17.8"/>
+          <polygon points="29.73 29.97 29.73 43.21 35.94 42 35.1 30.32 29.73 29.97"/>
+          <polygon points="21.79 44.75 24.26 44.27 25.24 29.68 23.02 29.54 21.79 44.75"/>
+          <path d="M40.15,23.16l-2.99-.1,3-11.53-6.43-3.82-1.5-.43V0h-11.21l-.77,5.87-14.72,10.43,10.44,15.28.88.06-1.05,7.95-3.75-4.3L0,43.15l13.9,10.88-.83,6.28,9.65,3.87.15-1.86h9.36v-9.34l12.2-5.52L40.15,23.16ZM29.73,51.37v8.45h-6.52l.38-5.67-2.66,1.21-.43,5.24-4.7-1.89.76-5.77-12.27-9.61,7.31-4.76,5.96,6.83,2.12-16.08-2.33-.15-8.37-12.25,13.6-9.64.64-4.78h1.99l-.43,5.23,1.91.55.39-5.78h2.65v6.66l3,.86,4.54,2.7-1.66,6.38-5.88-3.88v10.1l8.31.27,3.59,20.4L29.73,51.37Z"/>
+          <polygon points="23.38 25.12 25.55 25.19 26.37 13 24.46 11.74 23.38 25.12"/>
+        </svg>
+        <span class="wa-online-dot"></span>
+      </div>
+
+      <div class="wa-peer">
+        <div class="wa-peer-name">
+          <span>DinDin</span>
+          <svg class="wa-verified" viewBox="0 0 24 24" aria-label="Verificado"><path d="M12 2l2.9 2.2 3.6-.3 1.2 3.4 3.1 1.8-.9 3.5.9 3.5-3.1 1.8-1.2 3.4-3.6-.3L12 22l-2.9-2.2-3.6.3-1.2-3.4-3.1-1.8.9-3.5-.9-3.5 3.1-1.8 1.2-3.4 3.6.3L12 2zm-1.4 13.2l6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4 3.6 3.6z"/></svg>
+        </div>
+        <div class="wa-peer-status" id="chatPeerStatus">online · sincronizado com a Home</div>
+      </div>
+    </div>
+
+    <div class="wa-pinned-bar">
+      <div class="wa-pin-left">
+        <span class="wa-pin-stripe"></span>
+        <div class="wa-pin-txt">
+          <b id="chatPinMonth">Dezembro de 2026</b>
+          <span id="chatPinBreakdown">Entradas R$ 0,00 · Gastos R$ 0,00</span>
+        </div>
+      </div>
+      <div class="wa-pin-val" id="chatPinSobra">Sobra: R$ 0,00</div>
+    </div>
+
+    <div class="wa-feed" id="chatFeed"></div>
+
+    <div class="wa-bottom-dock">
+      <div class="cmd-menu" id="chatCmdMenu" role="listbox" aria-label="Opções de consulta"></div>
+
+      <div class="wa-chips" id="chatQuickChips">
+        <button type="button" class="wa-chip cmd-chip" id="chatChipListe">Consultar listas ▾</button>
+        <button type="button" class="wa-chip cmd-chip" id="chatChipResumo">Resumo do mês</button>
+        <button type="button" class="wa-chip" data-chat-ex="tenho que pagar a luz dia 12">tenho que pagar a luz dia 12</button>
+        <button type="button" class="wa-chip" data-chat-ex="uber 24,90 pix">uber 24,90 pix</button>
+        <button type="button" class="wa-chip" data-chat-ex="tênis 150 crédito 3x">tênis 150 crédito 3x</button>
+        <button type="button" class="wa-chip" data-chat-ex="recebi 850 freela">recebi 850 freela</button>
+      </div>
+
+      <form class="wa-composer" id="chatForm" autocomplete="off">
+        <div class="wa-input-pill">
+          <input type="text" id="chatInput" placeholder="Mensagem (ex.: almoço 38 pix)" aria-label="Digite o lançamento">
+          <button type="button" class="wa-mini-btn" id="chatHelpBtn" title="Como usar o chat">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </button>
+        </div>
+        <button type="submit" class="wa-send-btn" aria-label="Enviar">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
 
 <!-- Tela de Boas-vindas / Unboxing (primeiro acesso) -->
 <div class="unbox-overlay" id="unboxOverlay" role="dialog" aria-modal="true" aria-labelledby="unboxTitle1">
@@ -2048,6 +2543,7 @@ function render(){
   const hand = Math.round((got - paid) * 100) / 100;
   setMoney($('rHand'), hand);
   $('rHand').className = hand >= 0 ? 'pos' : 'neg';
+  if (typeof updateChatPinnedSummary === 'function') updateChatPinnedSummary();
 
   if (!prefs.reduceMotion) document.querySelectorAll('li[data-id]').forEach(l => {
     const o = first.get(l.dataset.id); if (o == null) return;
@@ -2715,7 +3211,8 @@ function syncStatusBarTheme(mode){
   const m = (mode === 'light' || mode === 'dark') ? mode : 'system';
   const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const isDark = m === 'dark' || (m === 'system' && sysDark);
-  const color = isDark ? '#17181b' : '#f3f6fc';
+  const inChat = $('chatView') && $('chatView').classList.contains('show');
+  const color = inChat ? (isDark ? '#202c33' : '#008069') : (isDark ? '#17181b' : '#f3f6fc');
 
   document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
   document.documentElement.style.backgroundColor = color;
@@ -2870,6 +3367,7 @@ applyReduceMotion(prefs.reduceMotion);
 if (window.matchMedia('(max-width: 680px)').matches) {
   let lastTouchEnd = 0;
   document.addEventListener('touchend', e => {
+    if (e.target && e.target.closest && e.target.closest('.chat-view')) return;
     const nowTouch = Date.now();
     if (nowTouch - lastTouchEnd <= 300) {
       e.preventDefault();
@@ -3344,6 +3842,7 @@ $('signOutBtn').onclick = async () => {
   render();
   if ($('trashModal').classList.contains('show')) renderTrash();
   updateAccountUI(null);
+  if (typeof resetChatFeed === 'function') resetChatFeed();
   openAuthModal('login');
   toast('Você saiu da sua conta e o cache local foi limpo');
 };
@@ -3358,6 +3857,859 @@ window.addEventListener('beforeunload', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && authModal.classList.contains('show')) closeAuthModal();
 });
+
+/* ---------- Aba Chat Rápido (estilo WhatsApp integrado à Home) ---------- */
+const chatView = $('chatView');
+const chatFeed = $('chatFeed');
+const chatInput = $('chatInput');
+const chatCmdMenu = $('chatCmdMenu');
+let chatPendingDraft = null;
+let chatCmdIdx = 0;
+let chatCmdMatches = [];
+
+function chatNowTime(){
+  const d = new Date();
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function chatEsc(s){
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function updateChatPinnedSummary(){
+  const mTitleEl = $('chatPinMonth');
+  const bdEl = $('chatPinBreakdown');
+  const sbEl = $('chatPinSobra');
+  if (!mTitleEl || !bdEl || !sbEl) return;
+
+  const label = new Date(ym.y, ym.m, 1).toLocaleDateString('pt-BR', {month:'long', year:'numeric'});
+  mTitleEl.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+
+  const ins = monthItems('in');
+  const outs = monthItems('out');
+  const tIn = sum(ins);
+  const tOut = sum(outs);
+  const sobra = Math.round((tIn - tOut) * 100) / 100;
+
+  bdEl.textContent = `Entradas ${brl(tIn)} · Gastos ${brl(tOut)}`;
+  sbEl.textContent = `Sobra: ${brl(sobra)}`;
+  sbEl.style.color = sobra < 0 ? 'var(--red)' : 'var(--green)';
+}
+
+function openChatTab(){
+  toggleSettings(false);
+  if (typeof calMenu !== 'undefined' && calMenu.classList.contains('open')) toggleCalMenu(false);
+  updateChatPinnedSummary();
+  chatView.classList.add('show');
+  document.body.classList.add('chat-open');
+  if ($('tabHomeBtn')) $('tabHomeBtn').classList.remove('on');
+  if ($('tabChatBtn')) $('tabChatBtn').classList.add('on');
+  syncStatusBarTheme(prefs.theme || 'system');
+  setTimeout(() => {
+    chatFeed.scrollTop = chatFeed.scrollHeight;
+  }, 40);
+}
+
+function closeChatTab(){
+  hideChatCmdMenu();
+  chatView.classList.remove('show');
+  document.body.classList.remove('chat-open');
+  if ($('tabChatBtn')) $('tabChatBtn').classList.remove('on');
+  if ($('tabHomeBtn')) $('tabHomeBtn').classList.add('on');
+  syncStatusBarTheme(prefs.theme || 'system');
+  render();
+}
+
+if ($('openChatHdrBtn')) $('openChatHdrBtn').onclick = openChatTab;
+if ($('openChatMenuBtn')) $('openChatMenuBtn').onclick = openChatTab;
+if ($('tabChatBtn')) $('tabChatBtn').onclick = openChatTab;
+if ($('tabHomeBtn')) $('tabHomeBtn').onclick = closeChatTab;
+if ($('closeChatBtn')) $('closeChatBtn').onclick = closeChatTab;
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && chatView.classList.contains('show')){
+    if (chatCmdMenu.classList.contains('show')) return hideChatCmdMenu();
+    closeChatTab();
+  }
+});
+
+function chatAppendUserBubble(text){
+  const div = document.createElement('div');
+  div.className = 'msg out';
+  div.innerHTML = `
+    <div class="msg-body">${chatEsc(text)}</div>
+    <div class="msg-meta">
+      <span>${chatNowTime()}</span>
+      <svg class="wa-ticks" viewBox="0 0 18 11" aria-label="Lida"><path d="M17.39 1.6L16.05.26 6.72 9.59 2.75 5.62 1.41 6.96l5.31 5.31L17.39 1.6zM12.5 1.6L11.16.26 5.31 6.11l1.34 1.34L12.5 1.6z"/></svg>
+    </div>
+  `;
+  chatFeed.appendChild(div);
+  chatFeed.scrollTop = chatFeed.scrollHeight;
+}
+
+function chatAppendBotMsg(htmlBody){
+  const div = document.createElement('div');
+  div.className = 'msg in';
+  div.innerHTML = `<div class="msg-body">${htmlBody}</div><div class="msg-meta"><span>${chatNowTime()}</span></div>`;
+  chatFeed.appendChild(div);
+  chatFeed.scrollTop = chatFeed.scrollHeight;
+  return div;
+}
+
+function resetChatFeed(){
+  if (chatReplyTimer){ clearTimeout(chatReplyTimer); chatReplyTimer = null; }
+  chatPendingDraft = null;
+  if (!chatFeed) return;
+  chatFeed.innerHTML = `<div class="wa-date-pill">HOJE</div>`;
+  const welcome = chatAppendBotMsg(`
+    Mande uma compra, conta a pagar ou entrada por mensagem que eu organizo direto nas colunas da <b>Home</b>.<br>
+    Se esquecer o valor (ex.: <i>"tenho que pagar a luz dia 12"</i>), eu te pergunto antes de salvar!
+    <div class="tut-grid">
+      <div class="tut-box">
+        <b>1. Já paguei / Comprei agora</b>
+        <span><i>"uber 24,90 pix"</i> · <i>"tênis 150 crédito 3x"</i></span>
+      </div>
+      <div class="tut-box">
+        <b>2. Lembrete a pagar / a receber</b>
+        <span><i>"tenho que pagar a luz dia 12"</i> · <i>"preciso pagar João 80"</i></span>
+      </div>
+      <div class="tut-box">
+        <b>3. Fixos e Entradas</b>
+        <span><i>"internet 110 fixo dia 15"</i> · <i>"recebi 850 freela"</i></span>
+      </div>
+    </div>
+    <button type="button" class="tut-try" id="chatTutFullBtn">Ver guia completo</button>
+  `);
+  const btn = welcome.querySelector('#chatTutFullBtn');
+  if (btn) btn.onclick = sendChatTutorial;
+}
+
+function sendChatTutorial(){
+  chatAppendBotMsg(`
+    <b>Como usar o Chat do DinDin</b>
+    <div class="tut-grid">
+      <div class="tut-box">
+        <b>1. Marcar algo que ainda vai pagar</b>
+        <span>Escreva naturalmente: <i>"comprar presente 150"</i>, <i>"tenho que pagar a luz dia 12"</i> ou <i>"preciso pagar João 80"</i>. Ele entra como <b>A pagar</b> nas colunas da Home. Se faltar o valor, eu pergunto em seguida.</span>
+      </div>
+      <div class="tut-box">
+        <b>2. Registrar compra já paga</b>
+        <span>Escreva o item e o valor: <i>"uber 24,90 pix"</i> ou <i>"paguei 55 mercado"</i>. Ele já entra marcado como <b>Pago</b>.</span>
+      </div>
+      <div class="tut-box">
+        <b>3. Crédito e Parcelas</b>
+        <span>Inclua <i>"crédito"</i>, <i>"3x"</i> ou <i>"parcela 2/10"</i> (ex.: <i>"tênis 150 crédito 3x"</i>) que ele lança no cartão e já cria as parcelas nos meses seguintes.</span>
+      </div>
+      <div class="tut-box">
+        <b>4. Entradas e Contas Fixas</b>
+        <span>Use <i>"recebi..."</i> para entradas ou <i>"fixo"</i> para repetir automaticamente todo mês (ex.: <i>"aluguel 1200 fixo dia 10"</i>).</span>
+      </div>
+      <div class="tut-box">
+        <b>5. Consultar listas rápidas</b>
+        <span>Toque em <b>Consultar listas ▾</b> acima do teclado para ver <b>A pagar</b>, <b>Pagos</b>, <b>A receber</b>, <b>Recebidos</b> ou o <b>Resumo do mês</b>.</span>
+      </div>
+    </div>
+  `);
+}
+
+function chatExtractAmount(text){
+  const cleaned = (' ' + text + ' ')
+    .replace(/\s(?:parcela\s*)?\d{1,2}\s*\/\s*\d{1,2}(?=\s|[.,!?])/gi, ' ')
+    .replace(/\s(?:em\s*)?\d{1,2}\s*(?:x|vezes)(?=\s|[.,!?])/gi, ' ')
+    .replace(/\sdia\s*\d{1,2}(?=\s|[.,!?])/gi, ' ')
+    .replace(/\s\d{1,2}\/\d{1,2}(?:\/\d{2,4})?(?=\s|[.,!?])/g, ' ');
+  const valMatch = cleaned.match(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})|\d+(?:[.,]\d{1,2})?)/i);
+  if (!valMatch) return null;
+  const rawNumStr = valMatch[1].includes(',')
+    ? valMatch[1].replace(/\./g, '').replace(',', '.')
+    : valMatch[1];
+  const val = Math.round(parseFloat(rawNumStr) * 100) / 100;
+  if (isNaN(val) || val <= 0) return null;
+  return { val, matchedStr: valMatch[0] };
+}
+
+function stripAccents(str){
+  return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function parseChatMessage(raw){
+  const text = raw.trim();
+  if (!text) return null;
+  const normText = stripAccents(text);
+
+  const isIncome = /(?:^|\s)(recebi|receber|entrada|ganhei|salario|freela|freelance|pix recebido|reembolso|vendi|venda|vai cair|me deve|vai me pagar)(?=$|\s|[.,!?])/i.test(normText);
+  const kind = isIncome ? 'in' : 'out';
+
+  const fixed = /(?:^|\s)(fixo|fixa|todo mes|mensal|recorrente)(?=$|\s|[.,!?])/i.test(normText);
+
+  let instCur = 1, instTot = 1;
+  const slashMatch = normText.match(/(?:^|\s)(?:parcela\s*)?(\d{1,2})\s*\/\s*(\d{1,2})(?=$|\s|[.,!?])/i);
+  const timesMatch = normText.match(/(?:^|\s)(?:em\s*)?(\d{1,2})\s*(?:x|vezes)(?=$|\s|[.,!?])/i);
+  const hasParceladoWord = /(?:^|\s)(parcelado|parcelada|parcelas|parcela|credito|cartao|fatura)(?=$|\s|[.,!?])/i.test(normText);
+
+  if (slashMatch && Number(slashMatch[2]) > 1){
+    instTot = Math.min(120, Number(slashMatch[2]));
+    instCur = Math.min(instTot, Math.max(1, Number(slashMatch[1])));
+  } else if (timesMatch && Number(timesMatch[1]) > 1 && !fixed){
+    instTot = Math.min(120, Number(timesMatch[1]));
+    instCur = 1;
+  }
+
+  const isCred = hasParceladoWord || instTot > 1;
+  const type = kind === 'out' ? (isCred ? 'cred' : 'deb') : null;
+
+  // Data: interpreta expressões relativas sem/com acento ("mes que vem", "proximo mes", "mes passado", "semana que vem", "ontem", "amanha", "dia X", "DD/MM")
+  let monthOffset = 0;
+  if (/(?:^|\s)(mes que vem|proximo mes|no proximo mes|pro proximo mes|mes seguinte|no mes seguinte)(?=$|\s|[.,!?])/i.test(normText)){
+    monthOffset = 1;
+  } else if (/(?:^|\s)(mes passado|no mes passado|ultimo mes|no ultimo mes)(?=$|\s|[.,!?])/i.test(normText)){
+    monthOffset = -1;
+  } else {
+    const inMonthsMatch = normText.match(/(?:^|\s)(?:daqui\s*(?:a)?|em)\s*(\d{1,2})\s*mes(?:es)?(?=$|\s|[.,!?])/i);
+    if (inMonthsMatch) monthOffset = Number(inMonthsMatch[1]);
+  }
+
+  const baseDateObj = new Date(ym.y, ym.m + monthOffset, 1);
+  const activeYm = monthKey(baseDateObj.getFullYear(), baseDateObj.getMonth());
+  const [ay, am] = activeYm.split('-').map(Number);
+  const maxDay = new Date(ay, am, 0).getDate();
+
+  let date = monthOffset !== 0
+    ? `${activeYm}-01`
+    : defaultDate();
+  let explicitFutureDate = monthOffset > 0;
+
+  const diaMatch = normText.match(/(?:^|\s)dia\s*(\d{1,2})(?=$|\s|[.,!?])/i);
+  const fullDateMatch = normText.match(/(?:^|\s)(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?=$|\s|[.,!?])/);
+  if (/(?:^|\s)ontem(?=$|\s|[.,!?])/i.test(normText)){
+    const d = new Date(now); d.setDate(d.getDate() - 1);
+    date = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  } else if (/(?:^|\s)amanha(?=$|\s|[.,!?])/i.test(normText)){
+    const d = new Date(now); d.setDate(d.getDate() + 1);
+    date = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    explicitFutureDate = true;
+  } else if (/(?:^|\s)(semana que vem|proxima semana)(?=$|\s|[.,!?])/i.test(normText)){
+    const d = new Date(now); d.setDate(d.getDate() + 7);
+    date = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    explicitFutureDate = true;
+  } else if (diaMatch){
+    const day = Math.min(maxDay, Math.max(1, Number(diaMatch[1])));
+    date = `${activeYm}-${pad(day)}`;
+    if (date > todayStr()) explicitFutureDate = true;
+  } else if (fullDateMatch && !(slashMatch && fullDateMatch[0].trim() === slashMatch[0].trim())){
+    const day = Math.min(31, Math.max(1, Number(fullDateMatch[1])));
+    const mon = Math.min(12, Math.max(1, Number(fullDateMatch[2])));
+    const yr = fullDateMatch[3] ? (fullDateMatch[3].length === 2 ? 2000 + Number(fullDateMatch[3]) : Number(fullDateMatch[3])) : baseDateObj.getFullYear();
+    date = `${yr}-${pad(mon)}-${pad(day)}`;
+    if (date > todayStr()) explicitFutureDate = true;
+  }
+
+  const hasFutureIntent = /(?:^|\s)(tenho que|tenho q|preciso|vou|falta|faltam|comprar|pagar|receber|quitar|renovar|assinar|fazer|mandar|transferir|devo|lembrar|lembrete|vence|vencimento|a pagar|a receber|pendente|ainda nao|nao paguei|nao comprei|vai cair|me deve)(?=$|\s|[.,!?])/i.test(normText);
+  const hasPastIntent = /(?:^|\s)(paguei|pago|comprei|comprado|gastei|recebi|recebido|ganhei|caiu|transferi|mandei)(?=$|\s|[.,!?])/i.test(normText);
+  const paid = hasPastIntent ? true : (hasFutureIntent || explicitFutureDate || isCred || fixed ? false : true);
+
+  const valInfo = chatExtractAmount(text);
+
+  // Remove expressões temporais e palavras-chave ignorando acentos, preservando os acentos originais no nome do item
+  const stopWords = new Set([
+    'r$','reais','real','conto','contos','pila','pilas',
+    'o','a','os','as','um','uma','uns','umas','no','na','nos','nas',
+    'de','do','da','dos','das','em','para','pra','pro','com',
+    'paguei','pagar','pago','comprei','comprar','comprado','compra',
+    'gastei','gasto','recebi','receber','recebido','entrada','ganhei',
+    'quitar','renovar','assinar','devo','vence','vencimento','pendente',
+    'pix','debito','credito','cartao','fatura','parcelado','parcelada','parcelas','parcela',
+    'fixo','fixa','mensal','recorrente','todo','mes','meses',
+    'hoje','ontem','amanha','proximo','proxima','passado','passada','ultimo','ultima','seguinte','semana','aqui'
+  ]);
+
+  let cleanedText = ' ' + text + ' ';
+  if (valInfo) cleanedText = cleanedText.replace(valInfo.matchedStr, ' ');
+  cleanedText = cleanedText
+    .replace(/\s(?:parcela\s*)?\d{1,2}\s*\/\s*\d{1,2}(?=\s|[.,!?])/gi, ' ')
+    .replace(/\s(?:em\s*)?\d{1,2}\s*(?:x|vezes)(?=\s|[.,!?])/gi, ' ')
+    .replace(/\sdia\s*\d{1,2}(?=\s|[.,!?])/gi, ' ')
+    .replace(/\s\d{1,2}\/\d{1,2}(?:\/\d{2,4})?(?=\s|[.,!?])/g, ' ')
+    .replace(/[,!?]+/g, ' ');
+
+  // Remove locuções compostas (ex.: "mes que vem", "tenho que", "deixa eu marcar")
+  const rawTokens = cleanedText.trim().split(/\s+/).filter(Boolean);
+  const normTokens = rawTokens.map(t => stripAccents(t).toLowerCase());
+  const keptTokens = [];
+
+  for (let idx = 0; idx < rawTokens.length; idx++){
+    const w0 = normTokens[idx];
+    const w1 = normTokens[idx + 1] || '';
+    const w2 = normTokens[idx + 2] || '';
+    const pair = w0 + ' ' + w1;
+    const trio = w0 + ' ' + w1 + ' ' + w2;
+
+    if (trio === 'mes que vem' || trio === 'semana que vem' || trio === 'no proximo mes' || trio === 'pro proximo mes' || trio === 'no mes passado' || trio === 'no mes seguinte' || trio === 'deixa eu marcar' || trio === 'preciso de pagar'){
+      idx += 2;
+      continue;
+    }
+    if (pair === 'tenho que' || pair === 'tenho q' || pair === 'proximo mes' || pair === 'mes passado' || pair === 'mes seguinte' || pair === 'todo mes' || pair === 'marcar aqui' || pair === 'ah verdade' || pair === 'lembrar de' || pair === 'a pagar' || pair === 'a receber' || pair === 'ainda nao' || pair === 'nao paguei' || pair === 'nao comprei'){
+      idx += 1;
+      continue;
+    }
+    if (stopWords.has(w0)) continue;
+    keptTokens.push(rawTokens[idx]);
+  }
+
+  let desc = keptTokens.join(' ').trim();
+  if (!desc) desc = kind === 'in' ? 'Entrada rápida' : 'Gasto rápido';
+  desc = desc.charAt(0).toUpperCase() + desc.slice(1);
+
+  const itemObj = {
+    id: uid(),
+    kind,
+    desc,
+    val: valInfo ? valInfo.val : 0,
+    date,
+    paid,
+    fixed: fixed && instTot <= 1,
+    instCur: instTot > 1 ? instCur : null,
+    instTot: instTot > 1 ? instTot : null
+  };
+  if (kind === 'out') itemObj.type = type;
+
+  if (!valInfo) return { needsAmount: true, draft: itemObj };
+  return itemObj;
+}
+
+function commitChatItem(baseItem){
+  const isFixed = !!baseItem.fixed;
+  const instTot = baseItem.instTot && baseItem.instTot > 1 ? baseItem.instTot : 1;
+  const instCur = instTot > 1 ? (baseItem.instCur || 1) : 1;
+  const sid = (isFixed || instTot > 1) ? uid() : null;
+
+  const mainItem = {
+    id: baseItem.id || uid(),
+    kind: baseItem.kind,
+    desc: baseItem.desc,
+    val: Math.round(Number(baseItem.val) * 100) / 100,
+    date: baseItem.date,
+    paid: !!baseItem.paid
+  };
+  if (mainItem.kind === 'out') mainItem.type = baseItem.type === 'cred' ? 'cred' : 'deb';
+  if (isFixed) mainItem.fixed = true;
+  if (instTot > 1){
+    mainItem.instCur = instCur;
+    mainItem.instTot = instTot;
+  }
+  if (sid) mainItem.seriesId = sid;
+
+  flashId = mainItem.id;
+  mutate(() => {
+    const [iy, im] = mainItem.date.split('-').map(Number);
+    ym = { y: iy, m: im - 1 };
+    items.push(mainItem);
+
+    if (instTot > 1){
+      for (let p = instCur + 1; p <= instTot; p++){
+        const offset = p - instCur;
+        const futureItem = {
+          id: uid(),
+          kind: mainItem.kind,
+          desc: mainItem.desc,
+          val: mainItem.val,
+          date: addMonthsToDateStr(mainItem.date, offset),
+          paid: false,
+          instCur: p,
+          instTot: instTot,
+          seriesId: sid
+        };
+        if (mainItem.kind === 'out') futureItem.type = 'cred';
+        items.push(futureItem);
+      }
+    }
+  });
+
+  appendBotReceiptCard(mainItem);
+}
+
+function askChatForMissingAmount(draft){
+  chatPendingDraft = draft;
+  const [, m, d] = draft.date.split('-');
+  const statusWord = draft.kind === 'in' ? 'a receber' : 'a pagar';
+  const div = chatAppendBotMsg(`
+    Anotei <b>${chatEsc(draft.desc)}</b> (dia ${d}/${m} · ${statusWord}).<br>
+    Qual é o valor? <i>(Só vai para a Home depois que você informar o valor)</i>
+    <div class="rc-actions" style="margin-top:8px">
+      <button type="button" class="rc-btn danger" id="chatCancelDraft-${draft.id}">Cancelar</button>
+    </div>
+  `);
+  const cancelBtn = div.querySelector(`#chatCancelDraft-${draft.id}`);
+  if (cancelBtn){
+    cancelBtn.onclick = () => {
+      if (chatPendingDraft && chatPendingDraft.id === draft.id) chatPendingDraft = null;
+      cancelBtn.disabled = true;
+      cancelBtn.textContent = 'Cancelado';
+    };
+  }
+}
+
+function appendBotReceiptCard(item){
+  const [, m, d] = item.date.split('-');
+  const isOut = item.kind === 'out';
+  const statusLabel = isOut ? (item.paid ? 'Pago' : 'A pagar') : (item.paid ? 'Recebido' : 'A receber');
+  const switchTitle = isOut ? 'Pago' : 'Recebido';
+  const statusBadge = `<span class="rc-pill ${item.paid ? 'paid' : 'pending'}" data-status-pill="${item.id}">${statusLabel}</span>`;
+  const fixBadge = item.fixed ? `<span class="rc-pill">Fixo</span>` : '';
+  const instBadge = item.instTot > 1 ? `<span class="rc-pill inst">Parcela ${item.instCur}/${item.instTot}</span>` : '';
+  const extraInfo = item.instTot > 1
+    ? ` · ${item.instTot - item.instCur + 1} parcela(s)`
+    : (item.fixed ? ' · todo mês' : '');
+
+  const segHtml = isOut ? `
+    <div class="rc-seg" role="group" aria-label="Forma de pagamento">
+      <button type="button" class="rc-seg-btn ${item.type !== 'cred' ? 'on deb-on' : ''}" data-set-pay="deb">Débito/Pix</button>
+      <button type="button" class="rc-seg-btn ${item.type === 'cred' ? 'on cred-on' : ''}" data-set-pay="cred">Crédito</button>
+    </div>
+  ` : `<span class="rc-pill">Entrada</span>`;
+
+  const div = chatAppendBotMsg(`
+    Adicionado na <b>Home</b>:
+    <div class="receipt-card ${isOut ? 'out-kind' : ''}" id="rc-${item.id}">
+      <div class="rc-top" id="rc-top-${item.id}">
+        <div class="rc-title-wrap">
+          <span class="rc-title" id="rc-title-${item.id}">${chatEsc(item.desc)}</span>
+          <button type="button" class="rc-edit-btn" data-edit-name="${item.id}" title="Editar nome">
+            <svg viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+          </button>
+        </div>
+        <span class="rc-val ${item.kind}">${isOut ? '- ' : '+ '}${brl(item.val)}</span>
+      </div>
+
+      <div class="rc-tags" id="rc-tags-${item.id}">
+        <button type="button" class="rc-date-btn" data-edit-date="${item.id}" title="Alterar data">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span data-date-lbl="${item.id}">dia ${d}/${m}</span>
+        </button>
+        ${statusBadge}${fixBadge}${instBadge}
+        <span style="font-size:11px">${extraInfo}</span>
+      </div>
+      <div class="rc-date-editor" id="rc-date-box-${item.id}" hidden>
+        <input type="date" class="rc-date-input" id="rc-date-inp-${item.id}" value="${item.date}">
+        <button type="button" class="rc-save-btn" id="rc-date-save-${item.id}">OK</button>
+      </div>
+
+      <div class="rc-controls">
+        ${isOut ? segHtml : ''}
+        <div class="rc-ctrl-row">
+          <label class="rc-switch-lbl">
+            <input type="checkbox" data-paid-sw="${item.id}" ${item.paid ? 'checked' : ''}>
+            <span class="rc-sw-track"><span class="rc-sw-thumb"></span></span>
+            <span>${switchTitle}</span>
+          </label>
+          <button type="button" class="rc-undo-pill" data-undo-id="${item.id}">Desfazer</button>
+        </div>
+      </div>
+    </div>
+  `);
+
+  const markCardMissing = () => {
+    const card = document.getElementById(`rc-${item.id}`);
+    if (card) card.classList.add('undone');
+    div.querySelectorAll('button, input').forEach(b => b.disabled = true);
+    toast('Este item já foi removido na Home');
+  };
+
+  // Edição inline do nome (atualiza tanto no chat quanto na Home)
+  const editBtn = div.querySelector(`[data-edit-name="${item.id}"]`);
+  const bindEditHandler = btnEl => {
+    if (!btnEl) return;
+    btnEl.onclick = () => {
+      const target = items.find(x => x.id === item.id);
+      if (!target) return markCardMissing();
+      const topRow = document.getElementById(`rc-top-${item.id}`);
+      if (!topRow) return;
+      topRow.innerHTML = `
+        <div class="rc-edit-row">
+          <input type="text" class="rc-edit-input" id="rc-inp-${item.id}" value="${chatEsc(target.desc)}">
+          <button type="button" class="rc-save-btn" id="rc-save-${item.id}">Salvar</button>
+        </div>
+      `;
+      const inp = document.getElementById(`rc-inp-${item.id}`);
+      const saveBtn = document.getElementById(`rc-save-${item.id}`);
+      const commitName = () => {
+        const nextName = inp.value.trim();
+        if (nextName){
+          const formatted = nextName.charAt(0).toUpperCase() + nextName.slice(1);
+          mutate(() => {
+            if (target.seriesId && target.instTot > 1){
+              items.forEach(x => { if (x.seriesId === target.seriesId) x.desc = formatted; });
+            } else {
+              target.desc = formatted;
+            }
+          });
+        }
+        topRow.innerHTML = `
+          <div class="rc-title-wrap">
+            <span class="rc-title" id="rc-title-${item.id}">${chatEsc(target.desc)}</span>
+            <button type="button" class="rc-edit-btn" data-edit-name="${item.id}" title="Editar nome">
+              <svg viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+            </button>
+          </div>
+          <span class="rc-val ${target.kind}">${target.kind === 'out' ? '- ' : '+ '}${brl(target.val)}</span>
+        `;
+        bindEditHandler(topRow.querySelector(`[data-edit-name="${item.id}"]`));
+      };
+      saveBtn.onclick = commitName;
+      inp.onkeydown = ev => {
+        if (ev.key === 'Enter'){ ev.preventDefault(); commitName(); }
+        else if (ev.key === 'Escape'){ inp.value = target.desc; commitName(); }
+      };
+      inp.focus();
+      inp.select();
+    };
+  };
+  bindEditHandler(editBtn);
+
+  // Edição inline da data (atualiza no chat, na Home e reposiciona parcelas futuras se houver)
+  const dateBtn = div.querySelector(`[data-edit-date="${item.id}"]`);
+  const dateBox = document.getElementById(`rc-date-box-${item.id}`);
+  const dateInp = document.getElementById(`rc-date-inp-${item.id}`);
+  const dateSave = document.getElementById(`rc-date-save-${item.id}`);
+  if (dateBtn && dateBox && dateInp && dateSave){
+    dateBtn.onclick = () => {
+      const target = items.find(x => x.id === item.id);
+      if (!target) return markCardMissing();
+      dateInp.value = target.date;
+      dateBox.hidden = !dateBox.hidden;
+      if (!dateBox.hidden) dateInp.focus();
+    };
+    const commitDate = () => {
+      const target = items.find(x => x.id === item.id);
+      if (!target) return markCardMissing();
+      const nextDate = dateInp.value;
+      if (nextDate && /^\d{4}-\d{2}-\d{2}$/.test(nextDate)){
+        mutate(() => {
+          const [ny, nm] = nextDate.split('-').map(Number);
+          ym = { y: ny, m: nm - 1 };
+          if (target.seriesId && target.instTot > 1){
+            const baseCur = target.instCur || 1;
+            items.forEach(x => {
+              if (x.seriesId === target.seriesId){
+                const diffMonths = (x.instCur || 1) - baseCur;
+                x.date = addMonthsToDateStr(nextDate, diffMonths);
+              }
+            });
+          } else {
+            target.date = nextDate;
+          }
+        });
+        const [, nmStr, ndStr] = nextDate.split('-');
+        const lbl = div.querySelector(`[data-date-lbl="${item.id}"]`);
+        if (lbl) lbl.textContent = `dia ${ndStr}/${nmStr}`;
+      }
+      dateBox.hidden = true;
+    };
+    dateSave.onclick = commitDate;
+    dateInp.onchange = commitDate;
+  }
+
+  // Toggle switch moderno para Pago / Recebido
+  const paidSw = div.querySelector(`[data-paid-sw="${item.id}"]`);
+  if (paidSw){
+    paidSw.onchange = () => {
+      const target = items.find(x => x.id === item.id);
+      if (!target) return markCardMissing();
+      mutate(() => { target.paid = paidSw.checked; });
+      const stPill = div.querySelector(`[data-status-pill="${item.id}"]`);
+      if (stPill){
+        stPill.classList.toggle('paid', target.paid);
+        stPill.classList.toggle('pending', !target.paid);
+        stPill.textContent = target.kind === 'out'
+          ? (target.paid ? 'Pago' : 'A pagar')
+          : (target.paid ? 'Recebido' : 'A receber');
+      }
+    };
+  }
+
+  // Controle segmentado moderno Débito/Pix | Crédito
+  div.querySelectorAll('[data-set-pay]').forEach(segBtn => {
+    segBtn.onclick = () => {
+      const target = items.find(x => x.id === item.id);
+      if (!target) return markCardMissing();
+      const nextType = segBtn.dataset.setPay === 'cred' ? 'cred' : 'deb';
+      if (target.type === nextType) return;
+      mutate(() => {
+        if (target.seriesId && target.instTot > 1){
+          items.forEach(x => { if (x.seriesId === target.seriesId) x.type = nextType; });
+        } else {
+          target.type = nextType;
+        }
+      });
+      div.querySelectorAll('[data-set-pay]').forEach(b => {
+        const isOn = b.dataset.setPay === nextType;
+        b.classList.toggle('on', isOn);
+        b.classList.toggle('cred-on', isOn && nextType === 'cred');
+        b.classList.toggle('deb-on', isOn && nextType === 'deb');
+      });
+    };
+  });
+
+  // Desfazer (move para a Lixeira de 7 dias e remove da Home)
+  const undoBtn = div.querySelector(`[data-undo-id="${item.id}"]`);
+  if (undoBtn){
+    undoBtn.onclick = () => {
+      const target = items.find(x => x.id === item.id);
+      if (!target) return markCardMissing();
+      const toRemove = (target.seriesId && target.instTot > 1)
+        ? items.filter(x => x.seriesId === target.seriesId)
+        : [target];
+      const removeIds = new Set(toRemove.map(x => x.id));
+      toRemove.forEach(x => moveToTrash(x));
+      mutate(() => { items = items.filter(x => !removeIds.has(x.id)); });
+      const card = document.getElementById(`rc-${item.id}`);
+      if (card) card.classList.add('undone');
+      div.querySelectorAll('button, input').forEach(b => b.disabled = true);
+      undoBtn.textContent = 'Desfeito';
+    };
+  }
+}
+
+/* Menu amigável de consultas rápidas */
+const CHAT_QUICK_QUERIES = [
+  { id: 'a_pagar', label: 'A pagar', phrase: 'A pagar', ico: '⏳', icoCls: 'out-pay' },
+  { id: 'pagos', label: 'Pagos', phrase: 'Pagos', ico: '✓', icoCls: 'out-pay' },
+  { id: 'a_receber', label: 'A receber', phrase: 'A receber', ico: '↓', icoCls: 'in-rec' },
+  { id: 'recebidos', label: 'Recebidos', phrase: 'Recebidos', ico: '★', icoCls: 'in-rec' },
+  { id: 'resumo', label: 'Resumo do mês', phrase: 'Resumo do mês', ico: '◈', icoCls: 'sum' }
+];
+
+function hideChatCmdMenu(){
+  if (chatCmdMenu) chatCmdMenu.classList.remove('show');
+  chatCmdMatches = [];
+}
+
+function openChatQueryMenu(filterText = ''){
+  const q = stripAccents(filterText.trim()).toLowerCase().replace(/^\/+/, '');
+  if (!q || q === 'liste' || q === 'listar' || q === 'mostrar' || q === 'ver'){
+    chatCmdMatches = CHAT_QUICK_QUERIES;
+  } else {
+    chatCmdMatches = CHAT_QUICK_QUERIES.filter(item =>
+      item.label.toLowerCase().includes(q) ||
+      item.phrase.toLowerCase().includes(q) ||
+      item.id.replace('_', ' ').includes(q)
+    );
+  }
+  if (!chatCmdMatches.length) return hideChatCmdMenu();
+
+  chatCmdIdx = 0;
+  chatCmdMenu.innerHTML = '';
+  chatCmdMatches.forEach((item, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cmd-item' + (idx === 0 ? ' active' : '');
+    btn.innerHTML = `
+      <span class="cmd-ico ${item.icoCls}">${item.ico}</span>
+      <span class="cmd-txt"><span class="cmd-title">${chatEsc(item.label)}</span></span>
+      <span class="cmd-chev">›</span>
+    `;
+    btn.onclick = () => {
+      chatInput.value = '';
+      hideChatCmdMenu();
+      handleChatSend(item.phrase);
+    };
+    chatCmdMenu.appendChild(btn);
+  });
+  chatCmdMenu.classList.add('show');
+}
+
+if (chatInput){
+  chatInput.addEventListener('input', () => {
+    if (chatPendingDraft) return hideChatCmdMenu();
+    const raw = chatInput.value.trimStart().toLowerCase();
+    if (raw.startsWith('/') || /^(liste|listar|mostrar|ver)(\s|$)/.test(raw)) openChatQueryMenu(raw);
+    else hideChatCmdMenu();
+  });
+
+  chatInput.addEventListener('keydown', e => {
+    if (!chatCmdMenu.classList.contains('show') || !chatCmdMatches.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      e.preventDefault();
+      const dir = e.key === 'ArrowDown' ? 1 : -1;
+      chatCmdIdx = (chatCmdIdx + dir + chatCmdMatches.length) % chatCmdMatches.length;
+      chatCmdMenu.querySelectorAll('.cmd-item').forEach((el, i) => el.classList.toggle('active', i === chatCmdIdx));
+    } else if (e.key === 'Enter'){
+      e.preventDefault();
+      const chosen = chatCmdMatches[chatCmdIdx];
+      if (chosen){
+        chatInput.value = '';
+        hideChatCmdMenu();
+        handleChatSend(chosen.phrase);
+      }
+    } else if (e.key === 'Escape'){
+      hideChatCmdMenu();
+    }
+  });
+}
+
+document.addEventListener('pointerdown', e => {
+  if (chatCmdMenu && chatCmdMenu.classList.contains('show') && !e.target.closest('.wa-bottom-dock')){
+    hideChatCmdMenu();
+  }
+});
+
+if ($('chatChipListe')) $('chatChipListe').onclick = () => {
+  if (chatCmdMenu.classList.contains('show')) hideChatCmdMenu();
+  else openChatQueryMenu('');
+};
+if ($('chatChipResumo')) $('chatChipResumo').onclick = () => {
+  hideChatCmdMenu();
+  handleChatSend('Resumo do mês');
+};
+
+function tryExecuteChatQuery(rawText){
+  const q = stripAccents(rawText.trim()).toLowerCase().replace(/^\/+/, '').replace(/\s+/g, ' ');
+  const ins = monthItems('in');
+  const outs = monthItems('out');
+  let filtered = null;
+  let title = '';
+
+  if (/^(mostrar |ver |liste |listar )?(gastos )?pagos$/.test(q)){
+    filtered = outs.filter(x => x.paid);
+    title = 'Pagos';
+  } else if (/^(mostrar |ver |liste |listar )?(gastos )?a ?pagar$/.test(q)){
+    filtered = outs.filter(x => !x.paid);
+    title = 'A pagar';
+  } else if (/^(mostrar |ver |liste |listar )?(entradas )?recebidos?$/.test(q)){
+    filtered = ins.filter(x => x.paid);
+    title = 'Recebidos';
+  } else if (/^(mostrar |ver |liste |listar )?(entradas )?a ?receber$/.test(q)){
+    filtered = ins.filter(x => !x.paid);
+    title = 'A receber';
+  } else if (/^(mostrar |ver )?resumo( do m[eê]s)?$/.test(q)){
+    const tIn = sum(ins);
+    const tOut = sum(outs);
+    const sobra = Math.round((tIn - tOut) * 100) / 100;
+    chatAppendBotMsg(`
+      <b>Resumo do mês:</b>
+      <div class="list-bubble-card">
+        <div class="lb-row"><span>Entradas previstas</span><b style="color:var(--green)">${brl(tIn)}</b></div>
+        <div class="lb-row"><span>Gastos previstos</span><b style="color:var(--red)">${brl(tOut)}</b></div>
+        <div class="lb-tot"><span>Sobra prevista</span><span style="color:${sobra < 0 ? 'var(--red)' : 'var(--green)'}">${brl(sobra)}</span></div>
+      </div>
+    `);
+    return true;
+  } else if (/^(ajuda|tutorial|como usar|comandos)$/.test(q)){
+    sendChatTutorial();
+    return true;
+  } else if (rawText.trim().startsWith('/')){
+    openChatQueryMenu('');
+    chatAppendBotMsg('Escolha uma das listas no menu abaixo ou escreva o lançamento normalmente.');
+    return true;
+  } else {
+    return false;
+  }
+
+  if (!filtered.length){
+    chatAppendBotMsg(`Você não tem nenhum item em <b>${chatEsc(title)}</b> neste mês.`);
+  } else {
+    const total = sum(filtered);
+    const rowsHtml = filtered.map(x => {
+      const [, m, d] = x.date.split('-');
+      return `<div class="lb-row"><span>${chatEsc(x.desc)} <small style="color:var(--wa-muted)">(${d}/${m})</small></span><b style="color:${x.kind === 'in' ? 'var(--green)' : 'var(--red)'}">${brl(x.val)}</b></div>`;
+    }).join('');
+    chatAppendBotMsg(`
+      <b>${chatEsc(title)}</b> (${filtered.length}):
+      <div class="list-bubble-card">
+        ${rowsHtml}
+        <div class="lb-tot"><span>Total</span><span>${brl(total)}</span></div>
+      </div>
+    `);
+  }
+  return true;
+}
+
+function chatShowTyping(){
+  const existing = document.getElementById('chatTypingBubble');
+  if (existing) existing.remove();
+  const div = document.createElement('div');
+  div.className = 'msg in typing-bubble';
+  div.id = 'chatTypingBubble';
+  div.setAttribute('aria-label', 'DinDin está digitando');
+  div.innerHTML = `<div class="typing-dots"><i></i><i></i><i></i></div>`;
+  chatFeed.appendChild(div);
+  chatFeed.scrollTop = chatFeed.scrollHeight;
+  return div;
+}
+
+function chatHideTyping(){
+  const existing = document.getElementById('chatTypingBubble');
+  if (existing) existing.remove();
+}
+
+let chatReplyTimer = null;
+
+function handleChatSend(rawText){
+  const trimmed = rawText.trim();
+  if (!trimmed) return;
+  hideChatCmdMenu();
+  chatAppendUserBubble(trimmed);
+
+  const statusEl = $('chatPeerStatus');
+  statusEl.textContent = 'digitando...';
+  statusEl.classList.add('typing');
+  chatShowTyping();
+
+  if (chatReplyTimer) clearTimeout(chatReplyTimer);
+  const delayMs = prefs.reduceMotion ? 180 : 1000;
+
+  chatReplyTimer = setTimeout(() => {
+    chatReplyTimer = null;
+    chatHideTyping();
+    statusEl.textContent = 'online · sincronizado com a Home';
+    statusEl.classList.remove('typing');
+
+    if (chatPendingDraft){
+      if (/^(cancelar|deixa|esquece)$/i.test(trimmed)){
+        chatPendingDraft = null;
+        chatAppendBotMsg('Tudo bem, cancelei esse lembrete.');
+        return;
+      }
+      const amt = chatExtractAmount(trimmed);
+      if (amt){
+        const completed = { ...chatPendingDraft, val: amt.val };
+        chatPendingDraft = null;
+        commitChatItem(completed);
+        return;
+      }
+      chatPendingDraft = null;
+    }
+
+    if (tryExecuteChatQuery(trimmed)) return;
+
+    const parsed = parseChatMessage(trimmed);
+    if (!parsed){
+      chatAppendBotMsg('Não entendi o lançamento.');
+      return;
+    }
+    if (parsed.needsAmount){
+      askChatForMissingAmount(parsed.draft);
+      return;
+    }
+    commitChatItem(parsed);
+  }, delayMs);
+}
+
+if ($('chatForm')){
+  $('chatForm').onsubmit = e => {
+    e.preventDefault();
+    const val = chatInput.value;
+    chatInput.value = '';
+    hideChatCmdMenu();
+    handleChatSend(val);
+    chatInput.focus();
+  };
+}
+document.querySelectorAll('[data-chat-ex]').forEach(btn => {
+  btn.onclick = () => handleChatSend(btn.dataset.chatEx);
+});
+if ($('chatHelpBtn')) $('chatHelpBtn').onclick = sendChatTutorial;
+resetChatFeed();
 
 // Inicializa imediatamente a interface antes de qualquer chamada de rede
 updateTrashBadge();
