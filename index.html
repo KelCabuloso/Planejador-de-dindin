@@ -1191,7 +1191,14 @@ try { trash = pruneTrash(JSON.parse(localStorage.getItem(TKEY)) || []); } catch(
 const SUPABASE_URL = 'https://keeiupmpbezoxvohoven.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_spyqNxDVq-2KBferZimZaw_x5GHeocH';
 const sb = (window.supabase && typeof window.supabase.createClient === 'function')
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        storageKey: 'dindin-sb-auth'
+      }
+    })
   : null;
 
 let currentUser = null;
@@ -2279,6 +2286,27 @@ if (window.matchMedia('(max-width: 680px)').matches) {
 })();
 
 /* ---------- integração com Supabase (Autenticação e Sincronização na Nuvem) ---------- */
+let isSyncInFlight = false;
+let syncQueuedAgain = false;
+
+function withTimeout(promise, ms = 10000, label = 'Tempo limite excedido na conexão'){
+  let timer;
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(label)), ms);
+  });
+  return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
+}
+
+function formatDbError(err){
+  if (!err) return 'Erro desconhecido';
+  const msg = err.message || err.details || err.hint || String(err);
+  if (/relation .* does not exist|42P01/i.test(msg)) return 'Tabela não encontrada no Supabase (rode o SQL de criação).';
+  if (/row-level security|42501|permission denied/i.test(msg)) return 'Permissão negada no banco (verifique as políticas RLS).';
+  if (/JWT|token|session|401/i.test(msg)) return 'Sessão expirada. Saia e entre novamente na conta.';
+  if (/Tempo limite|Failed to fetch|NetworkError|fetch/i.test(msg)) return 'Falha de rede ou tempo limite ao conectar ao Supabase.';
+  return msg;
+}
+
 function toDbItem(i, userId){
   return {
     id: String(i.id),
@@ -2333,19 +2361,20 @@ async function syncPrefsToCloud(){
   if (!sb || !currentUser) return;
   try {
     setSyncState('syncing', 'Salvando...');
-    const { error } = await sb.from('user_prefs').upsert({
+    const res = await withTimeout(sb.from('user_prefs').upsert({
       user_id: currentUser.id,
       in_end: !!prefs.inEnd,
       out_end: !!prefs.outEnd,
       theme: ['light','dark','system'].includes(prefs.theme) ? prefs.theme : 'system',
       reduce_motion: !!prefs.reduceMotion,
       updated_at: new Date().toISOString()
-    });
-    if (error) throw error;
+    }));
+    if (res.error) throw res.error;
     setSyncState('online', 'Nuvem');
   } catch(e) {
     console.error('Erro ao salvar preferências:', e);
     setSyncState('err', 'Erro sync');
+    toast('Erro ao salvar preferências: ' + formatDbError(e));
   }
 }
 
@@ -2358,6 +2387,11 @@ function scheduleCloudSync(){
 
 async function syncAllToCloud(){
   if (!sb || !currentUser) return;
+  if (isSyncInFlight){
+    syncQueuedAgain = true;
+    return;
+  }
+  isSyncInFlight = true;
   const uidCur = currentUser.id;
   try {
     setSyncState('syncing', 'Salvando...');
@@ -2365,51 +2399,60 @@ async function syncAllToCloud(){
     // 1. Sincroniza lançamentos ativos (upsert dos atuais + remove os que não existem mais)
     const dbItems = items.map(i => toDbItem(i, uidCur));
     if (dbItems.length){
-      const { error: upErr } = await sb.from('items').upsert(dbItems);
-      if (upErr) throw upErr;
+      const upRes = await withTimeout(sb.from('items').upsert(dbItems));
+      if (upRes.error) throw upRes.error;
     }
-    const { data: remoteIds, error: selErr } = await sb.from('items').select('id').eq('user_id', uidCur);
-    if (selErr) throw selErr;
+    const selRes = await withTimeout(sb.from('items').select('id').eq('user_id', uidCur));
+    if (selRes.error) throw selRes.error;
     const localIdSet = new Set(dbItems.map(x => x.id));
-    const toDeleteIds = (remoteIds || []).map(r => r.id).filter(id => !localIdSet.has(id));
+    const toDeleteIds = (selRes.data || []).map(r => r.id).filter(id => !localIdSet.has(id));
     if (toDeleteIds.length){
-      const { error: delErr } = await sb.from('items').delete().eq('user_id', uidCur).in('id', toDeleteIds);
-      if (delErr) throw delErr;
+      const delRes = await withTimeout(sb.from('items').delete().eq('user_id', uidCur).in('id', toDeleteIds));
+      if (delRes.error) throw delRes.error;
     }
 
     // 2. Sincroniza lixeira (7 dias)
     trash = pruneTrash(trash);
     const dbTrash = trash.map(t => toDbTrash(t, uidCur));
     if (dbTrash.length){
-      const { error: tUpErr } = await sb.from('trash_items').upsert(dbTrash);
-      if (tUpErr) throw tUpErr;
+      const tUpRes = await withTimeout(sb.from('trash_items').upsert(dbTrash));
+      if (tUpRes.error) throw tUpRes.error;
     }
-    const { data: remoteTrashIds, error: tSelErr } = await sb.from('trash_items').select('id').eq('user_id', uidCur);
-    if (tSelErr) throw tSelErr;
+    const tSelRes = await withTimeout(sb.from('trash_items').select('id').eq('user_id', uidCur));
+    if (tSelRes.error) throw tSelRes.error;
     const localTrashSet = new Set(dbTrash.map(x => x.id));
-    const trashToDel = (remoteTrashIds || []).map(r => r.id).filter(id => !localTrashSet.has(id));
+    const trashToDel = (tSelRes.data || []).map(r => r.id).filter(id => !localTrashSet.has(id));
     if (trashToDel.length){
-      const { error: tDelErr } = await sb.from('trash_items').delete().eq('user_id', uidCur).in('id', trashToDel);
-      if (tDelErr) throw tDelErr;
+      const tDelRes = await withTimeout(sb.from('trash_items').delete().eq('user_id', uidCur).in('id', trashToDel));
+      if (tDelRes.error) throw tDelRes.error;
     }
 
     setSyncState('online', 'Nuvem');
   } catch(e) {
     console.error('Erro ao sincronizar com Supabase:', e);
-    setSyncState('err', 'Offline / Erro');
+    setSyncState('err', 'Erro sync');
+    toast('Erro na nuvem: ' + formatDbError(e));
+  } finally {
+    isSyncInFlight = false;
+    if (syncQueuedAgain){
+      syncQueuedAgain = false;
+      scheduleCloudSync();
+    }
   }
 }
 
-async function pullFromCloud(isInitialLogin = false){
-  if (!sb || !currentUser) return;
+async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
+  if (!sb || !currentUser) return false;
+  if (isSyncInFlight) return false;
+  isSyncInFlight = true;
   const uidCur = currentUser.id;
   try {
     setSyncState('syncing', 'Sincronizando...');
-    const [itemsRes, trashRes, prefsRes] = await Promise.all([
+    const [itemsRes, trashRes, prefsRes] = await withTimeout(Promise.all([
       sb.from('items').select('*').eq('user_id', uidCur),
       sb.from('trash_items').select('*').eq('user_id', uidCur),
       sb.from('user_prefs').select('*').eq('user_id', uidCur).maybeSingle()
-    ]);
+    ]), 10000);
     if (itemsRes.error) throw itemsRes.error;
     if (trashRes.error) throw trashRes.error;
     if (prefsRes.error) throw prefsRes.error;
@@ -2419,18 +2462,21 @@ async function pullFromCloud(isInitialLogin = false){
 
     // Se a conta na nuvem ainda está vazia e existem dados locais no navegador, envia-os para a nuvem!
     if (isInitialLogin && cloudItems.length === 0 && items.length > 0){
+      isSyncInFlight = false;
       await syncAllToCloud();
       await syncPrefsToCloud();
       toast('Seus lançamentos locais foram salvos na sua conta!');
-      return;
+      return true;
     }
 
     // Caso contrário, mescla itens locais inéditos (se houver no primeiro login) com os da nuvem
     isPullingCloud = true;
+    let hadLocalMerge = false;
     try {
       if (isInitialLogin && items.length > 0){
         const cloudIds = new Set(cloudItems.map(x => x.id));
         const localOnly = items.filter(x => !cloudIds.has(x.id));
+        hadLocalMerge = localOnly.length > 0;
         items = norm([...cloudItems, ...localOnly]);
       } else {
         items = cloudItems;
@@ -2458,13 +2504,18 @@ async function pullFromCloud(isInitialLogin = false){
       isPullingCloud = false;
     }
 
-    // Se havia itens locais mesclados no primeiro login, sobe o resultado consolidado
-    if (isInitialLogin) await syncAllToCloud();
+    isSyncInFlight = false;
+    if (isInitialLogin && hadLocalMerge) await syncAllToCloud();
     setSyncState('online', 'Nuvem');
+    if (showSuccessToast) toast('Sincronizado com a nuvem');
+    return true;
   } catch(e) {
     console.error('Erro ao baixar dados da nuvem:', e);
     setSyncState('err', 'Erro sync');
-    toast('Não foi possível sincronizar agora');
+    toast('Erro ao sincronizar: ' + formatDbError(e));
+    return false;
+  } finally {
+    isSyncInFlight = false;
   }
 }
 
@@ -2528,11 +2579,11 @@ $('tabSignup').onclick = () => setAuthMode('signup');
 
 $('syncStatusBtn').onclick = () => {
   if (!currentUser) openAuthModal('login');
-  else pullFromCloud(false).then(() => toast('Sincronizado com a nuvem'));
+  else pullFromCloud(false, true);
 };
 $('syncNowBtn').onclick = () => {
   toggleSettings(false);
-  pullFromCloud(false).then(() => toast('Sincronizado com a nuvem'));
+  pullFromCloud(false, true);
 };
 
 $('googleLoginBtn').onclick = async () => {
@@ -2593,15 +2644,37 @@ $('continueGuestBtn').onclick = dismissAsGuest;
 $('signOutBtn').onclick = async () => {
   toggleSettings(false);
   if (!sb) return;
+  if (cloudSyncTimer) {
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = null;
+    await syncAllToCloud();
+  }
   await sb.auth.signOut();
+  pendingSettle.forEach(v => clearTimeout(v.timer));
+  pendingSettle.clear();
+  items = [];
+  trash = [];
+  past = [];
+  future = [];
+  saveLocalOnly();
+  saveTrashLocalOnly();
   try { sessionStorage.removeItem(GUEST_ACK_KEY); } catch(_) {}
+  resetForms();
+  render();
+  if ($('trashModal').classList.contains('show')) renderTrash();
   updateAccountUI(null);
-  toast('Você saiu da sua conta');
+  openAuthModal('login');
+  toast('Você saiu da sua conta e o cache local foi limpo');
 };
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && authModal.classList.contains('show')) closeAuthModal();
 });
+
+// Inicializa imediatamente a interface antes de qualquer chamada de rede
+updateTrashBadge();
+resetForms();
+render();
 
 if (sb){
   let lastHandledUserId = null;
@@ -2612,7 +2685,8 @@ if (sb){
     if (user && user.id !== lastHandledUserId){
       lastHandledUserId = user.id;
       closeAuthModal();
-      pullFromCloud(true);
+      // Adia 120ms para o cliente Supabase finalizar o lock interno de troca de sessão OAuth
+      setTimeout(() => { pullFromCloud(true, false); }, 120);
     } else if (!user){
       lastHandledUserId = null;
       if (!initialAuthChecked){
@@ -2630,8 +2704,6 @@ if (sb){
   if (!ack) openAuthModal('login');
 }
 
-updateTrashBadge();
-resetForms(); render();
 </script>
 </body>
 </html>
