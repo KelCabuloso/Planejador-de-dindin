@@ -2593,27 +2593,10 @@ $('continueGuestBtn').onclick = dismissAsGuest;
 $('signOutBtn').onclick = async () => {
   toggleSettings(false);
   if (!sb) return;
-  if (cloudSyncTimer) {
-    clearTimeout(cloudSyncTimer);
-    cloudSyncTimer = null;
-    await syncAllToCloud();
-  }
   await sb.auth.signOut();
-  pendingSettle.forEach(v => clearTimeout(v.timer));
-  pendingSettle.clear();
-  items = [];
-  trash = [];
-  past = [];
-  future = [];
-  saveLocalOnly();
-  saveTrashLocalOnly();
   try { sessionStorage.removeItem(GUEST_ACK_KEY); } catch(_) {}
-  resetForms();
-  render();
-  if ($('trashModal').classList.contains('show')) renderTrash();
   updateAccountUI(null);
-  openAuthModal('login');
-  toast('Você saiu da sua conta e o cache local foi limpo');
+  toast('Você saiu da sua conta');
 };
 
 document.addEventListener('keydown', e => {
