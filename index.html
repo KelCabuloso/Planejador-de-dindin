@@ -474,18 +474,49 @@ body.chat-open{overflow:hidden!important;height:100dvh!important;overscroll-beha
 .chat-view .wa-verified{width:15px;height:15px;fill:#25d366;flex-shrink:0}
 .chat-view .wa-peer-status{font-size:12px;color:var(--wa-header-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+/* Botão de tutorial (?) no topo direito do cabeçalho do Chat + Popover "Como usar?" */
+.chat-view .wa-top-help-wrap{position:relative;flex-shrink:0}
+.chat-view .wa-top-help-btn{
+  width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:var(--wa-header-txt);
+  display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .1s;
+}
+.chat-view .wa-top-help-btn:hover{background:rgba(255,255,255,.22)}
+.chat-view .wa-top-help-btn:active{transform:scale(.92)}
+.chat-view .wa-top-help-btn svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+.chat-view .wa-help-popover{
+  position:absolute;top:calc(100% + 8px);right:0;z-index:30;
+  width:min(340px, calc(100vw - 24px));max-height:min(72dvh, 470px);overflow-y:auto;
+  background:var(--wa-in);color:var(--wa-text);
+  border:1px solid var(--wa-chip-border);border-radius:20px;padding:14px;
+  box-shadow:0 16px 40px rgba(0,0,0,.28);
+  display:none;flex-direction:column;gap:8px;
+  transform-origin:top right;animation:waMsgPop .18s cubic-bezier(.22,1,.36,1);
+}
+.chat-view .wa-help-popover.show{display:flex}
+.chat-view .wa-help-pop-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-bottom:6px;border-bottom:1px solid var(--wa-card-border);
+}
+.chat-view .wa-help-pop-head b{font-size:15px;font-weight:700;color:var(--wa-text)}
+.chat-view .wa-help-pop-close{
+  width:28px;height:28px;border-radius:50%;border:0;background:var(--wa-card-bg);color:var(--wa-muted);
+  display:grid;place-items:center;cursor:pointer;font-size:13px;
+}
+
 .chat-view .wa-pinned-bar{
   background:color-mix(in srgb,var(--wa-in) 94%,transparent);
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   border-bottom:1px solid var(--wa-chip-border);
-  padding:7px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
   font-size:12.5px;flex-shrink:0;z-index:4;
 }
-.chat-view .wa-pin-left{display:flex;align-items:center;gap:8px;min-width:0}
-.chat-view .wa-pin-stripe{width:3px;height:26px;border-radius:3px;background:var(--wa-send);flex-shrink:0}
-.chat-view .wa-pin-txt b{display:block;font-size:12px;color:var(--wa-send);font-weight:600;text-transform:capitalize}
-.chat-view .wa-pin-txt span{display:block;font-size:12px;color:var(--wa-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat-view .wa-pin-val{font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chat-view .wa-pin-left{display:flex;align-items:stretch;gap:9px;min-width:0}
+.chat-view .wa-pin-stripe{width:3px;border-radius:3px;background:var(--wa-send);flex-shrink:0}
+.chat-view .wa-pin-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.chat-view .wa-pin-txt b{display:block;font-size:12px;color:var(--wa-send);font-weight:700;text-transform:capitalize}
+.chat-view .wa-pin-line{display:block;font-size:12px;color:var(--wa-muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.chat-view .wa-pin-val{font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 .chat-view .wa-feed{
   flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
@@ -725,7 +756,7 @@ body.chat-open{overflow:hidden!important;height:100dvh!important;overscroll-beha
 }
 .chat-view .wa-input-pill{
   flex:1;background:var(--wa-input-bg);border-radius:24px;
-  padding:4px 10px 4px 14px;display:flex;align-items:center;gap:6px;min-height:46px;
+  padding:4px 14px 4px 6px;display:flex;align-items:center;gap:6px;min-height:46px;
   box-shadow:0 1px 2px rgba(0,0,0,.1);min-width:0;
 }
 .chat-view .wa-input-pill input{
@@ -733,10 +764,15 @@ body.chat-open{overflow:hidden!important;height:100dvh!important;overscroll-beha
   outline:0;min-width:0;min-height:36px;padding:4px 0;box-shadow:none!important;border-radius:0;
 }
 .chat-view .wa-input-pill input::placeholder{color:var(--wa-muted)}
-.chat-view .wa-mini-btn{
-  border:0;background:none;color:var(--wa-muted);padding:4px;display:grid;place-items:center;cursor:pointer;flex-shrink:0;
+.chat-view .wa-bolt-btn{
+  width:34px;height:34px;border-radius:50%;border:0;
+  background:color-mix(in srgb,var(--wa-send) 14%,transparent);color:var(--wa-send);
+  display:grid;place-items:center;cursor:pointer;flex-shrink:0;
+  transition:background .15s,transform .1s;
 }
-.chat-view .wa-mini-btn svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.chat-view .wa-bolt-btn:hover,.chat-view .wa-bolt-btn.active{background:color-mix(in srgb,var(--wa-send) 24%,transparent)}
+.chat-view .wa-bolt-btn:active{transform:scale(.92)}
+.chat-view .wa-bolt-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .chat-view .wa-send-btn{
   width:46px;height:46px;border-radius:50%;border:0;background:var(--wa-send);color:#ffffff;
   display:grid;place-items:center;flex-shrink:0;cursor:pointer;
@@ -1347,7 +1383,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.32</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.33</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -1651,7 +1687,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.32 · Novidades</span>
+        <span class="wn-ver">Versão 2.33 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -1788,6 +1824,40 @@ try {
         </div>
         <div class="wa-peer-status" id="chatPeerStatus">online · sincronizado com a Home</div>
       </div>
+
+      <div class="wa-top-help-wrap">
+        <button type="button" class="wa-top-help-btn" id="chatHelpBtn" title="Como usar o chat" aria-label="Como usar o chat" aria-expanded="false" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+        <div class="wa-help-popover" id="chatHelpPopover" role="dialog" aria-label="Como usar o chat">
+          <div class="wa-help-pop-head">
+            <b>Como usar?</b>
+            <button type="button" class="wa-help-pop-close" id="chatHelpCloseBtn" aria-label="Fechar">✕</button>
+          </div>
+          <div class="tut-grid" style="margin-top:0">
+            <div class="tut-box">
+              <b>1. Marcar algo que ainda vai pagar</b>
+              <span>Escreva naturalmente: <i>"comprar mesa mês que vem"</i>, <i>"tenho que pagar a luz dia 12"</i> ou <i>"preciso pagar João 80"</i>. Entra como <b>A pagar</b>. Se faltar o valor, eu pergunto em seguida.</span>
+            </div>
+            <div class="tut-box">
+              <b>2. Registrar compra já paga</b>
+              <span>Escreva o item e o valor: <i>"uber 24,90 pix"</i> ou <i>"paguei 55 mercado"</i>. Já entra marcado como <b>Pago</b>.</span>
+            </div>
+            <div class="tut-box">
+              <b>3. Crédito e Parcelas</b>
+              <span>Inclua <i>"crédito"</i>, <i>"3x"</i> ou <i>"parcela 2/10"</i> (ex.: <i>"tênis 150 crédito 3x"</i>) para lançar no cartão e criar os próximos meses.</span>
+            </div>
+            <div class="tut-box">
+              <b>4. Entradas e Contas Fixas</b>
+              <span>Use <i>"recebi..."</i> para entradas ou <i>"fixo"</i> para repetir todo mês (ex.: <i>"aluguel 1200 fixo dia 10"</i>).</span>
+            </div>
+            <div class="tut-box">
+              <b>5. Consultar listas rápidas (⚡)</b>
+              <span>Toque no ícone de <b>raio (⚡)</b> à esquerda da caixa de mensagem para ver <b>A pagar</b>, <b>Pagos</b>, <b>A receber</b>, <b>Recebidos</b> ou o <b>Resumo do mês</b>.</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="wa-pinned-bar">
@@ -1795,7 +1865,8 @@ try {
         <span class="wa-pin-stripe"></span>
         <div class="wa-pin-txt">
           <b id="chatPinMonth">Dezembro de 2026</b>
-          <span id="chatPinBreakdown">Entradas R$ 0,00 · Gastos R$ 0,00</span>
+          <span class="wa-pin-line" id="chatPinIn">Entradas: R$ 0,00</span>
+          <span class="wa-pin-line" id="chatPinOut">Gastos: R$ 0,00</span>
         </div>
       </div>
       <div class="wa-pin-val" id="chatPinSobra">Sobra: R$ 0,00</div>
@@ -1806,21 +1877,12 @@ try {
     <div class="wa-bottom-dock">
       <div class="cmd-menu" id="chatCmdMenu" role="listbox" aria-label="Opções de consulta"></div>
 
-      <div class="wa-chips" id="chatQuickChips">
-        <button type="button" class="wa-chip cmd-chip" id="chatChipListe">Consultar listas ▾</button>
-        <button type="button" class="wa-chip cmd-chip" id="chatChipResumo">Resumo do mês</button>
-        <button type="button" class="wa-chip" data-chat-ex="tenho que pagar a luz dia 12">tenho que pagar a luz dia 12</button>
-        <button type="button" class="wa-chip" data-chat-ex="uber 24,90 pix">uber 24,90 pix</button>
-        <button type="button" class="wa-chip" data-chat-ex="tênis 150 crédito 3x">tênis 150 crédito 3x</button>
-        <button type="button" class="wa-chip" data-chat-ex="recebi 850 freela">recebi 850 freela</button>
-      </div>
-
       <form class="wa-composer" id="chatForm" autocomplete="off">
         <div class="wa-input-pill">
-          <input type="text" id="chatInput" placeholder="Mensagem (ex.: almoço 38 pix)" aria-label="Digite o lançamento">
-          <button type="button" class="wa-mini-btn" id="chatHelpBtn" title="Como usar o chat">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <button type="button" class="wa-bolt-btn" id="chatBoltBtn" title="Consultas rápidas" aria-label="Consultas rápidas" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           </button>
+          <input type="text" id="chatInput" placeholder="Mensagem (ex.: almoço 38 pix)" aria-label="Digite o lançamento">
         </div>
         <button type="submit" class="wa-send-btn" aria-label="Enviar">
           <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
@@ -3870,9 +3932,10 @@ function chatEsc(s){
 
 function updateChatPinnedSummary(){
   const mTitleEl = $('chatPinMonth');
-  const bdEl = $('chatPinBreakdown');
+  const inEl = $('chatPinIn');
+  const outEl = $('chatPinOut');
   const sbEl = $('chatPinSobra');
-  if (!mTitleEl || !bdEl || !sbEl) return;
+  if (!mTitleEl || !inEl || !outEl || !sbEl) return;
 
   const label = new Date(ym.y, ym.m, 1).toLocaleDateString('pt-BR', {month:'long', year:'numeric'});
   mTitleEl.textContent = label.charAt(0).toUpperCase() + label.slice(1);
@@ -3883,7 +3946,8 @@ function updateChatPinnedSummary(){
   const tOut = sum(outs);
   const sobra = Math.round((tIn - tOut) * 100) / 100;
 
-  bdEl.textContent = `Entradas ${brl(tIn)} · Gastos ${brl(tOut)}`;
+  inEl.textContent = `Entradas: ${brl(tIn)}`;
+  outEl.textContent = `Gastos: ${brl(tOut)}`;
   sbEl.textContent = `Sobra: ${brl(sobra)}`;
   sbEl.style.color = sobra < 0 ? 'var(--red)' : 'var(--green)';
 }
@@ -3937,6 +4001,7 @@ function closeChatTab(fromPopState = false){
     document.activeElement.blur();
   }
   hideChatCmdMenu();
+  if (typeof toggleChatHelpPopover === 'function') toggleChatHelpPopover(false);
   chatView.classList.remove('show');
   chatView.style.top = '';
   document.documentElement.style.removeProperty('--vvh');
@@ -4027,6 +4092,7 @@ if ($('closeChatBtn')) $('closeChatBtn').onclick = () => closeChatTab(false);
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && chatView.classList.contains('show')){
+    if (chatHelpPopover && chatHelpPopover.classList.contains('show')) return toggleChatHelpPopover(false);
     if (chatCmdMenu.classList.contains('show')) return hideChatCmdMenu();
     closeChatTab();
   }
@@ -4055,59 +4121,36 @@ function chatAppendBotMsg(htmlBody){
   return div;
 }
 
+const chatHelpPopover = $('chatHelpPopover');
+const chatHelpBtn = $('chatHelpBtn');
+const chatHelpCloseBtn = $('chatHelpCloseBtn');
+
+function toggleChatHelpPopover(force){
+  if (!chatHelpPopover) return;
+  const next = typeof force === 'boolean' ? force : !chatHelpPopover.classList.contains('show');
+  if (next) hideChatCmdMenu();
+  chatHelpPopover.classList.toggle('show', next);
+  if (chatHelpBtn) chatHelpBtn.setAttribute('aria-expanded', next);
+}
+
+if (chatHelpBtn){
+  chatHelpBtn.onclick = e => {
+    e.stopPropagation();
+    toggleChatHelpPopover();
+  };
+}
+if (chatHelpCloseBtn){
+  chatHelpCloseBtn.onclick = () => toggleChatHelpPopover(false);
+}
+
 function resetChatFeed(){
   if (chatReplyTimer){ clearTimeout(chatReplyTimer); chatReplyTimer = null; }
   chatPendingDraft = null;
   if (!chatFeed) return;
   chatFeed.innerHTML = `<div class="wa-date-pill">HOJE</div>`;
-  const welcome = chatAppendBotMsg(`
-    Mande uma compra, conta a pagar ou entrada por mensagem que eu organizo direto nas colunas da <b>Home</b>.<br>
-    Se esquecer o valor (ex.: <i>"tenho que pagar a luz dia 12"</i>), eu te pergunto antes de salvar!
-    <div class="tut-grid">
-      <div class="tut-box">
-        <b>1. Já paguei / Comprei agora</b>
-        <span><i>"uber 24,90 pix"</i> · <i>"tênis 150 crédito 3x"</i></span>
-      </div>
-      <div class="tut-box">
-        <b>2. Lembrete a pagar / a receber</b>
-        <span><i>"tenho que pagar a luz dia 12"</i> · <i>"preciso pagar João 80"</i></span>
-      </div>
-      <div class="tut-box">
-        <b>3. Fixos e Entradas</b>
-        <span><i>"internet 110 fixo dia 15"</i> · <i>"recebi 850 freela"</i></span>
-      </div>
-    </div>
-    <button type="button" class="tut-try" id="chatTutFullBtn">Ver guia completo</button>
-  `);
-  const btn = welcome.querySelector('#chatTutFullBtn');
-  if (btn) btn.onclick = sendChatTutorial;
-}
-
-function sendChatTutorial(){
   chatAppendBotMsg(`
-    <b>Como usar o Chat do DinDin</b>
-    <div class="tut-grid">
-      <div class="tut-box">
-        <b>1. Marcar algo que ainda vai pagar</b>
-        <span>Escreva naturalmente: <i>"comprar presente 150"</i>, <i>"tenho que pagar a luz dia 12"</i> ou <i>"preciso pagar João 80"</i>. Ele entra como <b>A pagar</b> nas colunas da Home. Se faltar o valor, eu pergunto em seguida.</span>
-      </div>
-      <div class="tut-box">
-        <b>2. Registrar compra já paga</b>
-        <span>Escreva o item e o valor: <i>"uber 24,90 pix"</i> ou <i>"paguei 55 mercado"</i>. Ele já entra marcado como <b>Pago</b>.</span>
-      </div>
-      <div class="tut-box">
-        <b>3. Crédito e Parcelas</b>
-        <span>Inclua <i>"crédito"</i>, <i>"3x"</i> ou <i>"parcela 2/10"</i> (ex.: <i>"tênis 150 crédito 3x"</i>) que ele lança no cartão e já cria as parcelas nos meses seguintes.</span>
-      </div>
-      <div class="tut-box">
-        <b>4. Entradas e Contas Fixas</b>
-        <span>Use <i>"recebi..."</i> para entradas ou <i>"fixo"</i> para repetir automaticamente todo mês (ex.: <i>"aluguel 1200 fixo dia 10"</i>).</span>
-      </div>
-      <div class="tut-box">
-        <b>5. Consultar listas rápidas</b>
-        <span>Toque em <b>Consultar listas ▾</b> acima do teclado para ver <b>A pagar</b>, <b>Pagos</b>, <b>A receber</b>, <b>Recebidos</b> ou o <b>Resumo do mês</b>.</span>
-      </div>
-    </div>
+    Oi! Mande uma compra, conta a pagar ou entrada por aqui que eu organizo direto nas colunas da <b>Home</b>.<br>
+    Toque no <b>⚡</b> para consultar suas listas ou no <b>?</b> no topo para ver exemplos.
   `);
 }
 
@@ -4580,6 +4623,10 @@ const CHAT_QUICK_QUERIES = [
 
 function hideChatCmdMenu(){
   if (chatCmdMenu) chatCmdMenu.classList.remove('show');
+  if ($('chatBoltBtn')){
+    $('chatBoltBtn').classList.remove('active');
+    $('chatBoltBtn').setAttribute('aria-expanded', 'false');
+  }
   chatCmdMatches = [];
 }
 
@@ -4615,6 +4662,10 @@ function openChatQueryMenu(filterText = ''){
     chatCmdMenu.appendChild(btn);
   });
   chatCmdMenu.classList.add('show');
+  if ($('chatBoltBtn')){
+    $('chatBoltBtn').classList.add('active');
+    $('chatBoltBtn').setAttribute('aria-expanded', 'true');
+  }
 }
 
 if (chatInput){
@@ -4650,15 +4701,14 @@ document.addEventListener('pointerdown', e => {
   if (chatCmdMenu && chatCmdMenu.classList.contains('show') && !e.target.closest('.wa-bottom-dock')){
     hideChatCmdMenu();
   }
+  if (chatHelpPopover && chatHelpPopover.classList.contains('show') && !e.target.closest('.wa-top-help-wrap')){
+    toggleChatHelpPopover(false);
+  }
 });
 
-if ($('chatChipListe')) $('chatChipListe').onclick = () => {
+if ($('chatBoltBtn')) $('chatBoltBtn').onclick = () => {
   if (chatCmdMenu.classList.contains('show')) hideChatCmdMenu();
   else openChatQueryMenu('');
-};
-if ($('chatChipResumo')) $('chatChipResumo').onclick = () => {
-  hideChatCmdMenu();
-  handleChatSend('Resumo do mês');
 };
 
 function tryExecuteChatQuery(rawText){
@@ -4694,7 +4744,8 @@ function tryExecuteChatQuery(rawText){
     `);
     return true;
   } else if (/^(ajuda|tutorial|como usar|comandos)$/.test(q)){
-    sendChatTutorial();
+    toggleChatHelpPopover(true);
+    chatAppendBotMsg('Abri o guia rápido "Como usar?" ali no topo direito.');
     return true;
   } else if (rawText.trim().startsWith('/')){
     openChatQueryMenu('');
@@ -4804,10 +4855,6 @@ if ($('chatForm')){
     chatInput.focus();
   };
 }
-document.querySelectorAll('[data-chat-ex]').forEach(btn => {
-  btn.onclick = () => handleChatSend(btn.dataset.chatEx);
-});
-if ($('chatHelpBtn')) $('chatHelpBtn').onclick = sendChatTutorial;
 resetChatFeed();
 
 // Inicializa imediatamente a interface antes de qualquer chamada de rede
