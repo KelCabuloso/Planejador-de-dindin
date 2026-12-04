@@ -428,7 +428,13 @@ body.menu-locked{overflow:hidden}
   }
 }
 .chat-view.show{display:flex}
-body.chat-open{overflow:hidden!important;height:100dvh!important}
+body.chat-open{overflow:hidden!important;height:100dvh!important;overscroll-behavior:none!important}
+@media (max-width:680px){
+  body.chat-open > header,
+  body.chat-open > main,
+  body.chat-open > .mob-tab-nav{display:none!important}
+  .chat-view{height:var(--vvh, 100dvh);bottom:auto}
+}
 
 .chat-shell{
   width:100%;max-width:560px;height:100%;margin:0 auto;
@@ -739,37 +745,23 @@ body.chat-open{overflow:hidden!important;height:100dvh!important}
 .chat-view .wa-send-btn:active{transform:scale(.92)}
 .chat-view .wa-send-btn svg{width:21px;height:21px;fill:currentColor}
 
-/* Botão discreto no cabeçalho desktop + Barra de abas inferior no mobile (Home | Chat) */
+/* Botão do Chat no cabeçalho (à direita de Desfazer/Refazer) */
 .chat-hdr-btn{
-  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
-  background:var(--pbg);color:var(--primary);font-size:12.5px;font-weight:600;
-  transition:filter .15s,transform .12s;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
+  background:var(--pbg);color:var(--primary);font-size:13px;font-weight:600;
+  transition:filter .15s,transform .12s;white-space:nowrap;margin-left:2px;
 }
 .chat-hdr-btn:hover{filter:brightness(.96)}
 .chat-hdr-btn:active{transform:scale(.95)}
-.chat-hdr-btn svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:680px){.chat-hdr-btn{display:none}}
-
-.mob-tab-nav{display:none}
+.chat-hdr-btn svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 @media (max-width:680px){
-  .mob-tab-nav{
-    position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
-    z-index:8;display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;
-    background:color-mix(in srgb,var(--surface) 92%,transparent);
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    box-shadow:0 8px 28px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08);
-    border:1px solid color-mix(in srgb,var(--text) 8%,transparent);
-  }
-  .mob-tab-btn{
-    display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:999px;
-    font-size:13.5px;font-weight:600;color:var(--muted);transition:background .18s,color .18s,transform .12s;
-  }
-  .mob-tab-btn:active{transform:scale(.96)}
-  .mob-tab-btn.on{background:var(--btn);color:var(--onbtn);box-shadow:0 2px 8px rgba(26,115,232,.32)}
-  .mob-tab-btn svg{width:17px;height:17px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  body.chat-open .mob-tab-nav{display:none}
-  #toast{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+  .chat-hdr-btn{padding:7px 11px;font-size:12.5px;gap:5px}
 }
+@media (max-width:370px){
+  .chat-hdr-btn span{display:none}
+  .chat-hdr-btn{width:38px;height:38px;padding:0;justify-content:center}
+}
+.mob-tab-nav{display:none!important}
 
 /* Onboarding / Boas-vindas (Unboxing estilo Apple para novos usuários) */
 .unbox-overlay{position:fixed;inset:0;z-index:40;background:var(--bg);color:var(--text);
@@ -1355,7 +1347,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.30</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.32</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -1382,16 +1374,16 @@ try {
       </div>
     </div>
     <div class="bar-right">
-      <button type="button" class="chat-hdr-btn" id="openChatHdrBtn" title="Lançar gastos por mensagem (Chat Rápido)">
-        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <span>Chat</span>
-      </button>
       <button type="button" class="sync-pill" id="syncStatusBtn" title="Status da sincronização na nuvem">
         <span class="sync-dot"></span>
         <span class="sync-txt" id="syncStatusTxt">Local</span>
       </button>
       <button class="icon" id="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" disabled><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
       <button class="icon" id="redo" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer" disabled><svg viewBox="0 0 24 24"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg></button>
+      <button type="button" class="chat-hdr-btn" id="openChatHdrBtn" title="Lançar gastos por mensagem (Chat Rápido)" aria-label="Abrir Chat Rápido">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Chat</span>
+      </button>
     </div>
   </div>
 </header>
@@ -1659,7 +1651,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.30 · Novidades</span>
+        <span class="wn-ver">Versão 2.32 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -3896,7 +3888,26 @@ function updateChatPinnedSummary(){
   sbEl.style.color = sobra < 0 ? 'var(--red)' : 'var(--green)';
 }
 
+let chatHistoryPushed = false;
+
+function syncChatViewport(){
+  if (!chatView || !chatView.classList.contains('show')) return;
+  if (window.visualViewport){
+    const vv = window.visualViewport;
+    document.documentElement.style.setProperty('--vvh', vv.height + 'px');
+    chatView.style.top = vv.offsetTop + 'px';
+    if (window.scrollY !== 0) window.scrollTo(0, 0);
+  }
+  chatFeed.scrollTop = chatFeed.scrollHeight;
+}
+
+if (window.visualViewport){
+  window.visualViewport.addEventListener('resize', syncChatViewport);
+  window.visualViewport.addEventListener('scroll', syncChatViewport);
+}
+
 function openChatTab(){
+  if (chatView.classList.contains('show')) return;
   toggleSettings(false);
   if (typeof calMenu !== 'undefined' && calMenu.classList.contains('open')) toggleCalMenu(false);
   updateChatPinnedSummary();
@@ -3905,26 +3916,114 @@ function openChatTab(){
   if ($('tabHomeBtn')) $('tabHomeBtn').classList.remove('on');
   if ($('tabChatBtn')) $('tabChatBtn').classList.add('on');
   syncStatusBarTheme(prefs.theme || 'system');
+  syncChatViewport();
+
+  // Empilha um estado no histórico para o gesto de voltar do iOS Safari e o botão Voltar do Android fecharem o Chat
+  try {
+    if (!history.state || !history.state.dindinChat){
+      history.pushState({ dindinChat: true }, '', '#chat');
+      chatHistoryPushed = true;
+    }
+  } catch(_) {}
+
   setTimeout(() => {
-    chatFeed.scrollTop = chatFeed.scrollHeight;
-  }, 40);
+    syncChatViewport();
+  }, 60);
 }
 
-function closeChatTab(){
+function closeChatTab(fromPopState = false){
+  if (!chatView.classList.contains('show')) return;
+  if (document.activeElement && typeof document.activeElement.blur === 'function'){
+    document.activeElement.blur();
+  }
   hideChatCmdMenu();
   chatView.classList.remove('show');
+  chatView.style.top = '';
+  document.documentElement.style.removeProperty('--vvh');
   document.body.classList.remove('chat-open');
   if ($('tabChatBtn')) $('tabChatBtn').classList.remove('on');
   if ($('tabHomeBtn')) $('tabHomeBtn').classList.add('on');
   syncStatusBarTheme(prefs.theme || 'system');
   render();
+
+  if (!fromPopState && chatHistoryPushed){
+    chatHistoryPushed = false;
+    try {
+      if (history.state && history.state.dindinChat) history.back();
+    } catch(_) {}
+  } else {
+    chatHistoryPushed = false;
+  }
 }
+
+window.addEventListener('popstate', () => {
+  if (chatView && chatView.classList.contains('show')){
+    closeChatTab(true);
+  }
+});
+
+// Gesto de deslizar da borda esquerda para a direita (funciona também como PWA na tela inicial)
+(function bindChatEdgeSwipeBack(){
+  let startX = 0, startY = 0, tracking = false;
+  const shell = chatView ? chatView.querySelector('.chat-shell') : null;
+  if (!chatView || !shell) return;
+
+  chatView.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    // Ativa quando o toque começa na margem esquerda (<= 38px) e não está rolando os chips horizontais
+    if (t.clientX <= 38 && !e.target.closest('.wa-chips')){
+      startX = t.clientX;
+      startY = t.clientY;
+      tracking = true;
+      shell.style.transition = 'none';
+    }
+  }, { passive: true });
+
+  chatView.addEventListener('touchmove', e => {
+    if (!tracking || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - startX;
+    const dy = Math.abs(t.clientY - startY);
+    if (dy > dx && dx < 24){
+      tracking = false;
+      shell.style.transform = '';
+      shell.style.transition = '';
+      return;
+    }
+    if (dx > 0){
+      shell.style.transform = `translateX(${Math.min(dx, window.innerWidth)}px)`;
+    }
+  }, { passive: true });
+
+  const finishSwipe = e => {
+    if (!tracking) return;
+    tracking = false;
+    const endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : startX;
+    const dx = endX - startX;
+    shell.style.transition = 'transform .22s cubic-bezier(.22,1,.36,1)';
+    if (dx > 85){
+      shell.style.transform = 'translateX(100%)';
+      setTimeout(() => {
+        shell.style.transform = '';
+        shell.style.transition = '';
+        closeChatTab(false);
+      }, 190);
+    } else {
+      shell.style.transform = '';
+      setTimeout(() => { shell.style.transition = ''; }, 220);
+    }
+  };
+
+  chatView.addEventListener('touchend', finishSwipe, { passive: true });
+  chatView.addEventListener('touchcancel', finishSwipe, { passive: true });
+})();
 
 if ($('openChatHdrBtn')) $('openChatHdrBtn').onclick = openChatTab;
 if ($('openChatMenuBtn')) $('openChatMenuBtn').onclick = openChatTab;
 if ($('tabChatBtn')) $('tabChatBtn').onclick = openChatTab;
-if ($('tabHomeBtn')) $('tabHomeBtn').onclick = closeChatTab;
-if ($('closeChatBtn')) $('closeChatBtn').onclick = closeChatTab;
+if ($('tabHomeBtn')) $('tabHomeBtn').onclick = () => closeChatTab(false);
+if ($('closeChatBtn')) $('closeChatBtn').onclick = () => closeChatTab(false);
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && chatView.classList.contains('show')){
