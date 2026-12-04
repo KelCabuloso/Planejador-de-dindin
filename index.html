@@ -940,7 +940,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.23</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.24</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -1240,7 +1240,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.23 · Novidades</span>
+        <span class="wn-ver">Versão 2.24 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -1510,9 +1510,19 @@ const sb = (window.supabase && typeof window.supabase.createClient === 'function
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
+const DKEY = KEY + '-dirty';
 let currentUser = null;
 let isPullingCloud = false;
 let cloudSyncTimer = null;
+let hasUnsyncedChanges = false;
+try { hasUnsyncedChanges = localStorage.getItem(DKEY) === '1'; } catch(_) {}
+function setDirty(flag){
+  hasUnsyncedChanges = !!flag;
+  try {
+    if (hasUnsyncedChanges) localStorage.setItem(DKEY, '1');
+    else localStorage.removeItem(DKEY);
+  } catch(_) {}
+}
 
 function setSyncState(state, text){
   const pill = $('syncStatusBtn');
@@ -1537,7 +1547,10 @@ const saveTrashLocalOnly = () => {
 
 const save = () => {
   saveLocalOnly();
-  if (currentUser && !isPullingCloud) scheduleCloudSync();
+  if (currentUser && !isPullingCloud){
+    setDirty(true);
+    scheduleCloudSync();
+  }
 };
 const savePrefs = () => {
   savePrefsLocalOnly();
@@ -1545,7 +1558,10 @@ const savePrefs = () => {
 };
 const saveTrash = () => {
   saveTrashLocalOnly();
-  if (currentUser && !isPullingCloud) scheduleCloudSync();
+  if (currentUser && !isPullingCloud){
+    setDirty(true);
+    scheduleCloudSync();
+  }
 };
 function moveToTrash(item){
   if (!item) return;
@@ -3040,9 +3056,11 @@ async function syncAllToCloud(){
       if (tDelRes.error) throw tDelRes.error;
     }
 
+    setDirty(false);
     setSyncState('online', 'Nuvem');
   } catch(e) {
     console.error('Erro ao sincronizar com Supabase:', e);
+    setDirty(true);
     setSyncState('err', 'Erro sync');
     toast('Erro na nuvem: ' + formatDbError(e));
   } finally {
@@ -3059,6 +3077,11 @@ async function syncAllToCloud(){
 
 async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
   if (!sb || !currentUser) return false;
+  if (hasUnsyncedChanges && !isInitialLogin){
+    await syncAllToCloud();
+    if (!hasUnsyncedChanges && showSuccessToast) toast('Alterações locais enviadas para a nuvem');
+    return !hasUnsyncedChanges;
+  }
   if (isSyncInFlight){
     pullQueuedAgain = true;
     return false;
@@ -3094,19 +3117,23 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
       return true;
     }
 
-    // Caso contrário, mescla apenas itens locais inéditos que NÃO estejam na lixeira da nuvem
+    // Caso contrário, preserva alterações locais pendentes e mescla com os dados da nuvem
     isPullingCloud = true;
     let hadLocalMerge = false;
     try {
-      if (isInitialLogin && validLocalItems.length > 0){
+      if ((isInitialLogin || hasUnsyncedChanges) && validLocalItems.length > 0){
         const cloudIds = new Set(cloudItems.map(x => String(x.id)));
         const localOnly = validLocalItems.filter(x => !cloudIds.has(String(x.id)));
-        hadLocalMerge = localOnly.length > 0;
+        hadLocalMerge = localOnly.length > 0 || hasUnsyncedChanges;
         items = norm([...cloudItems, ...localOnly]);
       } else {
         items = cloudItems;
       }
-      trash = cloudTrash;
+      const cloudTrashMap = new Map(cloudTrash.map(x => [String(x.id), x]));
+      for (const lt of trash){
+        if (!cloudTrashMap.has(String(lt.id))) cloudTrashMap.set(String(lt.id), lt);
+      }
+      trash = pruneTrash(Array.from(cloudTrashMap.values()));
 
       if (prefsRes.data){
         prefs = Object.assign(prefs, {
@@ -3211,13 +3238,27 @@ authModal.onclick = e => { if (e.target === authModal) closeAuthModal(); };
 $('tabLogin').onclick = () => setAuthMode('login');
 $('tabSignup').onclick = () => setAuthMode('signup');
 
-$('syncStatusBtn').onclick = () => {
-  if (!currentUser) openAuthModal('login');
-  else pullFromCloud(false, true);
+$('syncStatusBtn').onclick = async () => {
+  if (!currentUser) return openAuthModal('login');
+  if (hasUnsyncedChanges || cloudSyncTimer){
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = null;
+    await syncAllToCloud();
+    if (!hasUnsyncedChanges) toast('Alterações locais enviadas para a nuvem');
+  } else {
+    pullFromCloud(false, true);
+  }
 };
-$('syncNowBtn').onclick = () => {
+$('syncNowBtn').onclick = async () => {
   toggleSettings(false);
-  pullFromCloud(false, true);
+  if (hasUnsyncedChanges || cloudSyncTimer){
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = null;
+    await syncAllToCloud();
+    if (!hasUnsyncedChanges) toast('Alterações locais enviadas para a nuvem');
+  } else {
+    pullFromCloud(false, true);
+  }
 };
 
 $('googleLoginBtn').onclick = async () => {
@@ -3290,6 +3331,7 @@ $('signOutBtn').onclick = async () => {
   trash = [];
   past = [];
   future = [];
+  setDirty(false);
   saveLocalOnly();
   saveTrashLocalOnly();
   try { sessionStorage.removeItem(GUEST_ACK_KEY); } catch(_) {}
@@ -3300,6 +3342,13 @@ $('signOutBtn').onclick = async () => {
   openAuthModal('login');
   toast('Você saiu da sua conta e o cache local foi limpo');
 };
+
+window.addEventListener('beforeunload', e => {
+  if (currentUser && (hasUnsyncedChanges || cloudSyncTimer || isSyncInFlight)){
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && authModal.classList.contains('show')) closeAuthModal();
@@ -3466,10 +3515,10 @@ if (sb){
     if (!userId) return;
     realtimeChannel = sb.channel('dindin-sync-' + userId)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'items', filter: 'user_id=eq.' + userId }, () => {
-        if (!isSyncInFlight && !cloudSyncTimer) pullFromCloud(false, false);
+        if (!isSyncInFlight && !cloudSyncTimer && !hasUnsyncedChanges) pullFromCloud(false, false);
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'trash_items', filter: 'user_id=eq.' + userId }, () => {
-        if (!isSyncInFlight && !cloudSyncTimer) pullFromCloud(false, false);
+        if (!isSyncInFlight && !cloudSyncTimer && !hasUnsyncedChanges) pullFromCloud(false, false);
       })
       .subscribe();
   }
@@ -3479,7 +3528,8 @@ if (sb){
       const nowMs = Date.now();
       if (nowMs - lastVisibilityPullAt > 2500){
         lastVisibilityPullAt = nowMs;
-        pullFromCloud(false, false);
+        if (hasUnsyncedChanges) syncAllToCloud();
+        else pullFromCloud(false, false);
       }
     }
   });
