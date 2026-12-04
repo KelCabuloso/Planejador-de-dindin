@@ -305,12 +305,14 @@ li.menu-open .item-menu{opacity:1;transform:translateY(0) scale(1);pointer-event
 /* Menu de Configurações no cabeçalho (canto superior direito) */
 .settings-wrap{position:relative}
 .settings-menu{position:absolute;top:calc(100% + 8px);left:0;right:auto;z-index:20;width:276px;
+  max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;
   background:var(--surface);color:var(--text);border-radius:22px;padding:12px;
   box-shadow:0 10px 32px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.08);
   border:1px solid color-mix(in srgb,var(--s2) 85%,var(--text) 8%);
   opacity:0;transform:translateY(-8px) scale(.96);transform-origin:top left;pointer-events:none;
   transition:opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1)}
 .settings-menu.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+body.menu-locked{overflow:hidden}
 .s-sec-title{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;padding:4px 8px 6px}
 .theme-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--s2);padding:4px;border-radius:14px;margin-bottom:8px}
 .theme-opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 4px;border-radius:11px;
@@ -486,6 +488,13 @@ li.menu-open .item-menu{opacity:1;transform:translateY(0) scale(1);pointer-event
 @media (max-width:680px){
   html, body, button, input, select, label, li, .card, .icon, .chipbtn, .btn, .btn-expand, .cal-m-btn {
     touch-action: manipulation;
+  }
+  .settings-menu, .settings-menu button, .settings-menu label {
+    touch-action: pan-y manipulation;
+  }
+  .settings-menu {
+    max-height: calc(100dvh - 68px);
+    width: min(290px, calc(100vw - 24px));
   }
   input, select {
     font-size: 16px;
@@ -791,7 +800,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.16</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.18</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -1060,7 +1069,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.16 · Novidades</span>
+        <span class="wn-ver">Versão 2.18 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -1095,8 +1104,8 @@ try {
           <span>Lance contas vencidas em meses anteriores mantendo-as visíveis no mês atual como atrasadas, e aproveite a pausa de 2 segundos ao concluir itens para desfazer cliques acidentais.</span>
         </div>
       </div>
-      <div class="wn-tip">
-        <b>Dica importante:</b> Seus dados ficam salvos localmente neste navegador. Se abrir o link pelo navegador interno do WhatsApp/Instagram ou trocar de aparelho, use <b>Exportar backup</b> para não perder nada.
+      <div class="wn-tip" id="wnTipBox">
+        <b>Dica importante:</b> Caso ainda não esteja logado em sua conta, seus dados ficam salvos apenas localmente neste navegador. Se abrir o link pelo navegador interno do WhatsApp/Instagram ou trocar de aparelho sem entrar na conta, use <b>Exportar backup</b> para não perder nada.
       </div>
     </div>
     <div class="wn-foot">
@@ -2167,6 +2176,8 @@ function toggleSettings(force){
   if (next && typeof calMenu !== 'undefined' && calMenu.classList.contains('open')) toggleCalMenu(false);
   settingsMenu.classList.toggle('open', next);
   btnSettings.setAttribute('aria-expanded', next);
+  document.body.classList.toggle('menu-locked', next);
+  if (next) settingsMenu.scrollTop = 0;
 }
 
 btnSettings.onclick = e => {
@@ -2221,6 +2232,12 @@ $('optReduceMotion').onchange = e => {
 const whatsNewModal = $('whatsNewModal');
 function openWhatsNew(){
   toggleSettings(false);
+  const tip = $('wnTipBox');
+  if (tip){
+    tip.innerHTML = currentUser
+      ? '<b>Sincronização na nuvem ativa:</b> Como você está conectado à sua conta, seus lançamentos são salvos automaticamente na nuvem. Se usar o app sem login em outro navegador, lembre-se de usar <b>Exportar backup</b> para não perder nada.'
+      : '<b>Dica importante:</b> Caso ainda não esteja logado em sua conta, seus dados ficam salvos apenas localmente neste navegador. Se abrir o link pelo navegador interno do WhatsApp/Instagram ou trocar de aparelho sem entrar na conta, use <b>Exportar backup</b> para não perder nada.';
+  }
   whatsNewModal.classList.add('show');
 }
 function closeWhatsNew(){
