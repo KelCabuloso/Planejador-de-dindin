@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" id="metaThemeColor" content="#f3f6fc">
 <title>DinDin</title>
-<link rel="icon" id="faviconLink" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%23f1f4f9%22/%3E%3Cg%20transform%3D%22translate%2817.78%2C%208%29%20scale%280.748%29%22%20fill%3D%22%235a6068%22%3E%3Cpolygon%20points%3D%2216.18%2017.8%2020.49%2023.14%2021.82%2013.08%2016.18%2017.8%22/%3E%3Cpolygon%20points%3D%2229.73%2029.97%2029.73%2043.21%2035.94%2042%2035.1%2030.32%2029.73%2029.97%22/%3E%3Cpolygon%20points%3D%2221.79%2044.75%2024.26%2044.27%2025.24%2029.68%2023.02%2029.54%2021.79%2044.75%22/%3E%3Cpath%20d%3D%22M40.15%2C23.16l-2.99-.1%2C3-11.53-6.43-3.82-1.5-.43V0h-11.21l-.77%2C5.87-14.72%2C10.43%2C10.44%2C15.28.88.06-1.05%2C7.95-3.75-4.3L0%2C43.15l13.9%2C10.88-.83%2C6.28%2C9.65%2C3.87.15-1.86h9.36v-9.34l12.2-5.52L40.15%2C23.16ZM29.73%2C51.37v8.45h-6.52l.38-5.67-2.66%2C1.21-.43%2C5.24-4.7-1.89.76-5.77-12.27-9.61%2C7.31-4.76%2C5.96%2C6.83%2C2.12-16.08-2.33-.15-8.37-12.25%2C13.6-9.64.64-4.78h1.99l-.43%2C5.23%2C1.91.55.39-5.78h2.65v6.66l3%2C.86%2C4.54%2C2.7-1.66%2C6.38-5.88-3.88v10.1l8.31.27%2C3.59%2C20.4L29.73%2C51.37Z%22/%3E%3Cpolygon%20points%3D%2223.38%2025.12%2025.55%2025.19%2026.37%2013%2024.46%2011.74%2023.38%2025.12%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" id="faviconLink" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2046%2064%22%3E%3Cg%20transform%3D%22translate%280.78%2C%200%29%22%20fill%3D%22%235a6068%22%3E%3Cpolygon%20points%3D%2216.18%2017.8%2020.49%2023.14%2021.82%2013.08%2016.18%2017.8%22/%3E%3Cpolygon%20points%3D%2229.73%2029.97%2029.73%2043.21%2035.94%2042%2035.1%2030.32%2029.73%2029.97%22/%3E%3Cpolygon%20points%3D%2221.79%2044.75%2024.26%2044.27%2025.24%2029.68%2023.02%2029.54%2021.79%2044.75%22/%3E%3Cpath%20d%3D%22M40.15%2C23.16l-2.99-.1%2C3-11.53-6.43-3.82-1.5-.43V0h-11.21l-.77%2C5.87-14.72%2C10.43%2C10.44%2C15.28.88.06-1.05%2C7.95-3.75-4.3L0%2C43.15l13.9%2C10.88-.83%2C6.28%2C9.65%2C3.87.15-1.86h9.36v-9.34l12.2-5.52L40.15%2C23.16ZM29.73%2C51.37v8.45h-6.52l.38-5.67-2.66%2C1.21-.43%2C5.24-4.7-1.89.76-5.77-12.27-9.61%2C7.31-4.76%2C5.96%2C6.83%2C2.12-16.08-2.33-.15-8.37-12.25%2C13.6-9.64.64-4.78h1.99l-.43%2C5.23%2C1.91.55.39-5.78h2.65v6.66l3%2C.86%2C4.54%2C2.7-1.66%2C6.38-5.88-3.88v10.1l8.31.27%2C3.59%2C20.4L29.73%2C51.37Z%22/%3E%3Cpolygon%20points%3D%2223.38%2025.12%2025.55%2025.19%2026.37%2013%2024.46%2011.74%2023.38%2025.12%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="appleTouchIcon">
 <style>
 :root{
@@ -46,23 +46,30 @@ body{margin:0;min-height:100vh;color:var(--text);background:linear-gradient(180d
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);box-shadow:var(--sh)}
-.bar{max-width:1360px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:6px}
-.bar h1{font-size:20px;font-weight:500;margin:0 auto 0 0;display:flex;align-items:center;gap:10px}
-.logo{width:34px;height:34px;border-radius:12px;background:var(--s2);color:var(--muted);display:grid;place-items:center;flex-shrink:0;transition:background .2s,color .2s}
-.logo svg{width:17px;height:24px;fill:currentColor;display:block}
+.bar{max-width:1360px;margin:0 auto;padding:8px 16px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.bar-left{display:flex;align-items:center;gap:8px;justify-self:start;min-width:0}
+.bar-center{display:flex;align-items:center;gap:6px;justify-self:center;min-width:0}
+.bar-right{display:flex;align-items:center;gap:4px;justify-self:end;min-width:0}
+.bar h1{font-size:20px;font-weight:500;margin:0;display:flex;align-items:center;gap:10px}
+.logo{width:24px;height:32px;background:none;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:color .2s}
+.logo svg{width:20px;height:28px;fill:currentColor;display:block}
 :root[data-theme="dark"] .logo{color:var(--green)}
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]) .logo{color:var(--green)}
 }
-.nav{display:flex;align-items:center;background:var(--s2);border-radius:999px;padding:2px}
-.month{min-width:150px;text-align:center;font-weight:500;text-transform:capitalize}
-.sep{width:8px}
+.nav{display:flex;align-items:center;justify-content:space-between;background:var(--s2);border-radius:999px;padding:3px 6px;min-width:268px}
+.month{flex:1;min-width:164px;text-align:center;font-size:15px;font-weight:500;text-transform:capitalize;padding:6px 12px;border-radius:999px;cursor:pointer;user-select:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,color .15s}
+.month::after{content:"▾";font-size:12px;color:var(--muted);transition:transform .2s,color .15s}
+.month:hover,.month[aria-expanded="true"]{background:var(--pbg);color:var(--primary)}
+.month:hover::after,.month[aria-expanded="true"]::after{color:var(--primary)}
+.month[aria-expanded="true"]::after{transform:rotate(180deg)}
 .icon{position:relative;overflow:hidden;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:20px;transition:background .15s,transform .1s}
 .icon:hover:not(:disabled){background:var(--pbg);color:var(--primary)}
 .icon:active:not(:disabled){transform:scale(.92)}
 .icon:disabled{opacity:.35;cursor:default}
 .icon svg{width:20px;height:20px;fill:currentColor}
-.ico-menu{display:none;stroke:currentColor;stroke-width:2.3;fill:none!important;stroke-linecap:round}
+#btnSettings .ico-gear{display:none}
+.ico-menu{display:block;stroke:currentColor;stroke-width:2.3;fill:none!important;stroke-linecap:round}
 main{max-width:1360px;margin:20px auto;padding:0 16px 115px}
 
 /* Colunas independentes + proporção equilibrada entre listas e resumo */
@@ -70,10 +77,46 @@ main{max-width:1360px;margin:20px auto;padding:0 16px 115px}
 @media (min-width:1020px){
   .cols{grid-template-columns:minmax(0,1.28fr) minmax(0,1.38fr) minmax(300px,0.9fr)}
 }
-.col-stack{display:flex;flex-direction:column;gap:12px;min-width:0}
-.sob{min-width:0}
+.col-stack{display:flex;flex-direction:column;gap:0;min-width:0;border-radius:24px;box-shadow:var(--sh);position:relative}
+.sob{min-width:0;position:relative}
 
 .card{background:var(--surface);border-radius:24px;box-shadow:var(--sh);min-width:0;transition:box-shadow .25s ease}
+.col-stack .card{box-shadow:none}
+.col-stack > #cardIn, .col-stack > #cardOut{border-radius:24px 24px 0 0}
+.col-stack > .lin, .col-stack > .lout{border-radius:0 0 24px 24px;border-top:1px solid var(--s2)}
+
+/* Contorno degradê suave no topo de cada coluna (verde = Entradas, laranja = Saídas, branco = Sobras) em todas as telas */
+.col-stack::before, .sob::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:24px;
+  padding:1.5px 1.5px 0 1.5px;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+  z-index:2;
+}
+.col-stack:first-child::before{
+  background:linear-gradient(180deg, rgba(66,214,108,.9) 0%, rgba(52,168,83,.25) 75px, transparent 145px);
+}
+.col-stack:nth-child(2)::before{
+  background:linear-gradient(180deg, rgba(255,152,56,.92) 0%, rgba(249,115,22,.25) 75px, transparent 145px);
+}
+.sob::before{
+  background:linear-gradient(180deg, rgba(255,255,255,.92) 0%, rgba(255,255,255,.24) 75px, transparent 145px);
+}
+:root:not([data-theme="dark"]) .sob::before{
+  background:linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(227,237,253,.6) 75px, transparent 145px);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .sob::before{
+    background:linear-gradient(180deg, rgba(255,255,255,.92) 0%, rgba(255,255,255,.24) 75px, transparent 145px);
+    box-shadow:none;
+  }
+}
 .card.editing{box-shadow:0 0 0 3px var(--primary),var(--sh)}
 .editing .head h2::after{content:" · editando";color:var(--primary);font-weight:400;font-size:13px}
 .head{padding:18px 20px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -111,11 +154,11 @@ input:focus,select:focus{outline:0;box-shadow:inset 0 0 0 2px var(--primary)}
 .btn.ghost:hover{filter:brightness(.96)}
 
 .mob-top-bar{display:none}
-/* Filtros e Toggle fora do card branco, diretamente sobre o fundo cinza da página */
-.filters-bar{display:flex;gap:6px;padding:4px 8px 2px;align-items:center;justify-content:space-between;flex-wrap:nowrap;background:transparent}
+/* Filtros e Toggle integrados no quadro unificado entre o preenchimento e a lista */
+.filters-bar{display:flex;gap:6px;padding:8px 18px 10px;align-items:center;justify-content:space-between;flex-wrap:nowrap;background:var(--surface);border-top:1px solid var(--s2)}
 .f-group{display:flex;gap:5px;align-items:center;min-width:0}
 .filters-bar .hint{color:var(--muted);font-size:12px;white-space:nowrap}
-.chipbtn{background:var(--surface);border-radius:999px;padding:0 11px;min-height:31px;font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap;flex-shrink:1;box-shadow:0 1px 2px rgba(60,64,67,.06)}
+.chipbtn{background:var(--s2);border-radius:999px;padding:0 11px;min-height:31px;font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap;flex-shrink:1;box-shadow:none}
 .chipbtn:hover{background:var(--pbg);color:var(--primary)}
 .chipbtn.on{background:var(--pbg);color:var(--primary);box-shadow:none}
 
@@ -233,15 +276,15 @@ li.menu-open .item-menu{opacity:1;transform:translateY(0) scale(1);pointer-event
 
 
 
-/* Menu Popover de Calendário Anual (à esquerda da barra de mês) */
-.cal-wrap{position:relative}
-.cal-menu{position:absolute;top:calc(100% + 8px);left:0;z-index:20;width:272px;
+/* Menu Popover de Calendário Anual (centralizado abaixo do seletor de mês) */
+.cal-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center}
+.cal-menu{position:absolute;top:calc(100% + 8px);left:50%;right:auto;z-index:20;width:272px;
   background:var(--surface);color:var(--text);border-radius:22px;padding:12px;
   box-shadow:0 10px 32px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.08);
   border:1px solid color-mix(in srgb,var(--s2) 85%,var(--text) 8%);
-  opacity:0;transform:translateY(-8px) scale(.96);transform-origin:top left;pointer-events:none;
+  opacity:0;transform:translateX(-50%) translateY(-8px) scale(.96);transform-origin:top center;pointer-events:none;
   transition:opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1)}
-.cal-menu.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.cal-menu.open{opacity:1;transform:translateX(-50%) translateY(0) scale(1);pointer-events:auto}
 .cal-year-bar{display:flex;align-items:center;justify-content:space-between;background:var(--s2);border-radius:999px;padding:2px;margin-bottom:10px}
 .cal-year-bar .icon{width:34px;height:34px}
 .cal-year-lbl{font-weight:600;font-size:14.5px;font-variant-numeric:tabular-nums}
@@ -257,15 +300,14 @@ li.menu-open .item-menu{opacity:1;transform:translateY(0) scale(1);pointer-event
 .cal-foot{display:flex;justify-content:center;margin-top:8px;padding-top:6px;border-top:1px solid var(--s2)}
 .cal-today-btn{font-size:12px;font-weight:500;color:var(--primary);padding:5px 12px;border-radius:999px;transition:background .15s}
 .cal-today-btn:hover{background:var(--pbg)}
-@media (max-width:560px){.cal-menu{left:auto;right:-90px;transform-origin:top center}}
 
 /* Menu de Configurações no cabeçalho (canto superior direito) */
 .settings-wrap{position:relative}
-.settings-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:20;width:276px;
+.settings-menu{position:absolute;top:calc(100% + 8px);left:0;right:auto;z-index:20;width:276px;
   background:var(--surface);color:var(--text);border-radius:22px;padding:12px;
   box-shadow:0 10px 32px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.08);
   border:1px solid color-mix(in srgb,var(--s2) 85%,var(--text) 8%);
-  opacity:0;transform:translateY(-8px) scale(.96);transform-origin:top right;pointer-events:none;
+  opacity:0;transform:translateY(-8px) scale(.96);transform-origin:top left;pointer-events:none;
   transition:opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1)}
 .settings-menu.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
 .s-sec-title{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;padding:4px 8px 6px}
@@ -388,7 +430,7 @@ li.menu-open .item-menu{opacity:1;transform:translateY(0) scale(1);pointer-event
 #toast:empty{display:none}
 .tbtn{color:#8ab4f8;font-weight:500;padding:8px 14px;border-radius:999px;min-height:40px}
 .tbtn:hover{background:rgba(138,180,248,.16)}
-@media (max-width:560px){.month{min-width:110px}}
+@media (max-width:560px){.month{min-width:140px}}
 
 /* Ajustes exclusivos para celular (<= 680px): não afeta desktop nem tablet */
 @media (max-width:680px){
@@ -420,48 +462,25 @@ li.menu-open .item-menu{opacity:1;transform:translateY(0) scale(1);pointer-event
   main{
     margin-top:12px;
   }
-  /* Cabeçalho mobile limpo: [☰] [R$] à esquerda e [Desfazer] [Refazer] à direita */
+  /* Cabeçalho mobile limpo: [☰] [DinDin] à esquerda e [Desfazer] [Refazer] à direita */
   .bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
     padding:8px 12px;
     gap:6px;
   }
-  .settings-wrap{
-    order:1;
+  .bar-left{
+    gap:6px;
   }
-  #btnSettings .ico-gear{
+  .bar-center:empty{
     display:none;
-  }
-  #btnSettings .ico-menu{
-    display:block;
-  }
-  .settings-menu{
-    left:0;
-    right:auto;
-    transform-origin:top left;
-  }
-  .bar h1{
-    order:2;
-    margin:0 auto 0 2px;
   }
   .bar h1{
     font-size:18.5px;
     gap:8px;
   }
-  #undo{
-    order:3;
-  }
-  #redo{
-    order:4;
-  }
-  .bar .sep{
-    display:none;
-  }
 
-  /* Esconde lixeira flutuante da home e exibe dentro do menu de 3 linhas no mobile */
-  .trash-fab{
-    display:none;
-  }
-  .mob-only-item,
   .mob-only-tog{
     display:flex;
   }
@@ -483,55 +502,18 @@ li.menu-open .item-menu{opacity:1;transform:translateY(0) scale(1);pointer-event
     justify-content:center;
     width:100%;
   }
-  .mob-cal-slot #btnCal{
-    display:none;
-  }
   .mob-cal-slot .nav{
     background:var(--surface);
     box-shadow:0 1px 3px rgba(60,64,67,.1);
-    padding:3px 6px;
     min-width:min(310px, 100%);
-    justify-content:space-between;
   }
   .mob-cal-slot .month{
-    flex:1;
     min-width:150px;
-    font-size:15px;
     padding:6px 10px;
-    border-radius:999px;
-    cursor:pointer;
-    user-select:none;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    gap:6px;
-    transition:background .15s,color .15s;
-  }
-  .mob-cal-slot .month::after{
-    content:"▾";
-    font-size:12px;
-    color:var(--muted);
-  }
-  .mob-cal-slot .month:active{
-    background:var(--pbg);
-    color:var(--primary);
   }
   .mob-cal-slot .icon{
     width:38px;
     height:38px;
-  }
-  .mob-cal-slot .cal-wrap{
-    position:static;
-  }
-  .mob-cal-slot .cal-menu{
-    left:50%;
-    right:auto;
-    top:calc(100% + 6px);
-    transform:translateX(-50%) translateY(-8px) scale(.96);
-    transform-origin:top center;
-  }
-  .mob-cal-slot .cal-menu.open{
-    transform:translateX(-50%) translateY(0) scale(1);
   }
 
   /* Unifica cabeçalho de preenchimento + filtros + lista no mesmo quadro visual */
@@ -575,43 +557,6 @@ li.menu-open .item-menu{opacity:1;transform:translateY(0) scale(1);pointer-event
   #filters .chipbtn.on{
     background:var(--pbg);
     color:var(--primary);
-  }
-
-  /* Contorno degradê suave no topo de cada coluna unificada (verde = Entradas, laranja = Saídas, branco = Total/Sobras) */
-  .col-stack, .sob{
-    position:relative;
-  }
-  .col-stack::before, .sob::before{
-    content:"";
-    position:absolute;
-    inset:0;
-    border-radius:24px;
-    padding:1.5px 1.5px 0 1.5px;
-    -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite:xor;
-    mask-composite:exclude;
-    pointer-events:none;
-    z-index:2;
-  }
-  .col-stack:first-child::before{
-    background:linear-gradient(180deg, rgba(66,214,108,.9) 0%, rgba(52,168,83,.25) 75px, transparent 145px);
-  }
-  .col-stack:nth-child(2)::before{
-    background:linear-gradient(180deg, rgba(255,152,56,.92) 0%, rgba(249,115,22,.25) 75px, transparent 145px);
-  }
-  .sob::before{
-    background:linear-gradient(180deg, rgba(255,255,255,.92) 0%, rgba(255,255,255,.24) 75px, transparent 145px);
-  }
-  /* Ajuste no modo claro para o contorno branco ter brilho perceptível sobre o card claro */
-  :root:not([data-theme="dark"]) .sob::before{
-    background:linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(227,237,253,.6) 75px, transparent 145px);
-    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95);
-  }
-  @media (prefers-color-scheme:dark){
-    :root:not([data-theme="light"]) .sob::before{
-      background:linear-gradient(180deg, rgba(255,255,255,.92) 0%, rgba(255,255,255,.24) 75px, transparent 145px);
-      box-shadow:none;
-    }
   }
 
   /* Itens das listas em 2 linhas no mobile com os 3 pontinhos verticais centralizados na altura do item */
@@ -699,32 +644,8 @@ try {
 <body>
 <header>
   <div class="bar">
-    <h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 44.43 64.18"><polygon points="16.18 17.8 20.49 23.14 21.82 13.08 16.18 17.8"/><polygon points="29.73 29.97 29.73 43.21 35.94 42 35.1 30.32 29.73 29.97"/><polygon points="21.79 44.75 24.26 44.27 25.24 29.68 23.02 29.54 21.79 44.75"/><path d="M40.15,23.16l-2.99-.1,3-11.53-6.43-3.82-1.5-.43V0h-11.21l-.77,5.87-14.72,10.43,10.44,15.28.88.06-1.05,7.95-3.75-4.3L0,43.15l13.9,10.88-.83,6.28,9.65,3.87.15-1.86h9.36v-9.34l12.2-5.52L40.15,23.16ZM29.73,51.37v8.45h-6.52l.38-5.67-2.66,1.21-.43,5.24-4.7-1.89.76-5.77-12.27-9.61,7.31-4.76,5.96,6.83,2.12-16.08-2.33-.15-8.37-12.25,13.6-9.64.64-4.78h1.99l-.43,5.23,1.91.55.39-5.78h2.65v6.66l3,.86,4.54,2.7-1.66,6.38-5.88-3.88v10.1l8.31.27,3.59,20.4L29.73,51.37Z"/><polygon points="23.38 25.12 25.55 25.19 26.37 13 24.46 11.74 23.38 25.12"/></svg></span><span>DinDin</span></h1>
-    <button class="icon" id="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" disabled><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
-    <button class="icon" id="redo" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer" disabled><svg viewBox="0 0 24 24"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg></button>
-    <div class="sep"></div>
-    <div class="cal-wrap">
-      <button class="icon" id="btnCal" title="Escolher mês no calendário anual" aria-label="Abrir calendário anual" aria-expanded="false" aria-haspopup="true">
-        <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>
-      </button>
-      <div class="cal-menu" id="calMenu" role="dialog" aria-label="Calendário anual">
-        <div class="cal-year-bar">
-          <button type="button" class="icon" id="calPrevY" title="Ano anterior" aria-label="Ano anterior">‹</button>
-          <span class="cal-year-lbl" id="calYearLbl"></span>
-          <button type="button" class="icon" id="calNextY" title="Próximo ano" aria-label="Próximo ano">›</button>
-        </div>
-        <div class="cal-grid" id="calGrid"></div>
-        <div class="cal-foot">
-          <button type="button" class="cal-today-btn" id="calToday">Ir para o mês atual</button>
-        </div>
-      </div>
-    </div>
-    <div class="nav">
-      <button class="icon" id="prev" title="Mês anterior" aria-label="Mês anterior">‹</button>
-      <div class="month" id="month" aria-live="polite"></div>
-      <button class="icon" id="next" title="Próximo mês" aria-label="Próximo mês">›</button>
-    </div>
-    <div class="settings-wrap">
+    <div class="bar-left">
+      <div class="settings-wrap">
       <button class="icon" id="btnSettings" title="Configurações" aria-label="Abrir configurações" aria-expanded="false" aria-haspopup="true">
         <svg class="ico-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
         <svg class="ico-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -784,7 +705,7 @@ try {
           <span>Carregar exemplo</span>
         </button>
         <div class="s-sep"></div>
-        <button type="button" class="s-item mob-only-item" id="openTrashMenu" role="menuitem">
+        <button type="button" class="s-item" id="openTrashMenu" role="menuitem">
           <svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           <span>Lixeira</span>
           <span class="new-pill" id="trashMenuCount"></span>
@@ -796,6 +717,32 @@ try {
         </button>
         <input type="file" id="file" accept=".json" hidden>
       </div>
+    </div>
+      <h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 44.43 64.18"><polygon points="16.18 17.8 20.49 23.14 21.82 13.08 16.18 17.8"/><polygon points="29.73 29.97 29.73 43.21 35.94 42 35.1 30.32 29.73 29.97"/><polygon points="21.79 44.75 24.26 44.27 25.24 29.68 23.02 29.54 21.79 44.75"/><path d="M40.15,23.16l-2.99-.1,3-11.53-6.43-3.82-1.5-.43V0h-11.21l-.77,5.87-14.72,10.43,10.44,15.28.88.06-1.05,7.95-3.75-4.3L0,43.15l13.9,10.88-.83,6.28,9.65,3.87.15-1.86h9.36v-9.34l12.2-5.52L40.15,23.16ZM29.73,51.37v8.45h-6.52l.38-5.67-2.66,1.21-.43,5.24-4.7-1.89.76-5.77-12.27-9.61,7.31-4.76,5.96,6.83,2.12-16.08-2.33-.15-8.37-12.25,13.6-9.64.64-4.78h1.99l-.43,5.23,1.91.55.39-5.78h2.65v6.66l3,.86,4.54,2.7-1.66,6.38-5.88-3.88v10.1l8.31.27,3.59,20.4L29.73,51.37Z"/><polygon points="23.38 25.12 25.55 25.19 26.37 13 24.46 11.74 23.38 25.12"/></svg></span><span>DinDin</span></h1>
+    </div>
+    <div class="bar-center" id="barCenter">
+      <div class="cal-wrap">
+        <div class="nav">
+          <button class="icon" id="prev" title="Mês anterior" aria-label="Mês anterior">‹</button>
+          <button type="button" class="month" id="month" title="Escolher mês no calendário anual" aria-live="polite" aria-expanded="false" aria-haspopup="dialog"></button>
+          <button class="icon" id="next" title="Próximo mês" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="cal-menu" id="calMenu" role="dialog" aria-label="Calendário anual">
+          <div class="cal-year-bar">
+            <button type="button" class="icon" id="calPrevY" title="Ano anterior" aria-label="Ano anterior">‹</button>
+            <span class="cal-year-lbl" id="calYearLbl"></span>
+            <button type="button" class="icon" id="calNextY" title="Próximo ano" aria-label="Próximo ano">›</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-foot">
+            <button type="button" class="cal-today-btn" id="calToday">Ir para o mês atual</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bar-right">
+      <button class="icon" id="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" disabled><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
+      <button class="icon" id="redo" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer" disabled><svg viewBox="0 0 24 24"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg></button>
     </div>
   </div>
 </header>
@@ -1010,12 +957,6 @@ try {
     </div>
   </div>
 </div>
-
-<!-- Botão flutuante da Lixeira no canto inferior esquerdo -->
-<button type="button" class="trash-fab" id="openTrash" title="Lixeira (itens apagados nos últimos 7 dias)" aria-label="Abrir lixeira">
-  <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-  <span class="trash-badge" id="trashCount"></span>
-</button>
 
 <!-- Modal da Lixeira -->
 <div class="modal-backdrop" id="trashModal" role="dialog" aria-modal="true" aria-labelledby="trashModalTitle" style="color-scheme:inherit">
@@ -1887,7 +1828,6 @@ function closeTrashModal(){
   $('trashModal').classList.remove('show');
 }
 
-$('openTrash').onclick = openTrashModal;
 if ($('openTrashMenu')) $('openTrashMenu').onclick = () => {
   toggleSettings(false);
   openTrashModal();
@@ -1910,7 +1850,7 @@ document.addEventListener('keydown', e => {
 /* ---------- calendário anual (popover) ---------- */
 const MONTHS_SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 const calMenu = $('calMenu');
-const btnCal = $('btnCal');
+const monthBtn = $('month');
 let calYear = ym.y;
 
 function goToMonth(targetY, targetM){
@@ -1965,15 +1905,10 @@ function toggleCalMenu(force){
     renderCalMenu();
   }
   calMenu.classList.toggle('open', next);
-  btnCal.setAttribute('aria-expanded', next);
+  monthBtn.setAttribute('aria-expanded', next);
 }
 
-btnCal.onclick = e => {
-  e.stopPropagation();
-  toggleCalMenu();
-};
-$('month').onclick = e => {
-  if (!window.matchMedia('(max-width: 680px)').matches) return;
+monthBtn.onclick = e => {
   e.stopPropagation();
   toggleCalMenu();
 };
@@ -1985,14 +1920,14 @@ $('calToday').onclick = () => {
 };
 
 document.addEventListener('pointerdown', e => {
-  if (calMenu.classList.contains('open') && !e.target.closest('.cal-wrap') && !e.target.closest('#month')) {
+  if (calMenu.classList.contains('open') && !e.target.closest('.cal-wrap')) {
     toggleCalMenu(false);
   }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && calMenu.classList.contains('open')) {
     toggleCalMenu(false);
-    btnCal.focus();
+    monthBtn.focus();
   }
 });
 
@@ -2014,9 +1949,8 @@ function syncStatusBarTheme(mode){
   meta.content = color;
   document.head.appendChild(meta);
 
-  const favBg = isDark ? '#27282c' : '#f1f4f9';
   const favFg = isDark ? '#81c995' : '#5a6068';
-  const favSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${favBg}"/><g transform="translate(17.78, 8) scale(0.748)" fill="${favFg}"><polygon points="16.18 17.8 20.49 23.14 21.82 13.08 16.18 17.8"/><polygon points="29.73 29.97 29.73 43.21 35.94 42 35.1 30.32 29.73 29.97"/><polygon points="21.79 44.75 24.26 44.27 25.24 29.68 23.02 29.54 21.79 44.75"/><path d="M40.15,23.16l-2.99-.1,3-11.53-6.43-3.82-1.5-.43V0h-11.21l-.77,5.87-14.72,10.43,10.44,15.28.88.06-1.05,7.95-3.75-4.3L0,43.15l13.9,10.88-.83,6.28,9.65,3.87.15-1.86h9.36v-9.34l12.2-5.52L40.15,23.16ZM29.73,51.37v8.45h-6.52l.38-5.67-2.66,1.21-.43,5.24-4.7-1.89.76-5.77-12.27-9.61,7.31-4.76,5.96,6.83,2.12-16.08-2.33-.15-8.37-12.25,13.6-9.64.64-4.78h1.99l-.43,5.23,1.91.55.39-5.78h2.65v6.66l3,.86,4.54,2.7-1.66,6.38-5.88-3.88v10.1l8.31.27,3.59,20.4L29.73,51.37Z"/><polygon points="23.38 25.12 25.55 25.19 26.37 13 24.46 11.74 23.38 25.12"/></g></svg>`;
+  const favSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 64"><g transform="translate(0.78, 0)" fill="${favFg}"><polygon points="16.18 17.8 20.49 23.14 21.82 13.08 16.18 17.8"/><polygon points="29.73 29.97 29.73 43.21 35.94 42 35.1 30.32 29.73 29.97"/><polygon points="21.79 44.75 24.26 44.27 25.24 29.68 23.02 29.54 21.79 44.75"/><path d="M40.15,23.16l-2.99-.1,3-11.53-6.43-3.82-1.5-.43V0h-11.21l-.77,5.87-14.72,10.43,10.44,15.28.88.06-1.05,7.95-3.75-4.3L0,43.15l13.9,10.88-.83,6.28,9.65,3.87.15-1.86h9.36v-9.34l12.2-5.52L40.15,23.16ZM29.73,51.37v8.45h-6.52l.38-5.67-2.66,1.21-.43,5.24-4.7-1.89.76-5.77-12.27-9.61,7.31-4.76,5.96,6.83,2.12-16.08-2.33-.15-8.37-12.25,13.6-9.64.64-4.78h1.99l-.43,5.23,1.91.55.39-5.78h2.65v6.66l3,.86,4.54,2.7-1.66,6.38-5.88-3.88v10.1l8.31.27,3.59,20.4L29.73,51.37Z"/><polygon points="23.38 25.12 25.55 25.19 26.37 13 24.46 11.74 23.38 25.12"/></g></svg>`;
   const favLink = $('faviconLink');
   if (favLink) favLink.href = 'data:image/svg+xml,' + encodeURIComponent(favSvg);
 }
@@ -2160,22 +2094,16 @@ if (window.matchMedia('(max-width: 680px)').matches) {
 /* Move os controles do calendário para abaixo do cabeçalho apenas no mobile (<= 680px) */
 (function syncMobileHeaderLayout(){
   const mq = window.matchMedia('(max-width: 680px)');
-  const bar = document.querySelector('header .bar');
-  const sep = bar ? bar.querySelector('.sep') : null;
+  const barCenter = $('barCenter');
   const calWrap = document.querySelector('.cal-wrap');
-  const nav = document.querySelector('header .nav') || document.querySelector('.nav');
   const mobSlot = $('mobCalSlot');
-  if (!bar || !calWrap || !nav || !mobSlot) return;
+  if (!barCenter || !calWrap || !mobSlot) return;
 
   const applyLayout = isMobile => {
     if (isMobile) {
-      if (calWrap.parentElement !== mobSlot) mobSlot.append(calWrap, nav);
+      if (calWrap.parentElement !== mobSlot) mobSlot.append(calWrap);
     } else {
-      if (calWrap.parentElement !== bar) {
-        if (sep && sep.nextSibling) bar.insertBefore(calWrap, sep.nextSibling);
-        else bar.append(calWrap);
-        bar.insertBefore(nav, calWrap.nextSibling);
-      }
+      if (calWrap.parentElement !== barCenter) barCenter.append(calWrap);
     }
   };
 
