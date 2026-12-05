@@ -596,87 +596,75 @@ html[data-theme="dark"]:has(body.chat-open){
 
 .chat-view .receipt-card{
   margin-top:6px;background:var(--wa-card-bg);border:1px solid var(--wa-card-border);
-  border-radius:9px;padding:9px 11px;display:flex;flex-direction:column;gap:5px;
+  border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;
   border-left:3.5px solid var(--green);
 }
 .chat-view .receipt-card.out-kind{border-left-color:var(--red)}
 .chat-view .receipt-card.undone{opacity:.52;text-decoration:line-through;border-left-color:var(--wa-muted)}
-.chat-view .rc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.chat-view .rc-title-wrap{display:flex;align-items:center;gap:5px;min-width:0;flex:1}
-.chat-view .rc-title{font-weight:600;font-size:14px;color:var(--wa-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chat-view .rc-val{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chat-view .rc-summary{display:flex;flex-direction:column;gap:5px;transition:opacity .18s}
+.chat-view .receipt-card.is-editing .rc-summary{opacity:.55}
+.chat-view .rc-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.chat-view .rc-title{font-weight:600;font-size:15px;color:var(--wa-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.chat-view .rc-val{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}
 .chat-view .rc-val.in{color:var(--green)}
 .chat-view .rc-val.out{color:var(--red)}
-.chat-view .rc-tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11.5px;color:var(--wa-muted)}
+.chat-view .rc-meta-lines{display:flex;flex-direction:column;gap:3px;font-size:12.5px}
+.chat-view .rc-meta-date{display:inline-flex;align-items:center;gap:5px;color:var(--wa-muted)}
+.chat-view .rc-meta-date svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.chat-view .rc-meta-status{display:inline-flex;align-items:center;gap:5px;font-weight:500;color:var(--green)}
+.chat-view .rc-meta-status.pending{color:var(--amber)}
+.chat-view .rc-meta-status svg{width:13px;height:13px;stroke:currentColor;stroke-width:2.3;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.chat-view .rc-extra-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:1px}
 .chat-view .rc-pill{
   font-size:10.5px;font-weight:600;padding:1.5px 7px;border-radius:999px;
   background:rgba(0,128,105,.12);color:#008069;
 }
-.chat-view .rc-pill.cred{background:rgba(253,214,99,.28);color:var(--amber)}
 .chat-view .rc-pill.inst{background:rgba(26,115,232,.14);color:var(--primary)}
-.chat-view .rc-pill.pending{background:rgba(197,34,31,.12);color:var(--red)}
-.chat-view .rc-pill.paid{background:rgba(19,115,51,.14);color:var(--green)}
 :root[data-theme="dark"] .chat-view .rc-pill{background:rgba(129,201,149,.16);color:#81c995}
-:root[data-theme="dark"] .chat-view .rc-pill.cred{background:rgba(253,214,99,.18);color:var(--amber)}
 :root[data-theme="dark"] .chat-view .rc-pill.inst{background:rgba(138,180,248,.18);color:var(--primary)}
-:root[data-theme="dark"] .chat-view .rc-pill.pending{background:rgba(246,149,141,.18);color:var(--red)}
-:root[data-theme="dark"] .chat-view .rc-pill.paid{background:rgba(129,201,149,.20);color:var(--green)}
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]) .chat-view .rc-pill{background:rgba(129,201,149,.16);color:#81c995}
-  :root:not([data-theme="light"]) .chat-view .rc-pill.cred{background:rgba(253,214,99,.18);color:var(--amber)}
   :root:not([data-theme="light"]) .chat-view .rc-pill.inst{background:rgba(138,180,248,.18);color:var(--primary)}
-  :root:not([data-theme="light"]) .chat-view .rc-pill.pending{background:rgba(246,149,141,.18);color:var(--red)}
-  :root:not([data-theme="light"]) .chat-view .rc-pill.paid{background:rgba(129,201,149,.20);color:var(--green)}
 }
 
-.chat-view .rc-edit-btn{
-  border:0;background:none;color:var(--wa-muted);padding:3px;border-radius:6px;
-  display:inline-grid;place-items:center;cursor:pointer;flex-shrink:0;
+/* Painel expansível de edição (escondido por padrão) */
+.chat-view .rc-edit-drawer{
+  display:flex;flex-direction:column;gap:9px;margin-top:4px;padding-top:9px;
+  border-top:1px dashed var(--wa-card-border);
+  animation:waMsgPop .18s cubic-bezier(.22,1,.36,1);
 }
-.chat-view .rc-edit-btn:hover{background:rgba(128,128,128,.14);color:var(--wa-text)}
-.chat-view .rc-edit-btn svg{width:13.5px;height:13.5px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.chat-view .rc-edit-row{display:flex;align-items:center;gap:6px;width:100%}
-.chat-view .rc-edit-input{
-  flex:1;min-width:0;min-height:32px;background:var(--wa-in);color:var(--wa-text);
-  border:1.5px solid var(--wa-send);border-radius:8px;padding:4px 8px;
-  font:inherit;font-size:14px;font-weight:600;outline:0;box-shadow:none;
+.chat-view .rc-edit-drawer[hidden]{display:none}
+.chat-view .rc-field{display:flex;flex-direction:column;gap:4px}
+.chat-view .rc-field-lbl{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--wa-muted)}
+.chat-view .rc-inline-row{display:flex;align-items:center;gap:6px;width:100%}
+.chat-view .rc-edit-input,.chat-view .rc-date-input{
+  flex:1;min-width:0;min-height:34px;height:34px;background:var(--wa-in)!important;color:var(--wa-text);
+  border:1px solid var(--wa-card-border);border-radius:8px;padding:4px 9px;
+  font:inherit;font-size:13.5px;outline:0;box-shadow:none!important;
 }
+.chat-view .rc-edit-input:focus,.chat-view .rc-date-input:focus{border-color:var(--wa-send)}
 .chat-view .rc-save-btn{
   border:0;background:var(--wa-send);color:#fff;font-size:12px;font-weight:600;
-  padding:5px 10px;border-radius:8px;cursor:pointer;flex-shrink:0;
+  height:34px;padding:0 12px;border-radius:8px;cursor:pointer;flex-shrink:0;
 }
-
-/* Data clicável com ícone sutil de calendário/lápis */
-.chat-view .rc-date-btn{
-  border:0;background:color-mix(in srgb,var(--wa-text) 6%,transparent);color:var(--wa-text);
-  font:inherit;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:999px;
-  display:inline-flex;align-items:center;gap:4px;cursor:pointer;transition:background .15s;
+.chat-view .rc-seg{
+  display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:9px;
+  background:color-mix(in srgb,var(--wa-text) 7%,transparent);width:100%;
 }
-.chat-view .rc-date-btn:hover{background:color-mix(in srgb,var(--wa-send) 15%,transparent);color:var(--wa-send)}
-.chat-view .rc-date-btn svg{width:11.5px;height:11.5px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
-.chat-view .rc-date-editor{
-  display:flex;align-items:center;gap:6px;width:100%;margin-top:2px;
-  background:var(--wa-in);padding:5px 7px;border-radius:10px;border:1px solid var(--wa-card-border);
+.chat-view .rc-seg-btn{
+  border:0;background:none;color:var(--wa-muted);font-size:12px;font-weight:600;
+  padding:5px 8px;border-radius:7px;cursor:pointer;transition:background .16s,color .16s,box-shadow .16s;
 }
-.chat-view .rc-date-input{
-  flex:1;min-width:0;min-height:30px;height:30px;padding:2px 6px;border-radius:7px;
-  background:var(--wa-card-bg)!important;color:var(--wa-text);border:1px solid var(--wa-card-border);
-  font:inherit;font-size:13px;box-shadow:none!important;
+.chat-view .rc-seg-btn.on{
+  background:var(--wa-in);color:var(--wa-text);box-shadow:0 1px 3px rgba(0,0,0,.14);
 }
-
-/* Controles modernos do cartão: Toggle de Pago + Segmento Débito/Crédito + Desfazer */
-.chat-view .rc-controls{
-  display:flex;flex-direction:column;gap:8px;margin-top:6px;padding-top:8px;
-  border-top:1px solid var(--wa-card-border);
-}
-.chat-view .rc-ctrl-row{
+.chat-view .rc-seg-btn.on.cred-on{color:var(--amber)}
+.chat-view .rc-seg-btn.on.deb-on{color:var(--primary)}
+.chat-view .rc-switch-row{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
+  cursor:pointer;user-select:none;font-size:13px;font-weight:600;color:var(--wa-text);padding:2px 0;
 }
-.chat-view .rc-switch-lbl{
-  display:inline-flex;align-items:center;justify-content:space-between;gap:8px;
-  cursor:pointer;user-select:none;font-size:12.5px;font-weight:600;color:var(--wa-text);
-}
-.chat-view .rc-switch-lbl input{position:absolute;opacity:0;width:0;height:0;min-height:0;pointer-events:none}
+.chat-view .rc-switch-row input{position:absolute;opacity:0;width:0;height:0;min-height:0;pointer-events:none}
 .chat-view .rc-sw-track{
   position:relative;width:38px;height:22px;border-radius:999px;background:var(--tog-off);
   transition:background .22s ease;flex-shrink:0;box-shadow:inset 0 1px 2px rgba(0,0,0,.14);
@@ -685,32 +673,27 @@ html[data-theme="dark"]:has(body.chat-open){
   position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;
   box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .22s cubic-bezier(.2,0,0,1);
 }
-.chat-view .rc-switch-lbl input:checked + .rc-sw-track{background:var(--wa-send)}
-.chat-view .rc-switch-lbl input:checked + .rc-sw-track .rc-sw-thumb{transform:translateX(16px)}
+.chat-view .rc-switch-row input:checked + .rc-sw-track{background:var(--wa-send)}
+.chat-view .rc-switch-row input:checked + .rc-sw-track .rc-sw-thumb{transform:translateX(16px)}
 
-/* Controle segmentado Débito/Pix | Crédito */
-.chat-view .rc-seg{
-  display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:10px;
-  background:color-mix(in srgb,var(--wa-text) 7%,transparent);width:100%;
+/* Rodapé limpo com Editar + Desfazer */
+.chat-view .rc-footer-actions{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:2px;padding-top:8px;border-top:1px solid var(--wa-card-border);
 }
-.chat-view .rc-seg-btn{
-  border:0;background:none;color:var(--wa-muted);font-size:12px;font-weight:600;
-  padding:5px 8px;border-radius:8px;cursor:pointer;transition:background .16s,color .16s,box-shadow .16s;
+.chat-view .rc-act-btn{
+  border:0;background:transparent;color:var(--wa-muted);
+  font:inherit;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+  transition:background .15s,color .15s,transform .1s;
 }
-.chat-view .rc-seg-btn.on{
-  background:var(--wa-in);color:var(--wa-text);box-shadow:0 1px 3px rgba(0,0,0,.14);
-}
-.chat-view .rc-seg-btn.on.cred-on{color:var(--amber)}
-.chat-view .rc-seg-btn.on.deb-on{color:var(--primary)}
-
-.chat-view .rc-undo-pill{
-  border:0;background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red);
-  font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;
-  display:inline-flex;align-items:center;gap:4px;transition:background .15s,transform .1s;
-}
-.chat-view .rc-undo-pill:hover{background:color-mix(in srgb,var(--red) 18%,transparent)}
-.chat-view .rc-undo-pill:active{transform:scale(.95)}
-.chat-view .rc-undo-pill:disabled{opacity:.45;cursor:default}
+.chat-view .rc-act-btn:hover{background:color-mix(in srgb,var(--wa-text) 7%,transparent);color:var(--wa-text)}
+.chat-view .rc-act-btn.active{background:color-mix(in srgb,var(--wa-send) 15%,transparent);color:var(--wa-send)}
+.chat-view .rc-act-btn.danger{color:var(--red)}
+.chat-view .rc-act-btn.danger:hover{background:color-mix(in srgb,var(--red) 12%,transparent)}
+.chat-view .rc-act-btn:active{transform:scale(.95)}
+.chat-view .rc-act-btn:disabled{opacity:.42;cursor:default}
+.chat-view .rc-act-btn svg{width:13.5px;height:13.5px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .chat-view .rc-btn{
   border:0;background:none;padding:2px 0;font-size:12.5px;font-weight:600;
   color:#008069;cursor:pointer;display:inline-flex;align-items:center;gap:4px;
@@ -1417,7 +1400,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.36</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.37</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -1721,7 +1704,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.36 · Novidades</span>
+        <span class="wn-ver">Versão 2.37 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -4465,136 +4448,181 @@ function askChatForMissingAmount(draft){
   }
 }
 
+function formatHumanChatDate(dateStr){
+  const [, m, d] = dateStr.split('-');
+  const today = todayStr();
+  const yestD = new Date(now); yestD.setDate(yestD.getDate() - 1);
+  const yest = `${yestD.getFullYear()}-${pad(yestD.getMonth()+1)}-${pad(yestD.getDate())}`;
+  const tomD = new Date(now); tomD.setDate(tomD.getDate() + 1);
+  const tom = `${tomD.getFullYear()}-${pad(tomD.getMonth()+1)}-${pad(tomD.getDate())}`;
+
+  if (dateStr === today) return `hoje (${d}/${m})`;
+  if (dateStr === yest) return `ontem (${d}/${m})`;
+  if (dateStr === tom) return `amanhã (${d}/${m})`;
+  return `dia ${d}/${m}`;
+}
+
+function formatHumanChatStatus(item){
+  if (item.kind === 'out'){
+    const payTxt = item.type === 'cred' ? 'no Crédito' : 'via Pix/Débito';
+    return item.paid ? `Pago (${payTxt})` : `A pagar (${payTxt})`;
+  }
+  return item.paid ? 'Recebido' : 'A receber';
+}
+
 function appendBotReceiptCard(item){
-  const [, m, d] = item.date.split('-');
   const isOut = item.kind === 'out';
-  const statusLabel = isOut ? (item.paid ? 'Pago' : 'A pagar') : (item.paid ? 'Recebido' : 'A receber');
   const switchTitle = isOut ? 'Pago' : 'Recebido';
-  const statusBadge = `<span class="rc-pill ${item.paid ? 'paid' : 'pending'}" data-status-pill="${item.id}">${statusLabel}</span>`;
-  const fixBadge = item.fixed ? `<span class="rc-pill">Fixo</span>` : '';
+  const fixBadge = item.fixed ? `<span class="rc-pill">Fixo · todo mês</span>` : '';
   const instBadge = item.instTot > 1 ? `<span class="rc-pill inst">Parcela ${item.instCur}/${item.instTot}</span>` : '';
-  const extraInfo = item.instTot > 1
-    ? ` · ${item.instTot - item.instCur + 1} parcela(s)`
-    : (item.fixed ? ' · todo mês' : '');
+  const extraPills = (fixBadge || instBadge) ? `<div class="rc-extra-pills">${fixBadge}${instBadge}</div>` : '';
 
   const segHtml = isOut ? `
-    <div class="rc-seg" role="group" aria-label="Forma de pagamento">
-      <button type="button" class="rc-seg-btn ${item.type !== 'cred' ? 'on deb-on' : ''}" data-set-pay="deb">Débito/Pix</button>
-      <button type="button" class="rc-seg-btn ${item.type === 'cred' ? 'on cred-on' : ''}" data-set-pay="cred">Crédito</button>
+    <div class="rc-field">
+      <span class="rc-field-lbl">Método</span>
+      <div class="rc-seg" role="group" aria-label="Forma de pagamento">
+        <button type="button" class="rc-seg-btn ${item.type !== 'cred' ? 'on deb-on' : ''}" data-set-pay="deb">Débito/Pix</button>
+        <button type="button" class="rc-seg-btn ${item.type === 'cred' ? 'on cred-on' : ''}" data-set-pay="cred">Crédito</button>
+      </div>
     </div>
-  ` : `<span class="rc-pill">Entrada</span>`;
+  ` : '';
 
   const div = chatAppendBotMsg(`
     Adicionado na <b>Home</b>:
     <div class="receipt-card ${isOut ? 'out-kind' : ''}" id="rc-${item.id}">
-      <div class="rc-top" id="rc-top-${item.id}">
-        <div class="rc-title-wrap">
+      <div class="rc-summary">
+        <div class="rc-top">
           <span class="rc-title" id="rc-title-${item.id}">${chatEsc(item.desc)}</span>
-          <button type="button" class="rc-edit-btn" data-edit-name="${item.id}" title="Editar nome">
-            <svg viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
-          </button>
+          <span class="rc-val ${item.kind}">${isOut ? '- ' : '+ '}${brl(item.val)}</span>
         </div>
-        <span class="rc-val ${item.kind}">${isOut ? '- ' : '+ '}${brl(item.val)}</span>
+
+        <div class="rc-meta-lines">
+          <span class="rc-meta-date">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span data-date-lbl="${item.id}">${formatHumanChatDate(item.date)}</span>
+          </span>
+          <span class="rc-meta-status ${item.paid ? '' : 'pending'}" data-status-row="${item.id}">
+            <span data-status-txt="${item.id}">${formatHumanChatStatus(item)}</span>
+            <svg viewBox="0 0 24 24" data-status-ico="${item.id}" ${item.paid ? '' : 'style="display:none"'}><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+        </div>
+        ${extraPills}
       </div>
 
-      <div class="rc-tags" id="rc-tags-${item.id}">
-        <button type="button" class="rc-date-btn" data-edit-date="${item.id}" title="Alterar data">
-          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span data-date-lbl="${item.id}">dia ${d}/${m}</span>
+      <div class="rc-edit-drawer" id="rc-drawer-${item.id}" hidden>
+        <div class="rc-field">
+          <span class="rc-field-lbl">Nome</span>
+          <div class="rc-inline-row">
+            <input type="text" class="rc-edit-input" id="rc-inp-${item.id}" value="${chatEsc(item.desc)}">
+            <button type="button" class="rc-save-btn" id="rc-save-${item.id}">OK</button>
+          </div>
+        </div>
+
+        <div class="rc-field">
+          <span class="rc-field-lbl">Data</span>
+          <div class="rc-inline-row">
+            <input type="date" class="rc-date-input" id="rc-date-inp-${item.id}" value="${item.date}">
+            <button type="button" class="rc-save-btn" id="rc-date-save-${item.id}">OK</button>
+          </div>
+        </div>
+
+        ${segHtml}
+
+        <label class="rc-switch-row">
+          <span>${switchTitle}</span>
+          <input type="checkbox" data-paid-sw="${item.id}" ${item.paid ? 'checked' : ''}>
+          <span class="rc-sw-track"><span class="rc-sw-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="rc-footer-actions">
+        <button type="button" class="rc-act-btn" id="rc-toggle-edit-${item.id}" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+          <span>Editar</span>
         </button>
-        ${statusBadge}${fixBadge}${instBadge}
-        <span style="font-size:11px">${extraInfo}</span>
-      </div>
-      <div class="rc-date-editor" id="rc-date-box-${item.id}" hidden>
-        <input type="date" class="rc-date-input" id="rc-date-inp-${item.id}" value="${item.date}">
-        <button type="button" class="rc-save-btn" id="rc-date-save-${item.id}">OK</button>
-      </div>
-
-      <div class="rc-controls">
-        ${isOut ? segHtml : ''}
-        <div class="rc-ctrl-row">
-          <label class="rc-switch-lbl">
-            <input type="checkbox" data-paid-sw="${item.id}" ${item.paid ? 'checked' : ''}>
-            <span class="rc-sw-track"><span class="rc-sw-thumb"></span></span>
-            <span>${switchTitle}</span>
-          </label>
-          <button type="button" class="rc-undo-pill" data-undo-id="${item.id}">Desfazer</button>
-        </div>
+        <button type="button" class="rc-act-btn danger" data-undo-id="${item.id}">
+          <span>Desfazer</span>
+          <svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
       </div>
     </div>
   `);
 
+  const cardEl = document.getElementById(`rc-${item.id}`);
+  const drawerEl = document.getElementById(`rc-drawer-${item.id}`);
+  const toggleEditBtn = document.getElementById(`rc-toggle-edit-${item.id}`);
+
+  const syncCardSummary = target => {
+    const titleEl = document.getElementById(`rc-title-${item.id}`);
+    if (titleEl) titleEl.textContent = target.desc;
+    const dateLbl = div.querySelector(`[data-date-lbl="${item.id}"]`);
+    if (dateLbl) dateLbl.textContent = formatHumanChatDate(target.date);
+    const stRow = div.querySelector(`[data-status-row="${item.id}"]`);
+    const stTxt = div.querySelector(`[data-status-txt="${item.id}"]`);
+    const stIco = div.querySelector(`[data-status-ico="${item.id}"]`);
+    if (stRow) stRow.classList.toggle('pending', !target.paid);
+    if (stTxt) stTxt.textContent = formatHumanChatStatus(target);
+    if (stIco) stIco.style.display = target.paid ? '' : 'none';
+  };
+
   const markCardMissing = () => {
-    const card = document.getElementById(`rc-${item.id}`);
-    if (card) card.classList.add('undone');
+    if (cardEl) cardEl.classList.add('undone');
     div.querySelectorAll('button, input').forEach(b => b.disabled = true);
     toast('Este item já foi removido na Home');
   };
 
-  // Edição inline do nome (atualiza tanto no chat quanto na Home)
-  const editBtn = div.querySelector(`[data-edit-name="${item.id}"]`);
-  const bindEditHandler = btnEl => {
-    if (!btnEl) return;
-    btnEl.onclick = () => {
+  // Alterna o painel expansível de edição ("Editar" <-> "Fechar")
+  if (toggleEditBtn && drawerEl && cardEl){
+    toggleEditBtn.onclick = () => {
       const target = items.find(x => x.id === item.id);
       if (!target) return markCardMissing();
-      const topRow = document.getElementById(`rc-top-${item.id}`);
-      if (!topRow) return;
-      topRow.innerHTML = `
-        <div class="rc-edit-row">
-          <input type="text" class="rc-edit-input" id="rc-inp-${item.id}" value="${chatEsc(target.desc)}">
-          <button type="button" class="rc-save-btn" id="rc-save-${item.id}">Salvar</button>
-        </div>
-      `;
-      const inp = document.getElementById(`rc-inp-${item.id}`);
-      const saveBtn = document.getElementById(`rc-save-${item.id}`);
-      const commitName = () => {
-        const nextName = inp.value.trim();
-        if (nextName){
-          const formatted = nextName.charAt(0).toUpperCase() + nextName.slice(1);
-          mutate(() => {
-            if (target.seriesId && target.instTot > 1){
-              items.forEach(x => { if (x.seriesId === target.seriesId) x.desc = formatted; });
-            } else {
-              target.desc = formatted;
-            }
-          });
-        }
-        topRow.innerHTML = `
-          <div class="rc-title-wrap">
-            <span class="rc-title" id="rc-title-${item.id}">${chatEsc(target.desc)}</span>
-            <button type="button" class="rc-edit-btn" data-edit-name="${item.id}" title="Editar nome">
-              <svg viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
-            </button>
-          </div>
-          <span class="rc-val ${target.kind}">${target.kind === 'out' ? '- ' : '+ '}${brl(target.val)}</span>
-        `;
-        bindEditHandler(topRow.querySelector(`[data-edit-name="${item.id}"]`));
-      };
-      saveBtn.onclick = commitName;
-      inp.onkeydown = ev => {
-        if (ev.key === 'Enter'){ ev.preventDefault(); commitName(); }
-        else if (ev.key === 'Escape'){ inp.value = target.desc; commitName(); }
-      };
-      inp.focus();
-      inp.select();
+      const willOpen = drawerEl.hidden;
+      drawerEl.hidden = !willOpen;
+      cardEl.classList.toggle('is-editing', willOpen);
+      toggleEditBtn.classList.toggle('active', willOpen);
+      toggleEditBtn.setAttribute('aria-expanded', willOpen);
+      toggleEditBtn.querySelector('span').textContent = willOpen ? 'Fechar' : 'Editar';
+      if (willOpen){
+        const inp = document.getElementById(`rc-inp-${item.id}`);
+        if (inp) inp.value = target.desc;
+        const dInp = document.getElementById(`rc-date-inp-${item.id}`);
+        if (dInp) dInp.value = target.date;
+        chatFeed.scrollTop = chatFeed.scrollHeight;
+      }
     };
-  };
-  bindEditHandler(editBtn);
+  }
 
-  // Edição inline da data (atualiza no chat, na Home e reposiciona parcelas futuras se houver)
-  const dateBtn = div.querySelector(`[data-edit-date="${item.id}"]`);
-  const dateBox = document.getElementById(`rc-date-box-${item.id}`);
+  // Edição do nome dentro do painel
+  const nameInp = document.getElementById(`rc-inp-${item.id}`);
+  const nameSaveBtn = document.getElementById(`rc-save-${item.id}`);
+  if (nameInp && nameSaveBtn){
+    const commitName = () => {
+      const target = items.find(x => x.id === item.id);
+      if (!target) return markCardMissing();
+      const nextName = nameInp.value.trim();
+      if (nextName){
+        const formatted = nextName.charAt(0).toUpperCase() + nextName.slice(1);
+        mutate(() => {
+          if (target.seriesId && target.instTot > 1){
+            items.forEach(x => { if (x.seriesId === target.seriesId) x.desc = formatted; });
+          } else {
+            target.desc = formatted;
+          }
+        });
+        syncCardSummary(target);
+        toast('Nome atualizado');
+      }
+    };
+    nameSaveBtn.onclick = commitName;
+    nameInp.onkeydown = ev => {
+      if (ev.key === 'Enter'){ ev.preventDefault(); commitName(); }
+    };
+  }
+
+  // Edição da data dentro do painel
   const dateInp = document.getElementById(`rc-date-inp-${item.id}`);
   const dateSave = document.getElementById(`rc-date-save-${item.id}`);
-  if (dateBtn && dateBox && dateInp && dateSave){
-    dateBtn.onclick = () => {
-      const target = items.find(x => x.id === item.id);
-      if (!target) return markCardMissing();
-      dateInp.value = target.date;
-      dateBox.hidden = !dateBox.hidden;
-      if (!dateBox.hidden) dateInp.focus();
-    };
+  if (dateInp && dateSave){
     const commitDate = () => {
       const target = items.find(x => x.id === item.id);
       if (!target) return markCardMissing();
@@ -4615,35 +4643,26 @@ function appendBotReceiptCard(item){
             target.date = nextDate;
           }
         });
-        const [, nmStr, ndStr] = nextDate.split('-');
-        const lbl = div.querySelector(`[data-date-lbl="${item.id}"]`);
-        if (lbl) lbl.textContent = `dia ${ndStr}/${nmStr}`;
+        syncCardSummary(target);
+        toast('Data atualizada');
       }
-      dateBox.hidden = true;
     };
     dateSave.onclick = commitDate;
     dateInp.onchange = commitDate;
   }
 
-  // Toggle switch moderno para Pago / Recebido
+  // Toggle switch Pago / Recebido
   const paidSw = div.querySelector(`[data-paid-sw="${item.id}"]`);
   if (paidSw){
     paidSw.onchange = () => {
       const target = items.find(x => x.id === item.id);
       if (!target) return markCardMissing();
       mutate(() => { target.paid = paidSw.checked; });
-      const stPill = div.querySelector(`[data-status-pill="${item.id}"]`);
-      if (stPill){
-        stPill.classList.toggle('paid', target.paid);
-        stPill.classList.toggle('pending', !target.paid);
-        stPill.textContent = target.kind === 'out'
-          ? (target.paid ? 'Pago' : 'A pagar')
-          : (target.paid ? 'Recebido' : 'A receber');
-      }
+      syncCardSummary(target);
     };
   }
 
-  // Controle segmentado moderno Débito/Pix | Crédito
+  // Controle segmentado Débito/Pix | Crédito
   div.querySelectorAll('[data-set-pay]').forEach(segBtn => {
     segBtn.onclick = () => {
       const target = items.find(x => x.id === item.id);
@@ -4663,6 +4682,7 @@ function appendBotReceiptCard(item){
         b.classList.toggle('cred-on', isOn && nextType === 'cred');
         b.classList.toggle('deb-on', isOn && nextType === 'deb');
       });
+      syncCardSummary(target);
     };
   });
 
@@ -4678,10 +4698,14 @@ function appendBotReceiptCard(item){
       const removeIds = new Set(toRemove.map(x => x.id));
       toRemove.forEach(x => moveToTrash(x));
       mutate(() => { items = items.filter(x => !removeIds.has(x.id)); });
-      const card = document.getElementById(`rc-${item.id}`);
-      if (card) card.classList.add('undone');
+      if (drawerEl) drawerEl.hidden = true;
+      if (cardEl){
+        cardEl.classList.remove('is-editing');
+        cardEl.classList.add('undone');
+      }
       div.querySelectorAll('button, input').forEach(b => b.disabled = true);
-      undoBtn.textContent = 'Desfeito';
+      const uSpan = undoBtn.querySelector('span');
+      if (uSpan) uSpan.textContent = 'Desfeito';
     };
   }
 }
