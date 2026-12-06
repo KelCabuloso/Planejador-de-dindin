@@ -1405,7 +1405,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.38</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.39</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -1709,7 +1709,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.38 · Novidades</span>
+        <span class="wn-ver">Versão 2.39 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -2049,18 +2049,79 @@ const $ = id => document.getElementById(id);
 const brl = n => n.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
 const pad = n => String(n).padStart(2,'0');
 const uid = () => Date.now() + Math.random().toString(36).slice(2,8);
+const fixedSemanticKey = i => {
+  const kind = i.kind === 'in' ? 'in' : 'out';
+  const payType = kind === 'out' ? (i.type === 'cred' ? 'cred' : 'deb') : '';
+  const normDesc = String(i.desc || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const valCents = Math.round(Number(i.val || 0) * 100);
+  const day = String(i.date || '').slice(8, 10);
+  return `${kind}|${payType}|${normDesc}|${valCents}|${day}`;
+};
+
+function deduplicateFixedItems(arr){
+  if (!Array.isArray(arr) || !arr.length) return false;
+  // 1) Unifica seriesId entre lançamentos fixos equivalentes (mesma assinatura semântica)
+  const canonicalSeries = new Map();
+  for (const i of arr){
+    if (!i || !i.fixed) continue;
+    const semKey = fixedSemanticKey(i);
+    if (!canonicalSeries.has(semKey)){
+      canonicalSeries.set(semKey, i.seriesId || i.id);
+    }
+    const sid = canonicalSeries.get(semKey);
+    if (i.seriesId !== sid) i.seriesId = sid;
+  }
+
+  // 2) Agrupa cópias fixas duplicadas no mesmo mês e mantém apenas a melhor cópia
+  const groups = new Map();
+  arr.forEach((i, idx) => {
+    if (!i || !i.fixed) return;
+    const vKey = i.viewMonth || String(i.date || '').slice(0, 7);
+    const gKey = `${vKey}|${fixedSemanticKey(i)}`;
+    if (!groups.has(gKey)) groups.set(gKey, []);
+    groups.get(gKey).push({ item: i, idx });
+  });
+
+  const toRemoveIdx = new Set();
+  for (const entries of groups.values()){
+    if (entries.length <= 1) continue;
+    // Prioridade: 1) já marcado como pago/recebido; 2) que já tinha seriesId; 3) mais antigo na lista
+    entries.sort((a, b) => {
+      const paidDiff = (b.item.paid ? 1 : 0) - (a.item.paid ? 1 : 0);
+      if (paidDiff !== 0) return paidDiff;
+      const sidDiff = (b.item.seriesId ? 1 : 0) - (a.item.seriesId ? 1 : 0);
+      if (sidDiff !== 0) return sidDiff;
+      return a.idx - b.idx;
+    });
+    for (let k = 1; k < entries.length; k++){
+      toRemoveIdx.add(entries[k].idx);
+    }
+  }
+
+  if (!toRemoveIdx.size) return false;
+  const cleaned = arr.filter((_, idx) => !toRemoveIdx.has(idx));
+  arr.length = 0;
+  arr.push(...cleaned);
+  return true;
+}
+
 const norm = arr => {
   arr.forEach(i => {
     if (!i.kind) { i.kind = 'out'; i.type = 'deb'; }
     i.val = Math.round(Number(i.val) * 100) / 100;
-    if (i.fixed) i.fixed = true;
+    const isInst = !!(i.instTot && Number(i.instTot) > 1);
+    if (i.fixed && !isInst) i.fixed = true;
     else delete i.fixed;
-    if (i.instTot && Number(i.instTot) > 1){
+    if (isInst){
       i.instTot = Math.max(2, Math.round(Number(i.instTot)));
       i.instCur = Math.min(i.instTot, Math.max(1, Math.round(Number(i.instCur || 1))));
     } else {
       delete i.instCur;
       delete i.instTot;
+    }
+    if (i.fixed){
+      if (!i.seriesId) i.seriesId = i.id;
+    } else if (!isInst){
       delete i.seriesId;
     }
   });
@@ -2293,7 +2354,7 @@ function undo(){
   if (!past.length) return;
   pendingSettle.forEach(v => clearTimeout(v.timer));
   pendingSettle.clear();
-  future.push(JSON.stringify(items)); items = JSON.parse(past.pop());
+  future.push(JSON.stringify(items)); items = norm(JSON.parse(past.pop())); deduplicateFixedItems(items);
   const activeIds = new Set(items.map(x => x.id));
   if (trash.some(t => activeIds.has(t.id))){
     trash = trash.filter(t => !activeIds.has(t.id));
@@ -2355,6 +2416,7 @@ function addMonthsToDateStr(dateStr, offsetMonths){
 
 /* Gera automaticamente entradas e gastos fixos nos meses seguintes quando o usuário navega para eles */
 function ensureFixedForCurrentMonth(silent = false){
+  deduplicateFixedItems(items);
   const targetYm = curKey();
   const fixedTemplates = new Map();
   for (const item of items){
@@ -2373,14 +2435,28 @@ function ensureFixedForCurrentMonth(silent = false){
     items.filter(x => itemViewKey(x) === targetYm && (x.seriesId || x.id))
       .map(x => (x.kind === 'in' ? 'in' : 'out') + ':' + (x.seriesId || x.id))
   );
+  const existingSemanticInMonth = new Set(
+    items.filter(x => itemViewKey(x) === targetYm)
+      .map(x => fixedSemanticKey(x))
+  );
   const trashedSeriesInMonth = new Set(
     pruneTrash(trash).filter(x => itemViewKey(x) === targetYm && (x.seriesId || x.id))
       .map(x => (x.kind === 'in' ? 'in' : 'out') + ':' + (x.seriesId || x.id))
   );
+  const trashedSemanticInMonth = new Set(
+    pruneTrash(trash).filter(x => itemViewKey(x) === targetYm && x.fixed)
+      .map(x => fixedSemanticKey(x))
+  );
 
   let addedIn = 0, addedOut = 0;
   for (const [compoundKey, tpl] of fixedTemplates.entries()){
-    if (existingSeriesInMonth.has(compoundKey) || trashedSeriesInMonth.has(compoundKey)) continue;
+    const semKey = fixedSemanticKey(tpl);
+    if (
+      existingSeriesInMonth.has(compoundKey) ||
+      existingSemanticInMonth.has(semKey) ||
+      trashedSeriesInMonth.has(compoundKey) ||
+      trashedSemanticInMonth.has(semKey)
+    ) continue;
     const seriesKey = tpl.seriesId || tpl.id;
     const kind = tpl.kind === 'in' ? 'in' : 'out';
     const [ty, tm] = targetYm.split('-').map(Number);
@@ -2398,6 +2474,8 @@ function ensureFixedForCurrentMonth(silent = false){
     };
     if (kind === 'out') newItem.type = tpl.type || 'deb';
     items.push(newItem);
+    existingSeriesInMonth.add(compoundKey);
+    existingSemanticInMonth.add(semKey);
     if (kind === 'in') addedIn++;
     else addedOut++;
   }
@@ -3040,8 +3118,15 @@ $('file').onchange = e => {
         };
         if (clean.kind === 'out') clean.type = x.type === 'cred' ? 'cred' : 'deb';
         if (typeof x.viewMonth === 'string' && /^\d{4}-\d{2}$/.test(x.viewMonth)) clean.viewMonth = x.viewMonth;
+        if (x.fixed) clean.fixed = true;
+        if (x.instTot && Number(x.instTot) > 1){
+          clean.instCur = Number(x.instCur || 1);
+          clean.instTot = Number(x.instTot);
+        }
+        if (x.seriesId) clean.seriesId = String(x.seriesId);
         return clean;
       }));
+      deduplicateFixedItems(sanitized);
 
       if (!Array.isArray(parsed) && Array.isArray(parsed.trash)){
         trash = pruneTrash(parsed.trash.filter(x => isValidItem(x) && typeof x.deletedAt === 'number'));
@@ -3760,18 +3845,20 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
         applyReduceMotion(prefs.reduceMotion);
       }
 
+      const cleanedCloudDupes = deduplicateFixedItems(items);
       saveLocalOnly();
       saveTrashLocalOnly();
-      ensureFixedForCurrentMonth(true);
+      const addedCurrentFixed = ensureFixedForCurrentMonth(true);
       if (editing && !items.some(x => x.id === editing)) resetForms();
       render();
       if ($('trashModal').classList.contains('show')) renderTrash();
+      if (cleanedCloudDupes || addedCurrentFixed) hadLocalMerge = true;
     } finally {
       isPullingCloud = false;
     }
 
     isSyncInFlight = false;
-    if (isInitialLogin && hadLocalMerge) await syncAllToCloud();
+    if (hadLocalMerge) await syncAllToCloud();
     setSyncState('online', 'Nuvem');
     if (showSuccessToast) toast('Sincronizado com a nuvem');
     return true;
@@ -4998,6 +5085,7 @@ resetChatFeed();
 
 // Inicializa imediatamente a interface antes de qualquer chamada de rede
 updateTrashBadge();
+if (deduplicateFixedItems(items)) save();
 ensureFixedForCurrentMonth(true);
 resetForms();
 render();
