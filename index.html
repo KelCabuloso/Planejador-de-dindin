@@ -1657,7 +1657,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.64</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.65</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -2140,7 +2140,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.64 · Novidades</span>
+        <span class="wn-ver">Versão 2.65 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -5730,17 +5730,67 @@ function fromDbTrash(row){
   return t;
 }
 
+function extractMissingSchemaColumn(err){
+  if (!err) return null;
+  const code = String(err.code || '');
+  const hay = `${err.message || ''} ${err.details || ''} ${err.hint || ''}`;
+  const m1 = hay.match(/Could not find the '([^']+)' column/i);
+  if (m1 && m1[1]) return m1[1];
+  const m2 = hay.match(/column ["']?([a-zA-Z0-9_]+)["']? (?:of relation ["']?[a-zA-Z0-9_]+["']? )?does not exist/i);
+  if (m2 && m2[1]) return m2[1];
+  if (code === 'PGRST204'){
+    const m3 = hay.match(/'([a-zA-Z0-9_]+)'/);
+    if (m3 && m3[1]) return m3[1];
+  }
+  return null;
+}
+
+async function upsertWithColumnFallback(table, rows){
+  if (!rows || !rows.length) return { error: null, strippedCols: new Set() };
+  let currentRows = rows.map(r => ({ ...r }));
+  const strippedCols = new Set();
+  for (let attempt = 0; attempt < 15; attempt++){
+    const res = await withTimeout(sb.from(table).upsert(currentRows));
+    if (!res.error) return { error: null, strippedCols };
+    const missingCol = extractMissingSchemaColumn(res.error);
+    if (!missingCol || strippedCols.has(missingCol)){
+      return { error: res.error, strippedCols };
+    }
+    strippedCols.add(missingCol);
+    currentRows = currentRows.map(r => {
+      const copy = { ...r };
+      delete copy[missingCol];
+      return copy;
+    });
+  }
+  return { error: new Error('Falha ao adaptar colunas da tabela ' + table), strippedCols };
+}
+
+function buildItemCardMetaMap(arr){
+  const meta = {};
+  for (const i of arr){
+    if (i && (i.cardId || i.purchaseDate || i.rolloverFrom)){
+      meta[String(i.id)] = {
+        cardId: i.cardId || null,
+        purchaseDate: i.purchaseDate || null,
+        rolloverFrom: i.rolloverFrom || null
+      };
+    }
+  }
+  return meta;
+}
+
 async function syncPrefsToCloud(){
   if (!sb || !currentUser) return;
   try {
     setSyncState('syncing', 'Salvando...');
-    const res = await withTimeout(sb.from('user_prefs').upsert({
+    const res = await upsertWithColumnFallback('user_prefs', [{
       user_id: currentUser.id,
       in_end: !!prefs.inEnd,
       out_end: !!prefs.outEnd,
       reduce_motion: !!prefs.reduceMotion,
       updated_at: new Date().toISOString()
-    }));
+    }]);
     if (res.error) throw res.error;
     setSyncState('online', 'Nuvem');
   } catch(e) {
@@ -5778,23 +5828,18 @@ async function syncAllToCloud(){
       const delRes = await withTimeout(sb.from('items').delete().eq('user_id', uidCur).in('id', toDeleteIds));
       if (delRes.error) throw delRes.error;
     }
-    const stripExtraCols = rows => rows.map(({fixed, inst_cur, inst_tot, series_id, card_id, purchase_date, rollover_from, ...rest}) => rest);
+    let itemsStrippedCardCol = false;
     if (dbItems.length){
-      let upRes = await withTimeout(sb.from('items').upsert(dbItems));
-      if (upRes.error && /column .* does not exist|PGRST204/i.test(upRes.error.message || '')){
-        upRes = await withTimeout(sb.from('items').upsert(stripExtraCols(dbItems)));
-      }
+      const upRes = await upsertWithColumnFallback('items', dbItems);
       if (upRes.error) throw upRes.error;
+      itemsStrippedCardCol = upRes.strippedCols.has('card_id');
     }
 
     // 2. Sincroniza lixeira (7 dias)
     trash = pruneTrash(trash);
     const dbTrash = trash.map(t => toDbTrash(t, uidCur));
     if (dbTrash.length){
-      let tUpRes = await withTimeout(sb.from('trash_items').upsert(dbTrash));
-      if (tUpRes.error && /column .* does not exist|PGRST204/i.test(tUpRes.error.message || '')){
-        tUpRes = await withTimeout(sb.from('trash_items').upsert(stripExtraCols(dbTrash)));
-      }
+      const tUpRes = await upsertWithColumnFallback('trash_items', dbTrash);
       if (tUpRes.error) throw tUpRes.error;
     }
     const tSelRes = await withTimeout(sb.from('trash_items').select('id').eq('user_id', uidCur));
@@ -5806,18 +5851,22 @@ async function syncAllToCloud(){
       if (tDelRes.error) throw tDelRes.error;
     }
 
-    // 3. Sincroniza cadastro de cartões e pagamentos parciais em user_prefs
-    try {
-      await withTimeout(sb.from('user_prefs').upsert({
-        user_id: uidCur,
-        in_end: !!prefs.inEnd,
-        out_end: !!prefs.outEnd,
-        reduce_motion: !!prefs.reduceMotion,
-        cards_json: cards,
-        card_payments_json: cardPayments,
-        updated_at: new Date().toISOString()
-      }));
-    } catch(_) {}
+    // 3. Sincroniza preferências, cadastro de cartões e pagamentos parciais em user_prefs
+    const cpPayload = { ...cardPayments };
+    if (itemsStrippedCardCol){
+      cpPayload._itemCardMeta = buildItemCardMetaMap(items);
+    } else {
+      delete cpPayload._itemCardMeta;
+    }
+    await upsertWithColumnFallback('user_prefs', [{
+      user_id: uidCur,
+      in_end: !!prefs.inEnd,
+      out_end: !!prefs.outEnd,
+      reduce_motion: !!prefs.reduceMotion,
+      cards_json: cards,
+      card_payments_json: cpPayload,
+      updated_at: new Date().toISOString()
+    }]);
 
     setDirty(false);
     setSyncState('online', 'Nuvem');
@@ -5862,9 +5911,36 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
     if (trashRes.error) throw trashRes.error;
     if (prefsRes.error) throw prefsRes.error;
 
-    const rawCloudTrash = pruneTrash((trashRes.data || []).map(fromDbTrash));
+    const localItemMap = new Map(items.map(x => [String(x.id), x]));
+    const cloudCardPaymentsRaw = (prefsRes.data && prefsRes.data.card_payments_json && typeof prefsRes.data.card_payments_json === 'object')
+      ? prefsRes.data.card_payments_json
+      : {};
+    const cloudItemCardMeta = (cloudCardPaymentsRaw._itemCardMeta && typeof cloudCardPaymentsRaw._itemCardMeta === 'object')
+      ? cloudCardPaymentsRaw._itemCardMeta
+      : {};
+
+    const hydrateCloudRow = (row, isTrashRow = false) => {
+      const obj = isTrashRow ? fromDbTrash(row) : fromDbItem(row);
+      const localPrev = localItemMap.get(String(obj.id));
+      const metaPrev = cloudItemCardMeta[String(obj.id)];
+      if (!('card_id' in row)){
+        const src = (metaPrev && metaPrev.cardId) ? metaPrev : localPrev;
+        if (src && src.cardId) obj.cardId = String(src.cardId);
+        if (src && src.purchaseDate) obj.purchaseDate = String(src.purchaseDate);
+        if (src && src.rolloverFrom) obj.rolloverFrom = String(src.rolloverFrom);
+      }
+      if (!('fixed' in row) && localPrev && localPrev.fixed) obj.fixed = true;
+      if (!('inst_tot' in row) && localPrev && localPrev.instTot > 1){
+        obj.instCur = localPrev.instCur;
+        obj.instTot = localPrev.instTot;
+        if (localPrev.seriesId) obj.seriesId = localPrev.seriesId;
+      }
+      return obj;
+    };
+
+    const rawCloudTrash = pruneTrash((trashRes.data || []).map(r => hydrateCloudRow(r, true)));
     const cloudTrashIds = new Set(rawCloudTrash.map(x => String(x.id)));
-    const cloudItems = norm((itemsRes.data || []).map(fromDbItem).filter(x => !cloudTrashIds.has(String(x.id))));
+    const cloudItems = norm((itemsRes.data || []).map(r => hydrateCloudRow(r, false)).filter(x => !cloudTrashIds.has(String(x.id))));
     const cloudTrash = rawCloudTrash;
 
     // Filtra itens locais que já foram excluídos na nuvem (estão na lixeira da nuvem)
@@ -5911,7 +5987,9 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
           saveCardsLocal();
         }
         if (prefsRes.data.card_payments_json && typeof prefsRes.data.card_payments_json === 'object'){
-          cardPayments = Object.assign({}, prefsRes.data.card_payments_json, hasUnsyncedChanges ? cardPayments : {});
+          const cleanCloudCp = { ...prefsRes.data.card_payments_json };
+          delete cleanCloudCp._itemCardMeta;
+          cardPayments = Object.assign({}, cleanCloudCp, hasUnsyncedChanges ? cardPayments : {});
           saveCardPaymentsLocal();
         }
         savePrefsLocalOnly();
