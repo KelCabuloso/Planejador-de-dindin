@@ -1395,6 +1395,29 @@ html[data-theme="dark"]:has(body.chat-open){
 
 .rip{position:absolute;border-radius:50%;background:currentColor;opacity:.18;transform:scale(0);animation:rip .45s ease-out forwards;pointer-events:none}
 @keyframes rip{to{transform:scale(1);opacity:0}}
+.push-prompt-card{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:14;
+  width:min(380px,calc(100vw - 24px));background:var(--surface);color:var(--text);
+  border-radius:22px;padding:15px 16px 12px;
+  box-shadow:0 14px 36px rgba(0,0,0,.24),0 2px 8px rgba(0,0,0,.1);
+  border:1px solid color-mix(in srgb,var(--primary) 24%,var(--s2));
+  display:flex;flex-direction:column;gap:8px;
+  opacity:0;transform:translate(-50%,16px) scale(.97);pointer-events:none;
+  transition:opacity .22s ease,transform .26s cubic-bezier(.22,1,.36,1)}
+.push-prompt-card.show{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
+.push-prompt-card[hidden]{display:none}
+.push-prompt-head{display:flex;align-items:center;gap:8px}
+.push-prompt-ico{width:28px;height:28px;border-radius:9px;background:var(--pbg);color:var(--primary);display:grid;place-items:center;flex-shrink:0}
+.push-prompt-ico svg{width:15px;height:15px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.push-prompt-title{font-size:14.5px;font-weight:700;line-height:1.25;color:var(--text)}
+.push-prompt-body{font-size:12.5px;line-height:1.42;color:var(--muted)}
+.push-prompt-acts{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:2px}
+.push-prompt-acts .btn{min-height:36px;padding:0 14px;font-size:12.5px}
+.push-prompt-acts .btn.ghost{min-height:36px;padding:0 12px;font-size:12.5px}
+.push-prompt-foot{display:flex;justify-content:flex-end;margin-top:2px;min-height:14px}
+.push-never-again-btn{font-size:9.5px;line-height:1;font-weight:400;color:var(--muted);opacity:.34;
+  padding:2px 4px;border-radius:6px;letter-spacing:.01em;transition:opacity .15s ease}
+.push-never-again-btn:hover{opacity:.78;text-decoration:underline}
+
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:9;transform:translate(-50%,24px);opacity:0;pointer-events:none;
   display:flex;align-items:center;gap:14px;background:#2f3034;color:#f1f3f4;padding:10px 12px 10px 20px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.3);
   max-width:calc(100vw - 24px);transition:opacity .2s,transform .25s cubic-bezier(.2,0,0,1)}
@@ -2764,6 +2787,20 @@ try {
   </section>
 </div>
 
+<div class="push-prompt-card" id="pushPromptCard" role="dialog" aria-live="polite" aria-labelledby="pushPromptTitle" hidden>
+  <div class="push-prompt-head">
+    <span class="push-prompt-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+    <span class="push-prompt-title" id="pushPromptTitle">Ativar Lembrete?</span>
+  </div>
+  <div class="push-prompt-body" id="pushPromptBody">Receba avisos às 07h e 19h para 1 dia antes, no dia do vencimento e atrasadas a cada 5 dias.</div>
+  <div class="push-prompt-acts">
+    <button type="button" class="btn ghost" id="pushPromptLaterBtn">Agora não</button>
+    <button type="button" class="btn" id="pushPromptAllowBtn">Ativar</button>
+  </div>
+  <div class="push-prompt-foot" id="pushPromptFoot" hidden>
+    <button type="button" class="push-never-again-btn" id="pushPromptNeverBtn">não mostrar mais</button>
+  </div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -6199,6 +6236,181 @@ async function triggerLocalTestNotification(){
 }
 
 if ($('testNotifBtn')) $('testNotifBtn').onclick = triggerLocalTestNotification;
+
+const PUSH_PROMPT_STATE_KEY = KEY + '-push-prompt-v1';
+let pushPromptState = {
+  seenInitial: false,
+  newUserReadyAfterFirstItem: false,
+  declinedOnce: false,
+  neverShowAgain: false,
+  shownInSession: false
+};
+try {
+  const savedPs = JSON.parse(localStorage.getItem(PUSH_PROMPT_STATE_KEY) || 'null');
+  if (savedPs && typeof savedPs === 'object'){
+    pushPromptState = Object.assign(pushPromptState, savedPs);
+  }
+} catch(_) {}
+
+// Se o usuário já tinha histórico/uso anterior no aparelho antes desta atualização, marca como já visto no histórico antigo
+try {
+  const hasPriorAppUsage = !!localStorage.getItem(KEY) || !!localStorage.getItem(PKEY) || !!localStorage.getItem(CKEY);
+  if (hasPriorAppUsage && !localStorage.getItem(PUSH_PROMPT_STATE_KEY)){
+    pushPromptState.seenInitial = false; // disparará no 1º acesso pós-atualização conforme combinado
+  }
+} catch(_) {}
+
+function savePushPromptState(){
+  try { localStorage.setItem(PUSH_PROMPT_STATE_KEY, JSON.stringify(pushPromptState)); } catch(_) {}
+}
+
+function hasAnyOverduePendingItem(){
+  const t = todayStr();
+  return Array.isArray(items) && items.some(i => i && !i.paid && i.date && i.date < t);
+}
+
+function isBlockingOverlayOpen(){
+  const unboxOpen = !!($('unboxOverlay') && $('unboxOverlay').classList.contains('show'));
+  const authOpen = !!($('authModal') && $('authModal').classList.contains('show'));
+  const editOpen = !!($('editItemModal') && $('editItemModal').classList.contains('show'));
+  const cardsOpen = !!($('cardsModal') && $('cardsModal').classList.contains('show'));
+  const ccPayOpen = !!($('ccPayDialog') && $('ccPayDialog').classList.contains('show'));
+  const trashOpen = !!($('trashModal') && $('trashModal').classList.contains('show'));
+  const wnOpen = !!($('whatsNewModal') && $('whatsNewModal').classList.contains('show'));
+  const lateOpen = !!($('lateModal') && $('lateModal').classList.contains('show'));
+  const seriesOpen = !!($('seriesDialog') && $('seriesDialog').classList.contains('show'));
+  return unboxOpen || authOpen || editOpen || cardsOpen || ccPayOpen || trashOpen || wnOpen || lateOpen || seriesOpen;
+}
+
+function hidePushPromptCard(){
+  const card = $('pushPromptCard');
+  if (!card) return;
+  card.classList.remove('show');
+  setTimeout(() => {
+    if (!card.classList.contains('show')) card.hidden = true;
+  }, 220);
+}
+
+function showPushPromptCard(isOverdueSecondChance = false){
+  const card = $('pushPromptCard');
+  if (!card) return;
+  if (prefs.pushEnabled === false || pushPromptState.neverShowAgain) return;
+  if (!('Notification' in window) || Notification.permission !== 'default') return;
+  if (isBlockingOverlayOpen()) return;
+
+  const titleEl = $('pushPromptTitle');
+  const bodyEl = $('pushPromptBody');
+  const footEl = $('pushPromptFoot');
+  if (titleEl) titleEl.textContent = 'Ativar Lembrete?';
+  if (bodyEl){
+    bodyEl.textContent = isOverdueSecondChance
+      ? 'Você tem conta pendente em atraso. Ative os lembretes das 07h e 19h para não perder os próximos vencimentos.'
+      : 'Permita notificações para receber lembretes às 07h e 19h (1 dia antes, no dia e atrasadas a cada 5 dias).';
+  }
+  if (footEl) footEl.hidden = !isOverdueSecondChance;
+
+  pushPromptState.shownInSession = true;
+  savePushPromptState();
+
+  card.hidden = false;
+  requestAnimationFrame(() => {
+    card.classList.add('show');
+  });
+}
+
+function evaluatePushPermissionPrompt(triggerSource = 'boot'){
+  if (prefs.pushEnabled === false || pushPromptState.neverShowAgain) return;
+  if (!('Notification' in window) || Notification.permission !== 'default') return;
+  if (isBlockingOverlayOpen()) return;
+
+  const onboardingDone = !!localStorage.getItem(ONBOARDED_KEY);
+  const isNewUserFlow = !onboardingDone || !pushPromptState.seenInitial && !localStorage.getItem(KEY) && items.length <= 1 && !pushPromptState.declinedOnce;
+
+  if (!pushPromptState.seenInitial){
+    // Para novo usuário: só libera após concluir/pular introdução E realizar o 1º registro
+    if (!onboardingDone) return;
+    if (triggerSource === 'first_item' || pushPromptState.newUserReadyAfterFirstItem){
+      pushPromptState.seenInitial = true;
+      pushPromptState.newUserReadyAfterFirstItem = false;
+      savePushPromptState();
+      showPushPromptCard(false);
+    }
+    return;
+  }
+
+  // Já passou pela 1ª sugestão: se clicou em "Agora não", sugere novamente quando houver conta atrasada
+  if (pushPromptState.declinedOnce && !pushPromptState.shownInSession && hasAnyOverduePendingItem()){
+    showPushPromptCard(true);
+  }
+}
+
+if ($('pushPromptAllowBtn')){
+  $('pushPromptAllowBtn').onclick = async () => {
+    hidePushPromptCard();
+    pushPromptState.seenInitial = true;
+    pushPromptState.declinedOnce = false;
+    savePushPromptState();
+    prefs.pushEnabled = true;
+    savePrefs();
+    await registerServiceWorkerAndSyncPush(true);
+    if ('Notification' in window && Notification.permission === 'granted'){
+      toast('Lembretes ativados!');
+    }
+  };
+}
+
+if ($('pushPromptLaterBtn')){
+  $('pushPromptLaterBtn').onclick = () => {
+    hidePushPromptCard();
+    pushPromptState.seenInitial = true;
+    pushPromptState.declinedOnce = true;
+    savePushPromptState();
+    toast('Ok, lembrete adiado');
+  };
+}
+
+if ($('pushPromptNeverBtn')){
+  $('pushPromptNeverBtn').onclick = () => {
+    hidePushPromptCard();
+    pushPromptState.neverShowAgain = true;
+    pushPromptState.declinedOnce = false;
+    savePushPromptState();
+    toast('Convite ocultado');
+  };
+}
+
+// Dispara após o 1º registro de novo usuário e reavalia quando há conta atrasada
+const _origSaveForPushPrompt = save;
+save = function(){
+  _origSaveForPushPrompt();
+  if (!pushPromptState.seenInitial && Array.isArray(items) && items.length > 0){
+    pushPromptState.newUserReadyAfterFirstItem = true;
+    savePushPromptState();
+    setTimeout(() => evaluatePushPermissionPrompt('first_item'), 260);
+  } else if (pushPromptState.declinedOnce && !pushPromptState.shownInSession && hasAnyOverduePendingItem()){
+    setTimeout(() => evaluatePushPermissionPrompt('overdue_check'), 260);
+  }
+};
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible'){
+    updatePushUiState();
+    if ('Notification' in window && Notification.permission === 'granted' && prefs.pushEnabled !== false){
+      registerServiceWorkerAndSyncPush(false);
+    } else {
+      evaluatePushPermissionPrompt('focus');
+    }
+  }
+});
+
+setTimeout(() => {
+  if (!pushPromptState.seenInitial && localStorage.getItem(ONBOARDED_KEY)){
+    // Usuário já existente entrando após atualização
+    showPushPromptCard(false);
+  } else {
+    evaluatePushPermissionPrompt('boot');
+  }
+}, 900);
 
 // Abre mês indicado na URL (?month=YYYY-MM) quando o usuário toca numa notificação push
 (function applyDeepLinkMonth(){
