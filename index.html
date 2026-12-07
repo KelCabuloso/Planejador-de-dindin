@@ -1657,7 +1657,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.65</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.66</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -2140,7 +2140,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.65 · Novidades</span>
+        <span class="wn-ver">Versão 2.66 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -2651,8 +2651,20 @@ function saveCardsState(){
 }
 const SUPABASE_URL = 'https://keeiupmpbezoxvohoven.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_spyqNxDVq-2KBferZimZaw_x5GHeocH';
+function fetchWithAbortTimeout(input, init = {}){
+  const controller = new AbortController();
+  const extSignal = init && init.signal;
+  if (extSignal){
+    if (extSignal.aborted) controller.abort();
+    else extSignal.addEventListener('abort', () => controller.abort(), { once: true });
+  }
+  const timer = setTimeout(() => controller.abort(), 12000);
+  return fetch(input, { ...init, signal: controller.signal }).finally(() => clearTimeout(timer));
+}
 const sb = (window.supabase && typeof window.supabase.createClient === 'function')
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      global: { fetch: fetchWithAbortTimeout }
+    })
   : null;
 
 const DKEY = KEY + '-dirty';
@@ -2660,6 +2672,10 @@ let currentUser = null;
 let isPullingCloud = false;
 let cloudSyncTimer = null;
 let hasUnsyncedChanges = false;
+let lastLocalWriteAt = 0;
+let lastSyncedItemsMap = null;
+let lastSyncedTrashMap = null;
+let lastSyncedPrefsSig = null;
 try { hasUnsyncedChanges = localStorage.getItem(DKEY) === '1'; } catch(_) {}
 function setDirty(flag){
   hasUnsyncedChanges = !!flag;
@@ -2699,7 +2715,11 @@ const save = () => {
 };
 const savePrefs = () => {
   savePrefsLocalOnly();
-  if (currentUser && !isPullingCloud) syncPrefsToCloud();
+  if (currentUser && !isPullingCloud){
+    lastSyncedPrefsSig = null;
+    setDirty(true);
+    scheduleCloudSync();
+  }
 };
 const saveTrash = () => {
   saveTrashLocalOnly();
@@ -5640,9 +5660,35 @@ document.addEventListener('keydown', e => {
 /* ---------- integração com Supabase (Autenticação e Sincronização na Nuvem) ---------- */
 let isSyncInFlight = false;
 let syncQueuedAgain = false;
+let syncQueuedForceFull = false;
 let pullQueuedAgain = false;
+const knownMissingCols = {
+  items: new Set(),
+  trash_items: new Set(),
+  user_prefs: new Set()
+};
 
-function withTimeout(promise, ms = 10000, label = 'Tempo limite excedido na conexão'){
+function stableRowSig(row){
+  if (!row || typeof row !== 'object') return '';
+  const copy = {};
+  for (const k of Object.keys(row).sort()){
+    if (k === 'updated_at') continue;
+    copy[k] = row[k];
+  }
+  return JSON.stringify(copy);
+}
+
+function resetSyncTracking(){
+  lastSyncedItemsMap = null;
+  lastSyncedTrashMap = null;
+  lastSyncedPrefsSig = null;
+  lastLocalWriteAt = 0;
+  syncQueuedAgain = false;
+  syncQueuedForceFull = false;
+  pullQueuedAgain = false;
+}
+
+function withTimeout(promise, ms = 12000, label = 'Tempo limite excedido na conexão'){
   let timer;
   const timeoutPromise = new Promise((_, reject) => {
     timer = setTimeout(() => reject(new Error(label)), ms);
@@ -5652,11 +5698,11 @@ function withTimeout(promise, ms = 10000, label = 'Tempo limite excedido na cone
 
 function formatDbError(err){
   if (!err) return 'Erro desconhecido';
-  const msg = err.message || err.details || err.hint || String(err);
+  const msg = (err.name ? err.name + ': ' : '') + (err.message || err.details || err.hint || String(err));
   if (/relation .* does not exist|42P01/i.test(msg)) return 'Tabela não encontrada no Supabase (rode o SQL de criação).';
   if (/row-level security|42501|permission denied/i.test(msg)) return 'Permissão negada no banco (verifique as políticas RLS).';
   if (/JWT|token|session|401/i.test(msg)) return 'Sessão expirada. Saia e entre novamente na conta.';
-  if (/Tempo limite|Failed to fetch|NetworkError|fetch/i.test(msg)) return 'Falha de rede ou tempo limite ao conectar ao Supabase.';
+  if (/AbortError|aborted|Tempo limite|Failed to fetch|NetworkError|fetch/i.test(msg)) return 'Falha de rede ou tempo limite ao conectar ao Supabase.';
   return msg;
 }
 
@@ -5746,9 +5792,14 @@ function extractMissingSchemaColumn(err){
 }
 
 async function upsertWithColumnFallback(table, rows){
-  if (!rows || !rows.length) return { error: null, strippedCols: new Set() };
-  let currentRows = rows.map(r => ({ ...r }));
-  const strippedCols = new Set();
+  const tableKnown = knownMissingCols[table] || (knownMissingCols[table] = new Set());
+  if (!rows || !rows.length) return { error: null, strippedCols: new Set(tableKnown) };
+  let currentRows = rows.map(r => {
+    const copy = { ...r };
+    for (const col of tableKnown) delete copy[col];
+    return copy;
+  });
+  const strippedCols = new Set(tableKnown);
   for (let attempt = 0; attempt < 15; attempt++){
     const res = await withTimeout(sb.from(table).upsert(currentRows));
     if (!res.error) return { error: null, strippedCols };
@@ -5757,6 +5808,7 @@ async function upsertWithColumnFallback(table, rows){
       return { error: res.error, strippedCols };
     }
     strippedCols.add(missingCol);
+    tableKnown.add(missingCol);
     currentRows = currentRows.map(r => {
       const copy = { ...r };
       delete copy[missingCol];
@@ -5782,83 +5834,109 @@ function buildItemCardMetaMap(arr){
 
 async function syncPrefsToCloud(){
   if (!sb || !currentUser) return;
-  try {
-    setSyncState('syncing', 'Salvando...');
-    const res = await upsertWithColumnFallback('user_prefs', [{
-      user_id: currentUser.id,
-      in_end: !!prefs.inEnd,
-      out_end: !!prefs.outEnd,
-      reduce_motion: !!prefs.reduceMotion,
-      updated_at: new Date().toISOString()
-    }]);
-    if (res.error) throw res.error;
-    setSyncState('online', 'Nuvem');
-  } catch(e) {
-    console.error('Erro ao salvar preferências:', e);
-    setSyncState('err', 'Erro sync');
-    toast('Erro ao salvar preferências: ' + formatDbError(e));
-  }
+  lastSyncedPrefsSig = null;
+  setDirty(true);
+  await syncAllToCloud(false);
 }
 
 function scheduleCloudSync(){
   if (!sb || !currentUser) return;
   setSyncState('syncing', 'Salvando...');
-  clearTimeout(cloudSyncTimer);
-  cloudSyncTimer = setTimeout(() => { syncAllToCloud(); }, 450);
-}
-
-async function syncAllToCloud(){
-  if (!sb || !currentUser) return;
   if (isSyncInFlight){
     syncQueuedAgain = true;
     return;
   }
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(() => {
+    cloudSyncTimer = null;
+    syncAllToCloud(false);
+  }, 1200);
+}
+
+async function syncAllToCloud(forceFull = false){
+  if (!sb || !currentUser) return;
+  if (isSyncInFlight){
+    syncQueuedAgain = true;
+    if (forceFull) syncQueuedForceFull = true;
+    return;
+  }
   isSyncInFlight = true;
   const uidCur = currentUser.id;
+  const useFullSync = forceFull || !lastSyncedItemsMap || !lastSyncedTrashMap;
   try {
     setSyncState('syncing', 'Salvando...');
+    lastLocalWriteAt = Date.now();
 
-    // 1. Sincroniza lançamentos ativos (remove primeiro os excluídos e faz upsert dos atuais)
+    // 1. Sincroniza lançamentos ativos (incremental quando já há cache sincronizado, ou completo no boot/forçado)
     const dbItems = items.map(i => toDbItem(i, uidCur));
-    const selRes = await withTimeout(sb.from('items').select('id').eq('user_id', uidCur));
-    if (selRes.error) throw selRes.error;
-    const localIdSet = new Set(dbItems.map(x => String(x.id)));
-    const toDeleteIds = (selRes.data || []).map(r => String(r.id)).filter(id => !localIdSet.has(id));
-    if (toDeleteIds.length){
-      const delRes = await withTimeout(sb.from('items').delete().eq('user_id', uidCur).in('id', toDeleteIds));
-      if (delRes.error) throw delRes.error;
+    const nextItemsMap = new Map(dbItems.map(r => [r.id, stableRowSig(r)]));
+    if (useFullSync){
+      const selRes = await withTimeout(sb.from('items').select('id').eq('user_id', uidCur));
+      if (selRes.error) throw selRes.error;
+      const toDeleteIds = (selRes.data || []).map(r => String(r.id)).filter(id => !nextItemsMap.has(id));
+      if (toDeleteIds.length){
+        const delRes = await withTimeout(sb.from('items').delete().eq('user_id', uidCur).in('id', toDeleteIds));
+        if (delRes.error) throw delRes.error;
+      }
+      if (dbItems.length){
+        const upRes = await upsertWithColumnFallback('items', dbItems);
+        if (upRes.error) throw upRes.error;
+      }
+    } else {
+      const toDeleteIds = Array.from(lastSyncedItemsMap.keys()).filter(id => !nextItemsMap.has(id));
+      const toUpsertItems = dbItems.filter(r => lastSyncedItemsMap.get(r.id) !== nextItemsMap.get(r.id));
+      if (toDeleteIds.length){
+        const delRes = await withTimeout(sb.from('items').delete().eq('user_id', uidCur).in('id', toDeleteIds));
+        if (delRes.error) throw delRes.error;
+      }
+      if (toUpsertItems.length){
+        const upRes = await upsertWithColumnFallback('items', toUpsertItems);
+        if (upRes.error) throw upRes.error;
+      }
     }
-    let itemsStrippedCardCol = false;
-    if (dbItems.length){
-      const upRes = await upsertWithColumnFallback('items', dbItems);
-      if (upRes.error) throw upRes.error;
-      itemsStrippedCardCol = upRes.strippedCols.has('card_id');
-    }
+    const itemsStrippedCardCol = knownMissingCols.items.has('card_id');
+    lastSyncedItemsMap = nextItemsMap;
+    lastLocalWriteAt = Date.now();
 
     // 2. Sincroniza lixeira (7 dias)
     trash = pruneTrash(trash);
     const dbTrash = trash.map(t => toDbTrash(t, uidCur));
-    if (dbTrash.length){
-      const tUpRes = await upsertWithColumnFallback('trash_items', dbTrash);
-      if (tUpRes.error) throw tUpRes.error;
+    const nextTrashMap = new Map(dbTrash.map(r => [r.id, stableRowSig(r)]));
+    if (useFullSync){
+      if (dbTrash.length){
+        const tUpRes = await upsertWithColumnFallback('trash_items', dbTrash);
+        if (tUpRes.error) throw tUpRes.error;
+      }
+      const tSelRes = await withTimeout(sb.from('trash_items').select('id').eq('user_id', uidCur));
+      if (tSelRes.error) throw tSelRes.error;
+      const trashToDel = (tSelRes.data || []).map(r => String(r.id)).filter(id => !nextTrashMap.has(id));
+      if (trashToDel.length){
+        const tDelRes = await withTimeout(sb.from('trash_items').delete().eq('user_id', uidCur).in('id', trashToDel));
+        if (tDelRes.error) throw tDelRes.error;
+      }
+    } else {
+      const trashToDel = Array.from(lastSyncedTrashMap.keys()).filter(id => !nextTrashMap.has(id));
+      const toUpsertTrash = dbTrash.filter(r => lastSyncedTrashMap.get(r.id) !== nextTrashMap.get(r.id));
+      if (trashToDel.length){
+        const tDelRes = await withTimeout(sb.from('trash_items').delete().eq('user_id', uidCur).in('id', trashToDel));
+        if (tDelRes.error) throw tDelRes.error;
+      }
+      if (toUpsertTrash.length){
+        const tUpRes = await upsertWithColumnFallback('trash_items', toUpsertTrash);
+        if (tUpRes.error) throw tUpRes.error;
+      }
     }
-    const tSelRes = await withTimeout(sb.from('trash_items').select('id').eq('user_id', uidCur));
-    if (tSelRes.error) throw tSelRes.error;
-    const localTrashSet = new Set(dbTrash.map(x => x.id));
-    const trashToDel = (tSelRes.data || []).map(r => r.id).filter(id => !localTrashSet.has(id));
-    if (trashToDel.length){
-      const tDelRes = await withTimeout(sb.from('trash_items').delete().eq('user_id', uidCur).in('id', trashToDel));
-      if (tDelRes.error) throw tDelRes.error;
-    }
+    lastSyncedTrashMap = nextTrashMap;
+    lastLocalWriteAt = Date.now();
 
-    // 3. Sincroniza preferências, cadastro de cartões e pagamentos parciais em user_prefs
+    // 3. Sincroniza preferências, cadastro de cartões e pagamentos parciais em user_prefs (somente se houve mudança)
     const cpPayload = { ...cardPayments };
     if (itemsStrippedCardCol){
       cpPayload._itemCardMeta = buildItemCardMetaMap(items);
     } else {
       delete cpPayload._itemCardMeta;
     }
-    await upsertWithColumnFallback('user_prefs', [{
+    const prefsRow = {
       user_id: uidCur,
       in_end: !!prefs.inEnd,
       out_end: !!prefs.outEnd,
@@ -5866,7 +5944,17 @@ async function syncAllToCloud(){
       cards_json: cards,
       card_payments_json: cpPayload,
       updated_at: new Date().toISOString()
-    }]);
+    };
+    const nextPrefsSig = stableRowSig(prefsRow);
+    if (useFullSync || nextPrefsSig !== lastSyncedPrefsSig){
+      const pRes = await upsertWithColumnFallback('user_prefs', [prefsRow]);
+      if (!pRes.error){
+        lastSyncedPrefsSig = nextPrefsSig;
+      } else {
+        console.warn('Aviso ao salvar user_prefs:', pRes.error);
+      }
+      lastLocalWriteAt = Date.now();
+    }
 
     setDirty(false);
     setSyncState('online', 'Nuvem');
@@ -5878,8 +5966,11 @@ async function syncAllToCloud(){
   } finally {
     isSyncInFlight = false;
     if (syncQueuedAgain){
+      const forceNext = syncQueuedForceFull;
       syncQueuedAgain = false;
-      scheduleCloudSync();
+      syncQueuedForceFull = false;
+      if (forceNext) syncAllToCloud(true);
+      else scheduleCloudSync();
     } else if (pullQueuedAgain){
       pullQueuedAgain = false;
       pullFromCloud(false, false);
@@ -5890,7 +5981,7 @@ async function syncAllToCloud(){
 async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
   if (!sb || !currentUser) return false;
   if (hasUnsyncedChanges && !isInitialLogin){
-    await syncAllToCloud();
+    await syncAllToCloud(true);
     if (!hasUnsyncedChanges && showSuccessToast) toast('Alterações locais enviadas para a nuvem');
     return !hasUnsyncedChanges;
   }
@@ -5906,7 +5997,7 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
       sb.from('items').select('*').eq('user_id', uidCur),
       sb.from('trash_items').select('*').eq('user_id', uidCur),
       sb.from('user_prefs').select('*').eq('user_id', uidCur).maybeSingle()
-    ]), 10000);
+    ]), 12000);
     if (itemsRes.error) throw itemsRes.error;
     if (trashRes.error) throw trashRes.error;
     if (prefsRes.error) throw prefsRes.error;
@@ -5950,8 +6041,7 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
     if (isInitialLogin && cloudItems.length === 0 && validLocalItems.length > 0){
       items = validLocalItems;
       isSyncInFlight = false;
-      await syncAllToCloud();
-      await syncPrefsToCloud();
+      await syncAllToCloud(true);
       toast('Seus lançamentos locais foram salvos na sua conta!');
       return true;
     }
@@ -6008,8 +6098,21 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
       isPullingCloud = false;
     }
 
+    lastSyncedItemsMap = new Map(items.map(i => toDbItem(i, uidCur)).map(r => [r.id, stableRowSig(r)]));
+    lastSyncedTrashMap = new Map(trash.map(t => toDbTrash(t, uidCur)).map(r => [r.id, stableRowSig(r)]));
+    const snapCp = { ...cardPayments };
+    if (knownMissingCols.items.has('card_id')) snapCp._itemCardMeta = buildItemCardMetaMap(items);
+    lastSyncedPrefsSig = stableRowSig({
+      user_id: uidCur,
+      in_end: !!prefs.inEnd,
+      out_end: !!prefs.outEnd,
+      reduce_motion: !!prefs.reduceMotion,
+      cards_json: cards,
+      card_payments_json: snapCp
+    });
+
     isSyncInFlight = false;
-    if (hadLocalMerge) await syncAllToCloud();
+    if (hadLocalMerge) await syncAllToCloud(true);
     setSyncState('online', 'Nuvem');
     if (showSuccessToast) toast('Sincronizado com a nuvem');
     return true;
@@ -6021,8 +6124,11 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
   } finally {
     isSyncInFlight = false;
     if (syncQueuedAgain){
+      const forceNext = syncQueuedForceFull;
       syncQueuedAgain = false;
-      scheduleCloudSync();
+      syncQueuedForceFull = false;
+      if (forceNext) syncAllToCloud(true);
+      else scheduleCloudSync();
     } else if (pullQueuedAgain){
       pullQueuedAgain = false;
       pullFromCloud(false, false);
@@ -6096,7 +6202,7 @@ $('syncStatusBtn').onclick = async () => {
   if (hasUnsyncedChanges || cloudSyncTimer){
     clearTimeout(cloudSyncTimer);
     cloudSyncTimer = null;
-    await syncAllToCloud();
+    await syncAllToCloud(true);
     if (!hasUnsyncedChanges) toast('Alterações locais enviadas para a nuvem');
   } else {
     pullFromCloud(false, true);
@@ -6107,7 +6213,7 @@ $('syncNowBtn').onclick = async () => {
   if (hasUnsyncedChanges || cloudSyncTimer){
     clearTimeout(cloudSyncTimer);
     cloudSyncTimer = null;
-    await syncAllToCloud();
+    await syncAllToCloud(true);
     if (!hasUnsyncedChanges) toast('Alterações locais enviadas para a nuvem');
   } else {
     pullFromCloud(false, true);
@@ -6176,8 +6282,9 @@ $('signOutBtn').onclick = async () => {
     clearTimeout(cloudSyncTimer);
     cloudSyncTimer = null;
   }
-  await syncAllToCloud();
+  await syncAllToCloud(false);
   await sb.auth.signOut();
+  resetSyncTracking();
   pendingSettle.forEach(v => clearTimeout(v.timer));
   pendingSettle.clear();
   items = [];
@@ -8715,21 +8822,35 @@ if (sb){
   let lastHandledUserId = null;
   let initialAuthChecked = false;
   let realtimeChannel = null;
+  let realtimePullTimer = null;
   let lastVisibilityPullAt = 0;
 
+  function scheduleRealtimePull(){
+    if (!sb || !currentUser) return;
+    if (Date.now() - lastLocalWriteAt < 4000) return;
+    if (isSyncInFlight || cloudSyncTimer || hasUnsyncedChanges) return;
+    clearTimeout(realtimePullTimer);
+    realtimePullTimer = setTimeout(() => {
+      realtimePullTimer = null;
+      if (Date.now() - lastLocalWriteAt < 4000) return;
+      if (!isSyncInFlight && !cloudSyncTimer && !hasUnsyncedChanges){
+        pullFromCloud(false, false);
+      }
+    }, 650);
+  }
+
   function setupRealtime(userId){
+    clearTimeout(realtimePullTimer);
+    realtimePullTimer = null;
     if (realtimeChannel){
       try { sb.removeChannel(realtimeChannel); } catch(_) {}
       realtimeChannel = null;
     }
     if (!userId) return;
     realtimeChannel = sb.channel('dindin-sync-' + userId)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'items', filter: 'user_id=eq.' + userId }, () => {
-        if (!isSyncInFlight && !cloudSyncTimer && !hasUnsyncedChanges) pullFromCloud(false, false);
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'trash_items', filter: 'user_id=eq.' + userId }, () => {
-        if (!isSyncInFlight && !cloudSyncTimer && !hasUnsyncedChanges) pullFromCloud(false, false);
-      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'items', filter: 'user_id=eq.' + userId }, scheduleRealtimePull)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'trash_items', filter: 'user_id=eq.' + userId }, scheduleRealtimePull)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'user_prefs', filter: 'user_id=eq.' + userId }, scheduleRealtimePull)
       .subscribe();
   }
 
@@ -8738,8 +8859,8 @@ if (sb){
       const nowMs = Date.now();
       if (nowMs - lastVisibilityPullAt > 2500){
         lastVisibilityPullAt = nowMs;
-        if (hasUnsyncedChanges) syncAllToCloud();
-        else pullFromCloud(false, false);
+        if (hasUnsyncedChanges) syncAllToCloud(false);
+        else if (nowMs - lastLocalWriteAt >= 4000) pullFromCloud(false, false);
       }
     }
   });
