@@ -36,6 +36,7 @@
   --head:linear-gradient(160deg,#e3edfd,#fff 65%);
   --sh:0 1px 2px rgba(60,64,67,.12),0 6px 16px rgba(60,64,67,.07);
   --tog-off:#d2d6dc; --tog-on:#2eb800;
+  --sel-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6068' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
@@ -47,6 +48,7 @@
     --head:linear-gradient(160deg,#34405a,#27282c 65%);
     --sh:0 1px 2px rgba(0,0,0,.5),0 6px 16px rgba(0,0,0,.25);
     --tog-off:#4b4e57; --tog-on:#38c70a;
+    --sel-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9aeb5' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
     color-scheme:dark}
 }
 :root[data-theme="dark"]{--bg:#17181b;--bg2:#1d1e22;--surface:#27282c;--s2:#323338;--text:#e8eaed;--muted:#a9aeb5;
@@ -57,6 +59,7 @@
   --head:linear-gradient(160deg,#34405a,#27282c 65%);
   --sh:0 1px 2px rgba(0,0,0,.5),0 6px 16px rgba(0,0,0,.25);
   --tog-off:#4b4e57; --tog-on:#38c70a;
+  --sel-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9aeb5' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   color-scheme:dark}
 *{box-sizing:border-box}
 html{background-color:var(--bg)}
@@ -78,9 +81,9 @@ header{position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px);
 }
 .nav{display:flex;align-items:center;justify-content:space-between;background:var(--s2);border-radius:999px;padding:3px 6px;min-width:268px}
 .month{flex:1;min-width:164px;text-align:center;font-size:15px;font-weight:500;text-transform:capitalize;padding:6px 12px;border-radius:999px;cursor:pointer;user-select:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,color .15s}
-.month::after{content:"▾";font-size:12px;color:var(--muted);transition:transform .2s,color .15s}
+.month::after{content:"";width:15px;height:15px;flex-shrink:0;background-color:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s,background-color .15s}
 .month:hover,.month[aria-expanded="true"]{background:var(--pbg);color:var(--primary)}
-.month:hover::after,.month[aria-expanded="true"]::after{color:var(--primary)}
+.month:hover::after,.month[aria-expanded="true"]::after{background-color:var(--primary)}
 .month[aria-expanded="true"]::after{transform:rotate(180deg)}
 .icon{position:relative;overflow:hidden;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:20px;transition:background .15s,transform .1s}
 .icon:hover:not(:disabled){background:var(--pbg);color:var(--primary)}
@@ -162,14 +165,80 @@ main{max-width:1360px;margin:20px auto;padding:0 16px 115px}
 
 form{display:flex;flex-wrap:wrap;gap:10px;padding:0 16px 8px;align-items:flex-end}
 label{display:flex;flex-direction:column;font-size:12px;font-weight:500;color:var(--muted);gap:4px}
-input,select{font:inherit;font-size:14px;color:var(--text);background:var(--s2);border:0;border-radius:14px;padding:9px 12px;min-width:0;width:100%;min-height:42px;transition:box-shadow .15s,background .15s}
-input:hover,select:hover{background:color-mix(in srgb,var(--s2) 85%,var(--primary))}
+input,select{font:inherit;font-size:14px;line-height:1.3;color:var(--text);background-color:var(--s2);border:0;border-radius:14px;padding:9px 12px;min-width:0;width:100%;height:42px;min-height:42px;transition:box-shadow .15s,background-color .15s}
+select{-webkit-appearance:none;appearance:none;padding-right:36px;background-image:var(--sel-arrow);background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px;cursor:pointer}
+input:hover,select:hover{background-color:color-mix(in srgb,var(--s2) 85%,var(--primary))}
 input:focus,select:focus{outline:0;box-shadow:inset 0 0 0 2px var(--primary)}
+
+/* Custom Popover Select com ícones Doodle */
+select.cselect-native{position:absolute!important;opacity:0!important;width:0!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;pointer-events:none!important}
+.cselect-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:42px;min-height:42px;padding:0 12px;border-radius:14px;background-color:var(--s2);color:var(--text);font:inherit;font-size:14px;font-weight:500;text-align:left;cursor:pointer;min-width:0;transition:box-shadow .15s,background-color .15s}
+.cselect-btn:hover,.cselect-btn[aria-expanded="true"]{background-color:color-mix(in srgb,var(--s2) 85%,var(--primary))}
+.cselect-btn:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--primary)}
+.cselect-btn.needs-choice{box-shadow:inset 0 0 0 1.5px var(--amber);color:var(--amber)}
+.cselect-main{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.cselect-ico{width:20px;height:20px;display:grid;place-items:center;flex-shrink:0}
+.cselect-ico svg{width:20px;height:20px;display:block;overflow:visible}
+.cselect-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cselect-chev{width:16px;height:16px;stroke:var(--muted);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;transition:transform .2s cubic-bezier(.22,1,.36,1),stroke .15s}
+.cselect-btn:hover .cselect-chev,.cselect-btn[aria-expanded="true"] .cselect-chev{stroke:var(--primary)}
+.cselect-btn[aria-expanded="true"] .cselect-chev{transform:rotate(180deg)}
+
+.cselect-popover{position:fixed;z-index:65;min-width:190px;max-width:min(340px,calc(100vw - 24px));max-height:260px;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--surface);color:var(--text);border-radius:18px;padding:6px;
+  box-shadow:0 12px 34px rgba(0,0,0,.22),0 2px 8px rgba(0,0,0,.09);
+  border:1px solid color-mix(in srgb,var(--s2) 82%,var(--text) 10%);
+  display:flex;flex-direction:column;gap:2px;
+  opacity:0;transform:translateY(-6px) scale(.97);transform-origin:top center;pointer-events:none;
+  transition:opacity .15s ease,transform .18s cubic-bezier(.22,1,.36,1)}
+.cselect-popover.flip-up{transform-origin:bottom center;transform:translateY(6px) scale(.97)}
+.cselect-popover.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.cselect-popover[hidden]{display:none}
+.cselect-opt{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:12px;
+  font:inherit;font-size:13.5px;font-weight:500;color:var(--text);text-align:left;cursor:pointer;transition:background .13s,color .13s}
+.cselect-opt:hover,.cselect-opt.active{background:var(--pbg);color:var(--primary)}
+.cselect-opt.selected{background:color-mix(in srgb,var(--pbg) 75%,var(--s2));font-weight:600}
+.cselect-opt-left{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.cselect-opt-ico{width:22px;height:22px;display:grid;place-items:center;flex-shrink:0}
+.cselect-opt-ico svg{width:21px;height:21px;display:block;overflow:visible}
+.cselect-opt-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cselect-opt-chk{width:16px;height:16px;stroke:var(--primary);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;opacity:0}
+.cselect-opt.selected .cselect-opt-chk{opacity:1}
 .f-desc{flex:1 1 100%}.f-val{flex:1 1 90px}.f-date{flex:1 1 130px}.f-type{flex:1 1 135px}
 .f-fixed-box{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:0 12px;border-radius:14px;background:var(--s2);cursor:pointer;user-select:none;flex:0 0 auto;font-size:12.5px;font-weight:500;color:var(--text);transition:background .15s}
 .f-fixed-box:hover{background:color-mix(in srgb,var(--s2) 85%,var(--primary))}
 .f-fixed-box .tog-track{background:var(--tog-off)}
 .f-fixed-box input:checked + .tog-track{background:var(--primary)}
+.f-repeat{flex:1 1 142px;min-width:132px}
+.f-repeat[hidden]{display:none}
+.f-lbl-ico{display:inline-flex;align-items:center;gap:5px}
+.f-lbl-ico svg{width:13.5px;height:13.5px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.f-repeat-panel{width:100%;background:var(--s2);border-radius:16px;padding:9px 12px;display:flex;flex-direction:column;gap:9px;border:1px solid color-mix(in srgb,var(--text) 7%,transparent)}
+.f-repeat-panel[hidden]{display:none}
+.f-rep-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
+.f-rep-summary{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--primary);min-width:0}
+.f-rep-summary svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.f-rep-collapse-btn{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--muted);padding:4px 10px;border-radius:999px;background:var(--surface);flex-shrink:0;transition:background .15s,color .15s}
+.f-rep-collapse-btn:hover{background:var(--pbg);color:var(--primary)}
+.f-rep-collapse-btn svg{width:13.5px;height:13.5px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+.f-rep-collapse-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.f-rep-body{display:flex;flex-wrap:wrap;gap:9px;align-items:flex-end;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--text) 10%,transparent)}
+.f-rep-body[hidden]{display:none}
+.f-rep-unit{flex:1 1 120px}
+.f-rep-int{flex:1 1 95px}
+.f-rep-end-type{flex:1 1 115px}
+.f-rep-end-date{flex:1 1 130px}
+.f-rep-end-date[hidden]{display:none}
+.f-rep-unit select,.f-rep-int input,.f-rep-end-type select,.f-rep-end-date input{background-color:var(--surface);height:38px;min-height:38px;padding:7px 10px;font-size:13.5px}
+.f-rep-unit select,.f-rep-end-type select{padding-right:32px;background-position:right 10px center;background-size:15px 15px}
+.f-rep-days-wrap{width:100%;display:flex;flex-direction:column;gap:5px}
+.f-rep-days-wrap[hidden]{display:none}
+.f-rep-days-lbl{font-size:11.5px;font-weight:500;color:var(--muted)}
+.f-rep-days{display:flex;gap:5px;flex-wrap:wrap}
+.rep-day-btn{width:32px;height:32px;border-radius:50%;background:var(--surface);color:var(--muted);font-size:12px;font-weight:600;display:grid;place-items:center;transition:background .15s,color .15s,transform .1s}
+.rep-day-btn:hover{background:var(--pbg);color:var(--primary)}
+.rep-day-btn.on{background:var(--btn);color:var(--onbtn);box-shadow:0 1px 4px rgba(26,115,232,.3)}
+.rep-day-btn:active{transform:scale(.92)}
 .f-inst-row{display:flex;flex-wrap:wrap;gap:10px;width:100%;align-items:flex-end}
 .f-inst-row[hidden],.f-fixed-box[hidden]{display:none}
 .f-inst-cur,.f-inst-tot{flex:1 1 105px}
@@ -1282,6 +1351,27 @@ html[data-theme="dark"]:has(body.chat-open){
 .cc-pay-pbar{height:7px;width:100%;background:#eef2f7;border-radius:999px;overflow:hidden;margin-bottom:8px}
 .cc-pay-pbar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#137333,#34a853);transition:width .25s ease}
 .cc-pay-pmeta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#5a6068;margin-bottom:14px;font-variant-numeric:tabular-nums}
+.cc-pay-toprow{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;margin-bottom:4px}
+.cc-pay-toprow .modal-badge{margin:0}
+.cc-pay-more-wrap{position:relative;flex-shrink:0}
+.cc-pay-more-btn{width:34px;height:34px;border-radius:50%;background:#f1f4f9;color:#5a6068;display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s,transform .1s}
+.cc-pay-more-btn:hover,.cc-pay-more-btn[aria-expanded="true"]{background:#e3edfd;color:#1a73e8}
+.cc-pay-more-btn:active{transform:scale(.92)}
+.cc-pay-more-btn svg{width:18px;height:18px;fill:currentColor}
+.cc-pay-more-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:25;min-width:236px;
+  background:#ffffff;color:#1f2125;border-radius:16px;padding:6px;
+  box-shadow:0 10px 28px rgba(15,18,24,.2),0 2px 6px rgba(15,18,24,.08);
+  border:1px solid #e6eaf0;display:flex;flex-direction:column;gap:2px;
+  opacity:0;transform:translateY(-6px) scale(.96);transform-origin:top right;pointer-events:none;
+  transition:opacity .15s ease,transform .18s cubic-bezier(.22,1,.36,1)}
+.cc-pay-more-menu.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.cc-pay-more-menu[hidden]{display:none}
+.cc-pay-more-item{width:100%;display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:11px;
+  font:inherit;font-size:13px;font-weight:500;color:#1f2125;text-align:left;cursor:pointer;transition:background .14s,color .14s}
+.cc-pay-more-item:hover{background:#e3edfd;color:#1a73e8}
+.cc-pay-more-item svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.cc-pay-roll-box{background:#f1f4f9;padding:12px;border-radius:16px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
+.cc-pay-roll-box[hidden]{display:none}
 .modal-box{background:#ffffff;color:#1f2125;border-radius:28px;box-shadow:0 20px 48px rgba(0,0,0,.28);
   max-width:410px;width:100%;padding:22px 26px 24px;transform:translateY(14px) scale(.96);
   transition:transform .26s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;align-items:center}
@@ -1657,7 +1747,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.66</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.72</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -1722,12 +1812,14 @@ try {
           <label class="f-desc">Entrada<input name="desc" required placeholder="Ex.: Salário"></label>
           <label class="f-val"><span id="inValLabel">Valor (R$)</span><input name="val" type="number" step="0.01" min="0.01" required></label>
           <label class="f-date">Data prevista<input name="date" type="date" required></label>
-          <label class="f-fixed-box" id="inFixedWrap" title="Repete automaticamente nos próximos meses">
-            <span>Entrada fixa</span>
-            <span class="tog-wrap" style="margin-left:2px">
-              <input type="checkbox" name="fixed" id="inFixedChk">
-              <span class="tog-track"><span class="tog-thumb"></span></span>
-            </span>
+          <label class="f-repeat" id="inRepeatWrap" title="Configurar repetição automática">
+            <span class="f-lbl-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Se repete</span></span>
+            <select name="repeatFreq" id="inRepeatFreq">
+              <option value="never" selected>Nunca</option>
+              <option value="weekly">Semanal</option>
+              <option value="monthly">Mensal</option>
+              <option value="custom">Personalizado</option>
+            </select>
           </label>
           <label class="f-fixed-box" id="inInstToggleWrap" title="Dividir em parcelas mensais">
             <span>Parcelado</span>
@@ -1736,6 +1828,46 @@ try {
               <span class="tog-track"><span class="tog-thumb"></span></span>
             </span>
           </label>
+          <div class="f-repeat-panel" id="inRepeatPanel" hidden>
+            <div class="f-rep-hdr">
+              <span class="f-rep-summary" id="inRepeatSummary"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Repete todo mês</span></span>
+              <button type="button" class="f-rep-collapse-btn" id="inRepeatToggleBtn" aria-expanded="false"><span>Opções</span><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+            </div>
+            <div class="f-rep-body" id="inRepeatBody" hidden>
+              <label class="f-rep-unit" id="inRepUnitWrap">Frequência
+                <select id="inRepUnit">
+                  <option value="day">Dias</option>
+                  <option value="week">Semanas</option>
+                  <option value="month" selected>Meses</option>
+                  <option value="year">Anos</option>
+                </select>
+              </label>
+              <label class="f-rep-int" id="inRepIntWrap">A cada
+                <input id="inRepInterval" type="number" min="1" max="365" step="1" value="1">
+              </label>
+              <div class="f-rep-days-wrap" id="inRepDaysWrap" hidden>
+                <span class="f-rep-days-lbl">Dias da semana</span>
+                <div class="f-rep-days" id="inRepDays">
+                  <button type="button" class="rep-day-btn" data-dow="0" aria-label="Domingo">D</button>
+                  <button type="button" class="rep-day-btn" data-dow="1" aria-label="Segunda">S</button>
+                  <button type="button" class="rep-day-btn" data-dow="2" aria-label="Terça">T</button>
+                  <button type="button" class="rep-day-btn" data-dow="3" aria-label="Quarta">Q</button>
+                  <button type="button" class="rep-day-btn" data-dow="4" aria-label="Quinta">Q</button>
+                  <button type="button" class="rep-day-btn" data-dow="5" aria-label="Sexta">S</button>
+                  <button type="button" class="rep-day-btn" data-dow="6" aria-label="Sábado">S</button>
+                </div>
+              </div>
+              <label class="f-rep-end-type">Termina
+                <select id="inRepEndType">
+                  <option value="never" selected>Nunca</option>
+                  <option value="date">Em data</option>
+                </select>
+              </label>
+              <label class="f-rep-end-date" id="inRepEndDateWrap" hidden>Data final
+                <input id="inRepEndDate" type="date">
+              </label>
+            </div>
+          </div>
           <div class="f-inst-row" id="inInstRow" hidden>
             <label class="f-inst-tot">Total de parcelas<input name="instTot" id="inInstTot" type="number" min="1" max="120" step="1" value="2" placeholder="Ex.: 6"></label>
             <label class="f-inst-cur">Parcela atual<input name="instCur" id="inInstCur" type="number" min="1" max="120" step="1" value="1" placeholder="Ex.: 1"></label>
@@ -1794,12 +1926,14 @@ try {
             </label>
             <button type="button" class="btn-new-card" id="openNewCardFormBtn">+ Novo cartão</button>
           </div>
-          <label class="f-fixed-box" id="outFixedWrap" title="Repete automaticamente nos próximos meses">
-            <span>Gasto fixo</span>
-            <span class="tog-wrap" style="margin-left:2px">
-              <input type="checkbox" name="fixed" id="outFixedChk">
-              <span class="tog-track"><span class="tog-thumb"></span></span>
-            </span>
+          <label class="f-repeat" id="outRepeatWrap" title="Configurar repetição automática">
+            <span class="f-lbl-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Se repete</span></span>
+            <select name="repeatFreq" id="outRepeatFreq">
+              <option value="never" selected>Nunca</option>
+              <option value="weekly">Semanal</option>
+              <option value="monthly">Mensal</option>
+              <option value="custom">Personalizado</option>
+            </select>
           </label>
           <label class="f-fixed-box" id="outInstToggleWrap" title="Dividir em parcelas mensais (com ou sem cartão)">
             <span>Parcelado</span>
@@ -1808,6 +1942,46 @@ try {
               <span class="tog-track"><span class="tog-thumb"></span></span>
             </span>
           </label>
+          <div class="f-repeat-panel" id="outRepeatPanel" hidden>
+            <div class="f-rep-hdr">
+              <span class="f-rep-summary" id="outRepeatSummary"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Repete todo mês</span></span>
+              <button type="button" class="f-rep-collapse-btn" id="outRepeatToggleBtn" aria-expanded="false"><span>Opções</span><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+            </div>
+            <div class="f-rep-body" id="outRepeatBody" hidden>
+              <label class="f-rep-unit" id="outRepUnitWrap">Frequência
+                <select id="outRepUnit">
+                  <option value="day">Dias</option>
+                  <option value="week">Semanas</option>
+                  <option value="month" selected>Meses</option>
+                  <option value="year">Anos</option>
+                </select>
+              </label>
+              <label class="f-rep-int" id="outRepIntWrap">A cada
+                <input id="outRepInterval" type="number" min="1" max="365" step="1" value="1">
+              </label>
+              <div class="f-rep-days-wrap" id="outRepDaysWrap" hidden>
+                <span class="f-rep-days-lbl">Dias da semana</span>
+                <div class="f-rep-days" id="outRepDays">
+                  <button type="button" class="rep-day-btn" data-dow="0" aria-label="Domingo">D</button>
+                  <button type="button" class="rep-day-btn" data-dow="1" aria-label="Segunda">S</button>
+                  <button type="button" class="rep-day-btn" data-dow="2" aria-label="Terça">T</button>
+                  <button type="button" class="rep-day-btn" data-dow="3" aria-label="Quarta">Q</button>
+                  <button type="button" class="rep-day-btn" data-dow="4" aria-label="Quinta">Q</button>
+                  <button type="button" class="rep-day-btn" data-dow="5" aria-label="Sexta">S</button>
+                  <button type="button" class="rep-day-btn" data-dow="6" aria-label="Sábado">S</button>
+                </div>
+              </div>
+              <label class="f-rep-end-type">Termina
+                <select id="outRepEndType">
+                  <option value="never" selected>Nunca</option>
+                  <option value="date">Em data</option>
+                </select>
+              </label>
+              <label class="f-rep-end-date" id="outRepEndDateWrap" hidden>Data final
+                <input id="outRepEndDate" type="date">
+              </label>
+            </div>
+          </div>
           <div class="f-inst-row" id="outInstRow" hidden>
             <label class="f-inst-tot">Total de parcelas<input name="instTot" id="outInstTot" type="number" min="1" max="120" step="1" value="2" placeholder="Ex.: 12"></label>
             <label class="f-inst-cur">Parcela atual<input name="instCur" id="outInstCur" type="number" min="1" max="120" step="1" value="1" placeholder="Ex.: 2"></label>
@@ -1999,7 +2173,20 @@ try {
 <!-- Modal de Pagamento de Fatura (mesma arquitetura do #lateModal) -->
 <div class="modal-backdrop" id="ccPayDialog" role="dialog" aria-modal="true" aria-labelledby="ccPayDlgTitle">
   <div class="modal-box" style="align-items:stretch">
-    <div class="modal-badge" id="ccPayDlgBadge">Pagamento da fatura</div>
+    <div class="cc-pay-toprow">
+      <div class="modal-badge" id="ccPayDlgBadge">Pagamento da fatura</div>
+      <div class="cc-pay-more-wrap">
+        <button type="button" class="cc-pay-more-btn" id="ccPayMoreBtn" title="Mais opções" aria-label="Mais opções da fatura" aria-expanded="false" aria-haspopup="menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+        <div class="cc-pay-more-menu" id="ccPayMoreMenu" role="menu" hidden>
+          <button type="button" class="cc-pay-more-item" id="ccPayRolloverOpt" role="menuitem">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+            <span id="ccPayRolloverOptLbl">Jogar fatura pro próximo mês</span>
+          </button>
+        </div>
+      </div>
+    </div>
     <div class="modal-content">
       <h3 id="ccPayDlgTitle">Fatura do cartão</h3>
       <p id="ccPayDlgDesc" style="margin-bottom:14px">Você pagou o valor total desta fatura?</p>
@@ -2028,6 +2215,13 @@ try {
         <input type="number" id="ccPayPartialVal" step="0.01" min="0.01" placeholder="Ex.: 500,00" style="background:#ffffff;color:#1f2125;border:1.5px solid #d2d6dc;margin-top:4px">
       </label>
       <small id="ccPayPartialNote" style="color:#8a4b00;font-size:12px;line-height:1.4"></small>
+    </div>
+
+    <div id="ccPayRolloverArea" class="cc-pay-roll-box" hidden>
+      <label id="ccPayRolloverLbl" style="color:#5a6068;font-size:12px;font-weight:600">Valor a jogar para o próximo mês (R$)
+        <input type="number" id="ccPayRolloverVal" step="0.01" min="0.01" placeholder="Ex.: 300,00" style="background:#ffffff;color:#1f2125;border:1.5px solid #d2d6dc;margin-top:4px">
+      </label>
+      <small id="ccPayRolloverNote" style="color:#8a4b00;font-size:12px;line-height:1.4"></small>
     </div>
 
     <div class="modal-actions" id="ccPayDlgActions">
@@ -2071,13 +2265,15 @@ try {
           <select id="edCardId"></select>
         </label>
       </div>
-      <label class="f-fixed-box" id="edFixedWrap" title="Repete automaticamente nos próximos meses">
-        <span id="edFixedLbl">Gasto fixo</span>
-        <span class="tog-wrap" style="margin-left:2px">
-          <input type="checkbox" id="edFixedChk">
-          <span class="tog-track"><span class="tog-thumb"></span></span>
-        </span>
-      </label>
+      <label class="f-repeat" id="edRepeatWrap" title="Configurar repetição automática">
+            <span class="f-lbl-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Se repete</span></span>
+            <select id="edRepeatFreq">
+              <option value="never" selected>Nunca</option>
+              <option value="weekly">Semanal</option>
+              <option value="monthly">Mensal</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </label>
       <label class="f-fixed-box" id="edInstToggleWrap" hidden title="Dividir em parcelas mensais">
         <span>Parcelado</span>
         <span class="tog-wrap" style="margin-left:2px">
@@ -2085,6 +2281,46 @@ try {
           <span class="tog-track"><span class="tog-thumb"></span></span>
         </span>
       </label>
+      <div class="f-repeat-panel" id="edRepeatPanel" hidden>
+            <div class="f-rep-hdr">
+              <span class="f-rep-summary" id="edRepeatSummary"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Repete todo mês</span></span>
+              <button type="button" class="f-rep-collapse-btn" id="edRepeatToggleBtn" aria-expanded="false"><span>Opções</span><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+            </div>
+            <div class="f-rep-body" id="edRepeatBody" hidden>
+              <label class="f-rep-unit" id="edRepUnitWrap">Frequência
+                <select id="edRepUnit">
+                  <option value="day">Dias</option>
+                  <option value="week">Semanas</option>
+                  <option value="month" selected>Meses</option>
+                  <option value="year">Anos</option>
+                </select>
+              </label>
+              <label class="f-rep-int" id="edRepIntWrap">A cada
+                <input id="edRepInterval" type="number" min="1" max="365" step="1" value="1">
+              </label>
+              <div class="f-rep-days-wrap" id="edRepDaysWrap" hidden>
+                <span class="f-rep-days-lbl">Dias da semana</span>
+                <div class="f-rep-days" id="edRepDays">
+                  <button type="button" class="rep-day-btn" data-dow="0" aria-label="Domingo">D</button>
+                  <button type="button" class="rep-day-btn" data-dow="1" aria-label="Segunda">S</button>
+                  <button type="button" class="rep-day-btn" data-dow="2" aria-label="Terça">T</button>
+                  <button type="button" class="rep-day-btn" data-dow="3" aria-label="Quarta">Q</button>
+                  <button type="button" class="rep-day-btn" data-dow="4" aria-label="Quinta">Q</button>
+                  <button type="button" class="rep-day-btn" data-dow="5" aria-label="Sexta">S</button>
+                  <button type="button" class="rep-day-btn" data-dow="6" aria-label="Sábado">S</button>
+                </div>
+              </div>
+              <label class="f-rep-end-type">Termina
+                <select id="edRepEndType">
+                  <option value="never" selected>Nunca</option>
+                  <option value="date">Em data</option>
+                </select>
+              </label>
+              <label class="f-rep-end-date" id="edRepEndDateWrap" hidden>Data final
+                <input id="edRepEndDate" type="date">
+              </label>
+            </div>
+          </div>
       <div class="f-inst-row" id="edInstRow" hidden>
         <label class="f-inst-tot">Total de parcelas
           <input id="edInstTot" type="number" min="1" max="120" step="1" value="1">
@@ -2140,7 +2376,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.66 · Novidades</span>
+        <span class="wn-ver">Versão 2.72 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -2148,31 +2384,31 @@ try {
     </div>
     <div class="wn-body">
       <div class="wn-item">
+        <div class="wn-ico"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+        <div class="wn-txt">
+          <b>Meus cartões e faturas agrupadas</b>
+          <span>Cadastre seus cartões de crédito com dia de fechamento e vencimento no menu. As compras agrupam automaticamente na fatura certa e você pode pagar no total ou parcialmente.</span>
+        </div>
+      </div>
+      <div class="wn-item">
+        <div class="wn-ico"><svg viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg></div>
+        <div class="wn-txt">
+          <b>Jogar fatura ou valor para o próximo mês</b>
+          <span>No popup de pagamento do cartão, toque no menu discreto de 3 pontinhos (⋮) para jogar um valor específico ou o restante para o próximo mês e simular a sobra real do mês atual.</span>
+        </div>
+      </div>
+      <div class="wn-item">
+        <div class="wn-ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="wn-txt">
+          <b>Chat rápido e repetições personalizadas</b>
+          <span>Lance gastos, entradas, parcelas e contas por mensagem no Chat rápido, além de configurar repetições semanais, mensais ou personalizadas com data de término.</span>
+        </div>
+      </div>
+      <div class="wn-item">
         <div class="wn-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
         <div class="wn-txt">
-          <b>Navegação rápida por mês e ano</b>
-          <span>No celular, toque direto no nome do mês centralizado abaixo do topo para abrir o calendário anual. No computador, use o ícone de calendário ao lado do mês.</span>
-        </div>
-      </div>
-      <div class="wn-item">
-        <div class="wn-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></div>
-        <div class="wn-txt">
-          <b>Visual mais limpo e menu de 3 pontinhos nos itens</b>
-          <span>Os lançamentos exibem o nome completo sem cortes e contam com um menu discreto (⋮) para editar ou excluir cada item com mais facilidade.</span>
-        </div>
-      </div>
-      <div class="wn-item">
-        <div class="wn-ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div>
-        <div class="wn-txt">
-          <b>Menu superior organizado e "Pagos no fim" automático</b>
-          <span>No celular, a Lixeira de 7 dias, os temas (Claro, Escuro ou Sistema) e a opção "Pagos no fim" (ativada por padrão) ficam reunidos no menu superior esquerdo.</span>
-        </div>
-      </div>
-      <div class="wn-item">
-        <div class="wn-ico"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg></div>
-        <div class="wn-txt">
-          <b>Contas atrasadas de outros meses e pausa de 2s</b>
-          <span>Lance contas vencidas em meses anteriores mantendo-as visíveis no mês atual como atrasadas, e aproveite a pausa de 2 segundos ao concluir itens para desfazer cliques acidentais.</span>
+          <b>Calendário anual, Lixeira de 7 dias e pausa de 2s</b>
+          <span>Navegue entre meses e anos no calendário, recupere itens apagados na Lixeira de 7 dias e conte com a pausa de 2 segundos ao concluir itens para desfazer cliques acidentais.</span>
         </div>
       </div>
       <div class="wn-tip" id="wnTipBox">
@@ -2526,21 +2762,126 @@ const $ = id => document.getElementById(id);
 const brl = n => n.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
 const pad = n => String(n).padStart(2,'0');
 const uid = () => Date.now() + Math.random().toString(36).slice(2,8);
+const DOW_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+function normalizeRepeatRule(rawRepeat, fallbackAnchorDate = null, legacyFixed = false){
+  if (rawRepeat && typeof rawRepeat === 'object' && rawRepeat.freq && rawRepeat.freq !== 'never'){
+    const freq = ['weekly', 'monthly', 'custom'].includes(rawRepeat.freq) ? rawRepeat.freq : 'monthly';
+    const unit = freq === 'weekly'
+      ? 'week'
+      : (freq === 'monthly'
+        ? 'month'
+        : (['day', 'week', 'month', 'year'].includes(rawRepeat.unit) ? rawRepeat.unit : 'month'));
+    const interval = freq === 'custom'
+      ? Math.min(365, Math.max(1, Math.round(Number(rawRepeat.interval || 1))))
+      : 1;
+    let daysOfWeek = null;
+    if (freq === 'custom' && unit === 'week' && Array.isArray(rawRepeat.daysOfWeek)){
+      const cleanDays = Array.from(new Set(
+        rawRepeat.daysOfWeek.map(d => Number(d)).filter(d => Number.isInteger(d) && d >= 0 && d <= 6)
+      )).sort((a, b) => a - b);
+      if (cleanDays.length) daysOfWeek = cleanDays;
+    }
+    const until = (typeof rawRepeat.until === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawRepeat.until))
+      ? rawRepeat.until
+      : null;
+    const anchorDate = (typeof rawRepeat.anchorDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawRepeat.anchorDate))
+      ? rawRepeat.anchorDate
+      : (fallbackAnchorDate || null);
+    return { freq, interval, unit, daysOfWeek, until, anchorDate };
+  }
+  if (legacyFixed){
+    return {
+      freq: 'monthly',
+      interval: 1,
+      unit: 'month',
+      daysOfWeek: null,
+      until: null,
+      anchorDate: fallbackAnchorDate || null
+    };
+  }
+  return null;
+}
+
+function repeatRuleSig(rule){
+  if (!rule) return 'none';
+  const days = Array.isArray(rule.daysOfWeek) && rule.daysOfWeek.length ? rule.daysOfWeek.join(',') : '';
+  return `${rule.freq}|${rule.interval || 1}|${rule.unit || 'month'}|${days}|${rule.until || ''}`;
+}
+
+function formatRepeatBadge(rule){
+  if (!rule) return '';
+  if (rule.freq === 'weekly') return 'Semanal';
+  if (rule.freq === 'monthly') return 'Mensal';
+  const iv = Math.max(1, Number(rule.interval || 1));
+  if (rule.unit === 'day') return iv === 1 ? 'Diário' : `A cada ${iv} dias`;
+  if (rule.unit === 'week'){
+    if (Array.isArray(rule.daysOfWeek) && rule.daysOfWeek.length > 1){
+      return iv === 1 ? `Semanal (${rule.daysOfWeek.length}x)` : `A cada ${iv} sem. (${rule.daysOfWeek.length}x)`;
+    }
+    return iv === 1 ? 'Semanal' : (iv === 2 ? 'Quinzenal' : `A cada ${iv} sem.`);
+  }
+  if (rule.unit === 'month'){
+    if (iv === 1) return 'Mensal';
+    if (iv === 2) return 'Bimestral';
+    if (iv === 3) return 'Trimestral';
+    if (iv === 6) return 'Semestral';
+    return `A cada ${iv} meses`;
+  }
+  if (rule.unit === 'year') return iv === 1 ? 'Anual' : `A cada ${iv} anos`;
+  return 'Mensal';
+}
+
+function formatRepeatSummary(rule){
+  if (!rule) return 'Não se repete';
+  const iv = Math.max(1, Number(rule.interval || 1));
+  let base = '';
+  if (rule.freq === 'weekly'){
+    base = 'Repete toda semana';
+  } else if (rule.freq === 'monthly'){
+    base = 'Repete todo mês';
+  } else if (rule.unit === 'day'){
+    base = iv === 1 ? 'Repete todo dia' : `Repete a cada ${iv} dias`;
+  } else if (rule.unit === 'week'){
+    const daysTxt = (Array.isArray(rule.daysOfWeek) && rule.daysOfWeek.length)
+      ? ` (${rule.daysOfWeek.map(d => DOW_SHORT[d]).join(', ')})`
+      : '';
+    base = (iv === 1 ? 'Repete toda semana' : `Repete a cada ${iv} semanas`) + daysTxt;
+  } else if (rule.unit === 'month'){
+    base = iv === 1 ? 'Repete todo mês' : `Repete a cada ${iv} meses`;
+  } else if (rule.unit === 'year'){
+    base = iv === 1 ? 'Repete todo ano' : `Repete a cada ${iv} anos`;
+  } else {
+    base = 'Repete todo mês';
+  }
+  if (rule.until){
+    const [uy, um, ud] = rule.until.split('-');
+    base += ` · até ${ud}/${um}/${uy}`;
+  }
+  return base;
+}
+
+const itemOccDate = i => (i && i.purchaseDate && /^\d{4}-\d{2}-\d{2}$/.test(i.purchaseDate)) ? i.purchaseDate : (i ? i.date : '');
+
 const fixedSemanticKey = i => {
   const kind = i.kind === 'in' ? 'in' : 'out';
   const payType = kind === 'out' ? (i.type === 'cred' ? 'cred' : 'deb') : '';
   const normDesc = String(i.desc || '').trim().toLowerCase().replace(/\s+/g, ' ');
   const valCents = Math.round(Number(i.val || 0) * 100);
-  const day = String(i.date || '').slice(8, 10);
-  return `${kind}|${payType}|${normDesc}|${valCents}|${day}`;
+  const rule = normalizeRepeatRule(i.repeat, itemOccDate(i), !!i.fixed);
+  const rSig = repeatRuleSig(rule);
+  const anchorOrDay = rule && rule.unit === 'month' && rule.interval === 1
+    ? String(itemOccDate(i) || '').slice(8, 10)
+    : (rule && rule.anchorDate ? rule.anchorDate : String(itemOccDate(i) || ''));
+  return `${kind}|${payType}|${normDesc}|${valCents}|${rSig}|${anchorOrDay}`;
 };
 
 function deduplicateFixedItems(arr){
   if (!Array.isArray(arr) || !arr.length) return false;
-  // 1) Unifica seriesId entre lançamentos fixos equivalentes (mesma assinatura semântica)
+  // 1) Unifica seriesId entre lançamentos recorrentes equivalentes
   const canonicalSeries = new Map();
   for (const i of arr){
-    if (!i || !i.fixed) continue;
+    if (!i || (!i.fixed && !i.repeat)) continue;
     const semKey = fixedSemanticKey(i);
     if (!canonicalSeries.has(semKey)){
       canonicalSeries.set(semKey, i.seriesId || i.id);
@@ -2549,12 +2890,12 @@ function deduplicateFixedItems(arr){
     if (i.seriesId !== sid) i.seriesId = sid;
   }
 
-  // 2) Agrupa cópias fixas duplicadas no mesmo mês e mantém apenas a melhor cópia
+  // 2) Agrupa cópias duplicadas na EXATA mesma data de ocorrência e mantém apenas a melhor cópia
   const groups = new Map();
   arr.forEach((i, idx) => {
-    if (!i || !i.fixed) return;
-    const vKey = i.viewMonth || String(i.date || '').slice(0, 7);
-    const gKey = `${vKey}|${fixedSemanticKey(i)}`;
+    if (!i || (!i.fixed && !i.repeat)) return;
+    const occDate = itemOccDate(i);
+    const gKey = `${i.seriesId || fixedSemanticKey(i)}|${occDate}`;
     if (!groups.has(gKey)) groups.set(gKey, []);
     groups.get(gKey).push({ item: i, idx });
   });
@@ -2562,7 +2903,6 @@ function deduplicateFixedItems(arr){
   const toRemoveIdx = new Set();
   for (const entries of groups.values()){
     if (entries.length <= 1) continue;
-    // Prioridade: 1) já marcado como pago/recebido; 2) que já tinha seriesId; 3) mais antigo na lista
     entries.sort((a, b) => {
       const paidDiff = (b.item.paid ? 1 : 0) - (a.item.paid ? 1 : 0);
       if (paidDiff !== 0) return paidDiff;
@@ -2587,8 +2927,15 @@ const norm = arr => {
     if (!i.kind) { i.kind = 'out'; i.type = 'deb'; }
     i.val = Math.round(Number(i.val) * 100) / 100;
     const isInst = !!(i.instTot && Number(i.instTot) > 1);
-    if (i.fixed && !isInst) i.fixed = true;
-    else delete i.fixed;
+    const occDate = (i.purchaseDate && /^\d{4}-\d{2}-\d{2}$/.test(i.purchaseDate)) ? i.purchaseDate : i.date;
+    const repRule = !isInst ? normalizeRepeatRule(i.repeat, occDate, !!i.fixed) : null;
+    if (repRule){
+      i.repeat = repRule;
+      i.fixed = true;
+    } else {
+      delete i.repeat;
+      delete i.fixed;
+    }
     if (isInst){
       i.instTot = Math.max(2, Math.round(Number(i.instTot)));
       i.instCur = Math.min(i.instTot, Math.max(1, Math.round(Number(i.instCur || 1))));
@@ -2596,7 +2943,7 @@ const norm = arr => {
       delete i.instCur;
       delete i.instTot;
     }
-    if (i.fixed){
+    if (i.fixed || i.repeat){
       if (!i.seriesId) i.seriesId = i.id;
     } else if (!isInst){
       delete i.seriesId;
@@ -3190,14 +3537,17 @@ function undoRolloverForCardBill(key){
   if (cardPayments[key]) cardPayments[key].rolledOver = false;
 }
 
-function rolloverPartialCardBillToNextMonth(card, billYm){
+function rolloverPartialCardBillToNextMonth(card, billYm, customRollAmount = null){
   const key = `${card.id}:${billYm}`;
-  const payInfo = cardPayments[key];
-  if (!payInfo || Number(payInfo.paidAmount || 0) <= 0) return false;
+  const payInfo = cardPayments[key] || { paidAmount: 0, rolledOver: false };
   const billItems = items.filter(x => x.kind === 'out' && x.type === 'cred' && x.cardId === card.id && itemViewKey(x) === billYm && !x.rolloverFrom);
   const totalBill = sum(billItems);
-  const remaining = Math.round((totalBill - Number(payInfo.paidAmount || 0)) * 100) / 100;
-  if (remaining <= 0) return false;
+  const paidAmt = Math.max(0, Math.round(Number(payInfo.paidAmount || 0) * 100) / 100);
+  const maxRollable = Math.max(0, Math.round((totalBill - paidAmt) * 100) / 100);
+  const rollAmt = (customRollAmount != null && !isNaN(Number(customRollAmount)))
+    ? Math.min(maxRollable, Math.round(Number(customRollAmount) * 100) / 100)
+    : maxRollable;
+  if (rollAmt <= 0) return false;
 
   const nextYm = shiftYmStr(billYm, 1);
   const dueStr = buildBillDateInYm(billYm, card.dueDay);
@@ -3210,13 +3560,15 @@ function rolloverPartialCardBillToNextMonth(card, billYm){
     type: 'cred',
     cardId: card.id,
     desc: `Saldo restante fatura ${billYm.slice(5)}/${billYm.slice(0, 4)}`,
-    val: remaining,
+    val: rollAmt,
     purchaseDate: dueStr,
     date: nextBillDate,
     paid: false,
     rolloverFrom: key
   });
+  payInfo.rolledAmount = rollAmt;
   payInfo.rolledOver = true;
+  cardPayments[key] = payInfo;
   return true;
 }
 
@@ -3243,78 +3595,201 @@ function autoRolloverOverdueCardBills(silent = true){
   return changed;
 }
 
-/* Gera automaticamente entradas e gastos fixos nos meses seguintes quando o usuário navega para eles */
+function parseUtcDateStr(dateStr){
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+function formatUtcDateStr(ms){
+  const d = new Date(ms);
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+}
+
+function generateOccurrencesInMonth(rule, anchorDateStr, targetYm){
+  if (!rule || !anchorDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(anchorDateStr)) return [];
+  const [aY, aM, aD] = anchorDateStr.split('-').map(Number);
+  const aMs = Date.UTC(aY, aM - 1, aD);
+  const [tY, tM] = targetYm.split('-').map(Number);
+  const mStart = Date.UTC(tY, tM - 1, 1);
+  const mEnd = Date.UTC(tY, tM, 0);
+  let effEnd = mEnd;
+  if (rule.until && /^\d{4}-\d{2}-\d{2}$/.test(rule.until)){
+    const uMs = parseUtcDateStr(rule.until);
+    if (uMs < effEnd) effEnd = uMs;
+  }
+  if (effEnd < mStart || aMs > effEnd) return [];
+
+  const interval = Math.max(1, Math.round(Number(rule.interval || 1)));
+  const unit = rule.unit || (rule.freq === 'weekly' ? 'week' : 'month');
+  const DAY_MS = 86400000;
+  const out = [];
+
+  if (unit === 'day'){
+    const stepMs = interval * DAY_MS;
+    const k = aMs >= mStart ? 0 : Math.ceil((mStart - aMs) / stepMs);
+    for (let cur = aMs + k * stepMs; cur <= effEnd; cur += stepMs){
+      out.push(formatUtcDateStr(cur));
+    }
+  } else if (unit === 'week'){
+    if (Array.isArray(rule.daysOfWeek) && rule.daysOfWeek.length > 0){
+      const aDow = new Date(aMs).getUTCDay();
+      const aWeekStart = aMs - aDow * DAY_MS;
+      const sDow = new Date(mStart).getUTCDay();
+      let wStart = Math.max(aWeekStart, mStart - sDow * DAY_MS);
+      const weeksDiff = Math.round((wStart - aWeekStart) / (7 * DAY_MS));
+      const rem = ((weeksDiff % interval) + interval) % interval;
+      if (rem !== 0) wStart += (interval - rem) * 7 * DAY_MS;
+
+      const sortedDays = [...rule.daysOfWeek].sort((a, b) => a - b);
+      for (let w = wStart; w <= effEnd; w += interval * 7 * DAY_MS){
+        for (const dow of sortedDays){
+          const cand = w + dow * DAY_MS;
+          if (cand >= aMs && cand >= mStart && cand <= effEnd){
+            out.push(formatUtcDateStr(cand));
+          }
+        }
+      }
+    } else {
+      const stepMs = interval * 7 * DAY_MS;
+      const k = aMs >= mStart ? 0 : Math.ceil((mStart - aMs) / stepMs);
+      for (let cur = aMs + k * stepMs; cur <= effEnd; cur += stepMs){
+        out.push(formatUtcDateStr(cur));
+      }
+    }
+  } else if (unit === 'month'){
+    const aTotal = aY * 12 + (aM - 1);
+    const tTotal = tY * 12 + (tM - 1);
+    const diff = tTotal - aTotal;
+    if (diff >= 0 && diff % interval === 0){
+      const maxDay = new Date(Date.UTC(tY, tM, 0)).getUTCDate();
+      const day = Math.min(aD, maxDay);
+      const cand = Date.UTC(tY, tM - 1, day);
+      if (cand >= aMs && cand >= mStart && cand <= effEnd){
+        out.push(formatUtcDateStr(cand));
+      }
+    }
+  } else if (unit === 'year'){
+    const yDiff = tY - aY;
+    if (yDiff >= 0 && yDiff % interval === 0 && tM === aM){
+      const maxDay = new Date(Date.UTC(tY, tM, 0)).getUTCDate();
+      const day = Math.min(aD, maxDay);
+      const cand = Date.UTC(tY, tM - 1, day);
+      if (cand >= aMs && cand >= mStart && cand <= effEnd){
+        out.push(formatUtcDateStr(cand));
+      }
+    }
+  }
+
+  return out;
+}
+
+function buildRecurringOccurrenceItem(tpl, occDateStr, keepViewMonth = null){
+  const kind = tpl.kind === 'in' ? 'in' : 'out';
+  const seriesKey = tpl.seriesId || tpl.id;
+  const anchor = (tpl.repeat && tpl.repeat.anchorDate) || itemOccDate(tpl) || occDateStr;
+  const ruleCopy = normalizeRepeatRule(tpl.repeat, anchor, true);
+  const newItem = {
+    id: uid(),
+    kind,
+    desc: tpl.desc,
+    val: tpl.val,
+    date: occDateStr,
+    paid: false,
+    fixed: true,
+    repeat: ruleCopy,
+    seriesId: seriesKey
+  };
+  if (keepViewMonth) newItem.viewMonth = keepViewMonth;
+  if (kind === 'out'){
+    newItem.type = tpl.type || 'deb';
+    if (tpl.type === 'cred' && tpl.cardId){
+      const cardObj = cards.find(c => String(c.id) === String(tpl.cardId));
+      if (cardObj){
+        newItem.cardId = cardObj.id;
+        newItem.purchaseDate = occDateStr;
+        const billYm = calcCardBillingYm(occDateStr, cardObj);
+        newItem.date = buildBillDateInYm(billYm, cardObj.dueDay);
+      }
+    }
+  }
+  return newItem;
+}
+
+function populateSeriesOccurrencesInMonth(tpl, targetYm, keepViewMonth = null){
+  const anchor = (tpl.repeat && tpl.repeat.anchorDate) || itemOccDate(tpl);
+  const rule = normalizeRepeatRule(tpl.repeat, anchor, !!tpl.fixed);
+  if (!rule) return 0;
+  const occDates = generateOccurrencesInMonth(rule, anchor, targetYm);
+  if (!occDates.length) return 0;
+
+  const seriesKey = tpl.seriesId || tpl.id;
+  const semKey = fixedSemanticKey(tpl);
+  const existingKeys = new Set();
+  for (const x of items){
+    if (!x.fixed && !x.repeat) continue;
+    const od = itemOccDate(x);
+    if (x.seriesId) existingKeys.add(`sid:${x.seriesId}|${od}`);
+    existingKeys.add(`sem:${fixedSemanticKey(x)}|${od}`);
+  }
+  const trashedKeys = new Set();
+  for (const t of pruneTrash(trash)){
+    if (!t.fixed && !t.repeat) continue;
+    const od = itemOccDate(t);
+    if (t.seriesId) trashedKeys.add(`sid:${t.seriesId}|${od}`);
+    trashedKeys.add(`sem:${fixedSemanticKey(t)}|${od}`);
+  }
+
+  let created = 0;
+  const affectedCardBills = new Set();
+  for (const occDate of occDates){
+    const kSid = `sid:${seriesKey}|${occDate}`;
+    const kSem = `sem:${semKey}|${occDate}`;
+    if (existingKeys.has(kSid) || existingKeys.has(kSem) || trashedKeys.has(kSid) || trashedKeys.has(kSem)) continue;
+    const createdItem = buildRecurringOccurrenceItem(tpl, occDate, keepViewMonth);
+    items.push(createdItem);
+    existingKeys.add(kSid);
+    existingKeys.add(kSem);
+    if (createdItem.cardId) affectedCardBills.add(`${createdItem.cardId}:${itemViewKey(createdItem)}`);
+    created++;
+  }
+  affectedCardBills.forEach(cbKey => {
+    const [cId, bYm] = cbKey.split(':');
+    syncCardItemsPaidState(cId, bYm);
+  });
+  return created;
+}
+
+/* Gera automaticamente entradas e gastos recorrentes no mês visualizado */
 function ensureFixedForCurrentMonth(silent = false){
   deduplicateFixedItems(items);
   const targetYm = curKey();
-  const fixedTemplates = new Map();
+  const seriesTemplates = new Map();
   for (const item of items){
-    if (!item.fixed) continue;
+    if (!item.fixed && !item.repeat) continue;
     const kindKey = item.kind === 'in' ? 'in' : 'out';
     const key = kindKey + ':' + (item.seriesId || item.id);
-    const itemYm = itemViewKey(item);
-    if (itemYm <= targetYm){
-      const prev = fixedTemplates.get(key);
-      if (!prev || itemYm > itemViewKey(prev)) fixedTemplates.set(key, item);
+    const occYm = itemOccDate(item).slice(0, 7);
+    if (occYm <= targetYm){
+      const prev = seriesTemplates.get(key);
+      if (!prev || itemOccDate(item) > itemOccDate(prev)) seriesTemplates.set(key, item);
     }
   }
-  if (!fixedTemplates.size) return false;
-
-  const existingSeriesInMonth = new Set(
-    items.filter(x => itemViewKey(x) === targetYm && (x.seriesId || x.id))
-      .map(x => (x.kind === 'in' ? 'in' : 'out') + ':' + (x.seriesId || x.id))
-  );
-  const existingSemanticInMonth = new Set(
-    items.filter(x => itemViewKey(x) === targetYm)
-      .map(x => fixedSemanticKey(x))
-  );
-  const trashedSeriesInMonth = new Set(
-    pruneTrash(trash).filter(x => itemViewKey(x) === targetYm && (x.seriesId || x.id))
-      .map(x => (x.kind === 'in' ? 'in' : 'out') + ':' + (x.seriesId || x.id))
-  );
-  const trashedSemanticInMonth = new Set(
-    pruneTrash(trash).filter(x => itemViewKey(x) === targetYm && x.fixed)
-      .map(x => fixedSemanticKey(x))
-  );
+  if (!seriesTemplates.size) return false;
 
   let addedIn = 0, addedOut = 0;
-  for (const [compoundKey, tpl] of fixedTemplates.entries()){
-    const semKey = fixedSemanticKey(tpl);
-    if (
-      existingSeriesInMonth.has(compoundKey) ||
-      existingSemanticInMonth.has(semKey) ||
-      trashedSeriesInMonth.has(compoundKey) ||
-      trashedSemanticInMonth.has(semKey)
-    ) continue;
-    const seriesKey = tpl.seriesId || tpl.id;
-    const kind = tpl.kind === 'in' ? 'in' : 'out';
-    const [ty, tm] = targetYm.split('-').map(Number);
-    const maxDay = new Date(ty, tm, 0).getDate();
-    const day = Math.min(parseInt(tpl.date.slice(8), 10) || 1, maxDay);
-    const newItem = {
-      id: uid(),
-      kind,
-      desc: tpl.desc,
-      val: tpl.val,
-      date: `${targetYm}-${pad(day)}`,
-      paid: false,
-      fixed: true,
-      seriesId: seriesKey
-    };
-    if (kind === 'out') newItem.type = tpl.type || 'deb';
-    items.push(newItem);
-    existingSeriesInMonth.add(compoundKey);
-    existingSemanticInMonth.add(semKey);
-    if (kind === 'in') addedIn++;
-    else addedOut++;
+  for (const tpl of seriesTemplates.values()){
+    const count = populateSeriesOccurrencesInMonth(tpl, targetYm, null);
+    if (count > 0){
+      if (tpl.kind === 'in') addedIn += count;
+      else addedOut += count;
+    }
   }
   const totalAdded = addedIn + addedOut;
   if (totalAdded > 0){
     save();
     if (!silent){
-      if (addedIn && addedOut) toast(`${addedIn} entrada(s) e ${addedOut} gasto(s) fixo(s) adicionados neste mês`);
-      else if (addedIn) toast(`${addedIn} entrada(s) fixa(s) adicionada(s) neste mês`);
-      else toast(`${addedOut} gasto(s) fixo(s) adicionado(s) neste mês`);
+      if (addedIn && addedOut) toast(`${addedIn} entrada(s) e ${addedOut} gasto(s) recorrente(s) adicionados neste mês`);
+      else if (addedIn) toast(`${addedIn} entrada(s) recorrente(s) adicionada(s) neste mês`);
+      else toast(`${addedOut} gasto(s) recorrente(s) adicionado(s) neste mês`);
     }
     return true;
   }
@@ -3368,7 +3843,7 @@ function renderList(kind, ul){
   const sig = JSON.stringify({
     items: list.map(i => [
       i.id, i.desc, i.val, i.date, i.purchaseDate || '', i.type || '', i.cardId || '', i.rolloverFrom || '',
-      !!i.paid, !!i.fixed, i.instCur || 0, i.instTot || 0,
+      !!i.paid, !!i.fixed, repeatRuleSig(i.repeat), i.instCur || 0, i.instTot || 0,
       !i.paid && (i.date < t || (i.viewMonth && i.date.slice(0,7) < i.viewMonth)),
       pendingSettle.has(i.id), i.id === editing, i.id === flashId, i.id === popId
     ]),
@@ -3441,7 +3916,8 @@ function renderList(kind, ul){
         const refDate = ch.purchaseDate || ch.date;
         const [, cm, cd] = refDate.split('-');
         const instPill = (ch.instTot && ch.instTot > 1) ? ` <span class="pill inst">${ch.instCur || 1}/${ch.instTot}</span>` : '';
-        const fixPill = ch.fixed ? ` <span class="pill fix">Fixo</span>` : '';
+        const repLabelCh = ch.repeat ? formatRepeatBadge(ch.repeat) : (ch.fixed ? 'Mensal' : '');
+        const fixPill = repLabelCh ? ` <span class="pill fix">${chatEsc(repLabelCh)}</span>` : '';
         const rollPill = ch.rolloverFrom ? ` <span class="pill part">fatura anterior</span>` : '';
         const isEditChild = ch.id === editing;
         return `
@@ -3541,7 +4017,10 @@ function renderList(kind, ul){
                 targetItem.desc,
                 Number(targetItem.instCur || 1),
                 Number(targetItem.instTot || sibs.length),
-                sibs.length
+                sibs.length,
+                !(targetItem.instTot > 1) && (targetItem.repeat || targetItem.fixed)
+                  ? normalizeRepeatRule(targetItem.repeat, itemOccDate(targetItem), !!targetItem.fixed)
+                  : null
               );
               if (!delScope) return;
               if (delScope === 'all') toDeleteList = sibs;
@@ -3612,7 +4091,7 @@ function renderList(kind, ul){
     if (kind === 'out') {
       titleRow.append(mk('span','pill ' + i.type, i.type === 'cred' ? 'Crédito' : 'Débito/Pix'));
     }
-    if (i.fixed) titleRow.append(mk('span','pill fix', 'Fixo'));
+    if (i.repeat || i.fixed) titleRow.append(mk('span','pill fix', formatRepeatBadge(i.repeat) || 'Mensal'));
 
     const [,m,d] = i.date.split('-');
     const status = i.paid ? (kind === 'in' ? ' · recebido' : ' · pago') : (late ? ' · atrasado' : '');
@@ -3656,7 +4135,10 @@ function renderList(kind, ul){
             i.desc,
             Number(i.instCur || 1),
             Number(i.instTot || sibs.length),
-            sibs.length
+            sibs.length,
+            !(i.instTot > 1) && (i.repeat || i.fixed)
+              ? normalizeRepeatRule(i.repeat, itemOccDate(i), !!i.fixed)
+              : null
           );
           if (!delScope) return;
           if (delScope === 'all') toDeleteList = sibs;
@@ -3717,19 +4199,35 @@ function render(){
   if ($('mobAllEnd')) $('mobAllEnd').checked = !!(prefs.inEnd && prefs.outEnd);
 
   const ins = monthItems('in'), outs = monthItems('out');
-  const tIn = sum(ins), tOut = sum(outs);
-  const deb = sum(outs.filter(i => i.type !== 'cred')), cred = sum(outs.filter(i => i.type === 'cred'));
-  const got = sum(ins.filter(i => i.paid));
   const validCardIds = new Set(cards.map(c => c.id));
+  let rolledOutSum = 0;
+  for (const c of cards){
+    const cItems = outs.filter(i => i.type === 'cred' && i.cardId === c.id);
+    if (!cItems.length) continue;
+    const pInfo = cardPayments[`${c.id}:${curKey()}`];
+    if (pInfo && pInfo.rolledOver){
+      const cTotal = sum(cItems);
+      const paidPart = Math.max(0, Math.round(Number(pInfo.paidAmount || 0) * 100) / 100);
+      const rem = Math.max(0, Math.round((cTotal - paidPart) * 100) / 100);
+      rolledOutSum += rem;
+    }
+  }
+  rolledOutSum = Math.round(rolledOutSum * 100) / 100;
+
+  const tIn = sum(ins);
+  const tOut = Math.max(0, Math.round((sum(outs) - rolledOutSum) * 100) / 100);
+  const deb = sum(outs.filter(i => i.type !== 'cred'));
+  const cred = Math.max(0, Math.round((sum(outs.filter(i => i.type === 'cred')) - rolledOutSum) * 100) / 100);
+  const got = sum(ins.filter(i => i.paid));
   const standalonePaid = sum(outs.filter(i => !(i.type === 'cred' && i.cardId && validCardIds.has(i.cardId)) && i.paid));
   let cardsPaidSum = 0;
   for (const c of cards){
     const cItems = outs.filter(i => i.type === 'cred' && i.cardId === c.id);
     if (!cItems.length) continue;
-    const cTotal = sum(cItems);
     const pInfo = cardPayments[`${c.id}:${curKey()}`];
     if (pInfo && Number(pInfo.paidAmount || 0) > 0){
-      cardsPaidSum += Math.min(cTotal, Math.round(Number(pInfo.paidAmount) * 100) / 100);
+      const effTotal = pInfo.rolledOver ? sum(cItems) - Math.max(0, Math.round((sum(cItems) - Number(pInfo.paidAmount || 0)) * 100) / 100) : sum(cItems);
+      cardsPaidSum += Math.min(Math.max(0, effTotal), Math.round(Number(pInfo.paidAmount) * 100) / 100);
     }
   }
   const paid = Math.round((standalonePaid + cardsPaidSum) * 100) / 100;
@@ -3787,9 +4285,179 @@ document.querySelectorAll('[data-close]').forEach(btn => {
   btn.onclick = () => closePanel(btn.dataset.close);
 });
 
-/* ---------- formulários ---------- */
+/* ---------- formulários e controle de repetição ("Se repete") ---------- */
 const forms = document.querySelectorAll('form[data-kind]');
-const inFixedChk = $('inFixedChk');
+
+function createRepeatFormController(prefix, getAnchorDateFn, onChangeExtra){
+  const freqSel = $(prefix + 'RepeatFreq');
+  const panel = $(prefix + 'RepeatPanel');
+  const summaryEl = $(prefix + 'RepeatSummary');
+  const toggleBtn = $(prefix + 'RepeatToggleBtn');
+  const bodyEl = $(prefix + 'RepeatBody');
+  const unitWrap = $(prefix + 'RepUnitWrap');
+  const intWrap = $(prefix + 'RepIntWrap');
+  const unitSel = $(prefix + 'RepUnit');
+  const intInp = $(prefix + 'RepInterval');
+  const daysWrap = $(prefix + 'RepDaysWrap');
+  const daysBox = $(prefix + 'RepDays');
+  const endTypeSel = $(prefix + 'RepEndType');
+  const endDateWrap = $(prefix + 'RepEndDateWrap');
+  const endDateInp = $(prefix + 'RepEndDate');
+
+  let bodyExpanded = false;
+
+  function setBodyExpanded(next){
+    bodyExpanded = !!next;
+    if (bodyEl) bodyEl.hidden = !bodyExpanded;
+    if (toggleBtn){
+      toggleBtn.setAttribute('aria-expanded', bodyExpanded);
+      toggleBtn.innerHTML = `<span>${bodyExpanded ? 'Recolher' : 'Opções'}</span><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
+    }
+  }
+
+  function getSelectedDays(){
+    if (!daysBox) return [];
+    return Array.from(daysBox.querySelectorAll('.rep-day-btn.on'))
+      .map(b => Number(b.dataset.dow))
+      .filter(n => Number.isInteger(n) && n >= 0 && n <= 6)
+      .sort((a, b) => a - b);
+  }
+
+  function setSelectedDays(daysArr){
+    if (!daysBox) return;
+    const set = new Set((daysArr || []).map(Number));
+    daysBox.querySelectorAll('.rep-day-btn').forEach(btn => {
+      btn.classList.toggle('on', set.has(Number(btn.dataset.dow)));
+    });
+  }
+
+  function getRule(){
+    if (!freqSel || freqSel.value === 'never') return null;
+    const freq = freqSel.value;
+    const anchorDate = getAnchorDateFn() || defaultDate();
+    const until = (endTypeSel && endTypeSel.value === 'date' && endDateInp && /^\d{4}-\d{2}-\d{2}$/.test(endDateInp.value))
+      ? endDateInp.value
+      : null;
+    if (freq === 'weekly'){
+      return { freq: 'weekly', interval: 1, unit: 'week', daysOfWeek: null, until, anchorDate };
+    }
+    if (freq === 'monthly'){
+      return { freq: 'monthly', interval: 1, unit: 'month', daysOfWeek: null, until, anchorDate };
+    }
+    const unit = unitSel ? unitSel.value : 'month';
+    const interval = Math.min(365, Math.max(1, parseInt(intInp?.value || '1', 10) || 1));
+    const daysOfWeek = unit === 'week' ? getSelectedDays() : null;
+    return normalizeRepeatRule({ freq: 'custom', interval, unit, daysOfWeek, until, anchorDate }, anchorDate, false);
+  }
+
+  function sync(){
+    if (!freqSel || !panel) return;
+    const freq = freqSel.value;
+    if (freq === 'never'){
+      panel.hidden = true;
+      setBodyExpanded(false);
+      return;
+    }
+    panel.hidden = false;
+    const isCustom = freq === 'custom';
+    if (unitWrap) unitWrap.hidden = !isCustom;
+    if (intWrap) intWrap.hidden = !isCustom;
+
+    const unit = isCustom ? (unitSel?.value || 'month') : (freq === 'weekly' ? 'week' : 'month');
+    if (daysWrap) daysWrap.hidden = !(isCustom && unit === 'week');
+    if (isCustom && unit === 'week' && getSelectedDays().length === 0){
+      const aDate = getAnchorDateFn() || defaultDate();
+      const [ay, am, ad] = aDate.split('-').map(Number);
+      const dow = new Date(Date.UTC(ay, am - 1, ad)).getUTCDay();
+      setSelectedDays([dow]);
+    }
+
+    const hasEndDate = endTypeSel && endTypeSel.value === 'date';
+    if (endDateWrap) endDateWrap.hidden = !hasEndDate;
+    if (hasEndDate && endDateInp && !endDateInp.value){
+      const aDate = getAnchorDateFn() || defaultDate();
+      endDateInp.value = addMonthsToDateStr(aDate, 3);
+    }
+
+    const rule = getRule();
+    if (summaryEl){
+      const span = summaryEl.querySelector('span');
+      if (span) span.textContent = formatRepeatSummary(rule);
+    }
+  }
+
+  function setFromRule(rule, anchorDate){
+    if (!freqSel) return;
+    if (!rule){
+      freqSel.value = 'never';
+      if (unitSel) unitSel.value = 'month';
+      if (intInp) intInp.value = '1';
+      setSelectedDays([]);
+      if (endTypeSel) endTypeSel.value = 'never';
+      if (endDateInp) endDateInp.value = '';
+      setBodyExpanded(false);
+      sync();
+      return;
+    }
+    freqSel.value = rule.freq || 'monthly';
+    if (unitSel) unitSel.value = rule.unit || 'month';
+    if (intInp) intInp.value = String(rule.interval || 1);
+    if (Array.isArray(rule.daysOfWeek) && rule.daysOfWeek.length){
+      setSelectedDays(rule.daysOfWeek);
+    } else if (anchorDate){
+      const [ay, am, ad] = anchorDate.split('-').map(Number);
+      setSelectedDays([new Date(Date.UTC(ay, am - 1, ad)).getUTCDay()]);
+    } else {
+      setSelectedDays([]);
+    }
+    if (rule.until){
+      if (endTypeSel) endTypeSel.value = 'date';
+      if (endDateInp) endDateInp.value = rule.until;
+    } else {
+      if (endTypeSel) endTypeSel.value = 'never';
+      if (endDateInp) endDateInp.value = '';
+    }
+    setBodyExpanded(rule.freq === 'custom' || !!rule.until);
+    sync();
+  }
+
+  if (freqSel) freqSel.onchange = () => {
+    if (freqSel.value === 'custom'){
+      if (unitSel && !unitSel.dataset.touched) unitSel.value = 'week';
+      if (intInp && (!intInp.value || intInp.value === '1')) intInp.value = '2';
+      setBodyExpanded(true);
+    } else if (freqSel.value === 'weekly' || freqSel.value === 'monthly'){
+      setBodyExpanded(false);
+    }
+    sync();
+    if (onChangeExtra) onChangeExtra();
+  };
+  if (toggleBtn) toggleBtn.onclick = () => setBodyExpanded(!bodyExpanded);
+  if (unitSel) unitSel.onchange = () => { unitSel.dataset.touched = '1'; sync(); };
+  if (intInp) intInp.oninput = sync;
+  if (endTypeSel) endTypeSel.onchange = sync;
+  if (endDateInp) endDateInp.onchange = sync;
+  if (daysBox) daysBox.onclick = e => {
+    const btn = e.target.closest('.rep-day-btn');
+    if (!btn) return;
+    btn.classList.toggle('on');
+    if (getSelectedDays().length === 0) btn.classList.add('on');
+    sync();
+  };
+
+  return {
+    getFreq: () => (freqSel ? freqSel.value : 'never'),
+    isRepeating: () => !!(freqSel && freqSel.value !== 'never'),
+    getRule,
+    setFromRule,
+    sync,
+    reset: () => {
+      if (unitSel) delete unitSel.dataset.touched;
+      setFromRule(null, null);
+    }
+  };
+}
+
 const inInstChk = $('inInstChk');
 const inInstRow = $('inInstRow');
 const inInstCur = $('inInstCur');
@@ -3797,11 +4465,22 @@ const inInstTot = $('inInstTot');
 const inValLabel = $('inValLabel');
 const inInstHint = $('inInstHint');
 
+const inRepeatCtrl = createRepeatFormController(
+  'in',
+  () => document.querySelector('form[data-kind="in"] input[name="date"]')?.value || defaultDate(),
+  () => {
+    if (inRepeatCtrl.isRepeating() && inInstChk) inInstChk.checked = false;
+    syncInFormExtras();
+  }
+);
+
 function syncInFormExtras(){
   if (!inInstRow) return;
-  const isFixed = !!(inFixedChk && inFixedChk.checked);
-  const isInst = !isFixed && !!(inInstChk && inInstChk.checked);
-  if (isFixed && inInstChk) inInstChk.checked = false;
+  const isRep = inRepeatCtrl.isRepeating();
+  if ($('inInstToggleWrap')) $('inInstToggleWrap').hidden = isRep;
+  const isInst = !isRep && !!(inInstChk && inInstChk.checked);
+  if ($('inRepeatWrap')) $('inRepeatWrap').hidden = isInst;
+  if (isRep && inInstChk) inInstChk.checked = false;
   inInstRow.hidden = !isInst;
   if (!isInst && inInstTot) inInstTot.value = '2';
   const tot = Math.max(2, parseInt(inInstTot?.value || '2', 10) || 2);
@@ -3817,27 +4496,34 @@ function syncInFormExtras(){
       ? `Serão lançadas ${rem + 1} parcelas (${cur}/${tot} até ${tot}/${tot}) nos próximos meses.`
       : `Última parcela (${cur}/${tot}) será lançada neste mês.`;
   }
+  inRepeatCtrl.sync();
 }
 
-if (inFixedChk) inFixedChk.onchange = () => {
-  if (inFixedChk.checked && inInstChk) inInstChk.checked = false;
-  syncInFormExtras();
-};
+const inDateInputEl = document.querySelector('form[data-kind="in"] input[name="date"]');
+if (inDateInputEl) inDateInputEl.addEventListener('change', () => inRepeatCtrl.sync());
 if (inInstChk) inInstChk.onchange = () => {
-  if (inInstChk.checked && inFixedChk) inFixedChk.checked = false;
+  if (inInstChk.checked) inRepeatCtrl.reset();
   syncInFormExtras();
 };
 if (inInstCur) inInstCur.oninput = syncInFormExtras;
 if (inInstTot) inInstTot.oninput = syncInFormExtras;
 
 const outPayType = $('outPayType');
-const outFixedChk = $('outFixedChk');
 const outInstChk = $('outInstChk');
 const outInstRow = $('outInstRow');
 const outInstCur = $('outInstCur');
 const outInstTot = $('outInstTot');
 const outValLabel = $('outValLabel');
 const outInstHint = $('outInstHint');
+
+const outRepeatCtrl = createRepeatFormController(
+  'out',
+  () => document.querySelector('form[data-kind="out"] input[name="date"]')?.value || defaultDate(),
+  () => {
+    if (outRepeatCtrl.isRepeating() && outInstChk) outInstChk.checked = false;
+    syncOutFormExtras();
+  }
+);
 
 function renderOutCardSelect(preserveVal = true){
   const sel = $('outCardId');
@@ -3860,7 +4546,7 @@ function renderOutCardSelect(preserveVal = true){
   cards.forEach(c => {
     const opt = document.createElement('option');
     opt.value = c.id;
-    opt.textContent = `${c.name} (fecha dia ${c.closeDay})`;
+    opt.textContent = c.name;
     sel.appendChild(opt);
   });
 
@@ -3886,11 +4572,13 @@ function updateOutCardBillHint(){
   if (!isCred){
     hint.hidden = true;
     sel.classList.remove('needs-choice');
+    if (typeof syncCustomSelect === 'function') syncCustomSelect(sel);
     return;
   }
   if (sel.value === '__none__'){
     sel.classList.remove('needs-choice');
     hint.hidden = true;
+    if (typeof syncCustomSelect === 'function') syncCustomSelect(sel);
     return;
   }
   const card = cards.find(c => c.id === sel.value);
@@ -3905,6 +4593,7 @@ function updateOutCardBillHint(){
       sel.classList.remove('needs-choice');
       hint.hidden = true;
     }
+    if (typeof syncCustomSelect === 'function') syncCustomSelect(sel);
     return;
   }
   sel.classList.remove('needs-choice');
@@ -3916,13 +4605,16 @@ function updateOutCardBillHint(){
   hint.innerHTML = shifted
     ? `📅 Como o <b>${chatEsc(card.name)}</b> fecha dia <b>${card.closeDay}</b>, esta compra entra na fatura de <b>${mName}</b> (vence dia ${card.dueDay}).`
     : `📅 Entra na fatura de <b>${mName}</b> (fecha dia ${card.closeDay} · vence dia ${card.dueDay}).`;
+  if (typeof syncCustomSelect === 'function') syncCustomSelect(sel);
 }
 
 function syncOutFormExtras(){
   if (!outPayType || !outInstRow) return;
-  const isFixed = !!(outFixedChk && outFixedChk.checked);
-  const isInst = !isFixed && !!(outInstChk && outInstChk.checked);
-  if (isFixed && outInstChk) outInstChk.checked = false;
+  const isRep = outRepeatCtrl.isRepeating();
+  if ($('outInstToggleWrap')) $('outInstToggleWrap').hidden = isRep;
+  const isInst = !isRep && !!(outInstChk && outInstChk.checked);
+  if ($('outRepeatWrap')) $('outRepeatWrap').hidden = isInst;
+  if (isRep && outInstChk) outInstChk.checked = false;
   outInstRow.hidden = !isInst;
   if (!isInst && outInstTot) outInstTot.value = '2';
   const tot = Math.max(2, parseInt(outInstTot?.value || '2', 10) || 2);
@@ -3939,19 +4631,19 @@ function syncOutFormExtras(){
       ? `Serão lançadas ${rem + 1} parcelas (${cur}/${tot} até ${tot}/${tot})${isDeb ? ' no Débito/Pix' : ''} nos próximos meses.`
       : `Última parcela (${cur}/${tot}) será lançada neste mês.`;
   }
+  outRepeatCtrl.sync();
   updateOutCardBillHint();
 }
 
 if (outPayType) outPayType.onchange = syncOutFormExtras;
 if ($('outCardId')) $('outCardId').onchange = updateOutCardBillHint;
 const outDateInputEl = document.querySelector('form[data-kind="out"] input[name="date"]');
-if (outDateInputEl) outDateInputEl.addEventListener('change', updateOutCardBillHint);
-if (outFixedChk) outFixedChk.onchange = () => {
-  if (outFixedChk.checked && outInstChk) outInstChk.checked = false;
-  syncOutFormExtras();
-};
+if (outDateInputEl) outDateInputEl.addEventListener('change', () => {
+  outRepeatCtrl.sync();
+  updateOutCardBillHint();
+});
 if (outInstChk) outInstChk.onchange = () => {
-  if (outInstChk.checked && outFixedChk) outFixedChk.checked = false;
+  if (outInstChk.checked) outRepeatCtrl.reset();
   syncOutFormExtras();
 };
 if (outInstCur) outInstCur.oninput = syncOutFormExtras;
@@ -3988,7 +4680,7 @@ if (outInstTot) outInstTot.oninput = syncOutFormExtras;
   return [target];
 }
 
-function askInstallmentSeriesScope(mode, desc, curNum, totNum, countSiblings){
+function askInstallmentSeriesScope(mode, desc, curNum, totNum, countSiblings, repeatRule = null){
   return new Promise(resolve => {
     const dlg = $('seriesDialog');
     const badge = $('seriesDlgBadge');
@@ -3999,16 +4691,29 @@ function askInstallmentSeriesScope(mode, desc, curNum, totNum, countSiblings){
     const btnAll = $('seriesBtnAll');
 
     const isDelete = mode === 'delete';
-    badge.textContent = `Parcela ${curNum}/${totNum}`;
-    title.textContent = isDelete
-      ? `Excluir apenas esta parcela ou todas as ${countSiblings}?`
-      : `Atualizar todas as ${countSiblings} parcelas de "${desc}"?`;
-    descEl.innerHTML = isDelete
-      ? `Se escolher <b>Todas as parcelas</b>, todas as <b>${countSiblings}</b> parcelas desta série serão movidas para a lixeira.`
-      : `O novo valor, nome, cartão e quantidade de parcelas serão aplicados nas demais parcelas da série (parcelas já pagas permanecem marcadas como pagas).`;
+    const isRepeatSeries = !!repeatRule;
 
-    btnSingle.textContent = 'Só esta parcela';
-    btnAll.textContent = isDelete ? `Todas (${countSiblings})` : 'Todas as parcelas';
+    if (isRepeatSeries){
+      badge.textContent = `Recorrente · ${formatRepeatBadge(repeatRule)}`;
+      title.textContent = isDelete
+        ? `Excluir apenas esta ocorrência ou toda a série (${countSiblings})?`
+        : `Atualizar esta e as próximas ocorrências de "${desc}"?`;
+      descEl.innerHTML = isDelete
+        ? `Se escolher <b>Todas (${countSiblings})</b>, todas as <b>${countSiblings}</b> ocorrências lançadas serão movidas para a lixeira.`
+        : `O novo valor, nome, repetição e forma de pagamento serão aplicados nesta ocorrência e nas próximas (ocorrências anteriores já pagas permanecem intactas).`;
+      btnSingle.textContent = 'Só esta ocorrência';
+      btnAll.textContent = isDelete ? `Todas (${countSiblings})` : 'Esta e as próximas';
+    } else {
+      badge.textContent = `Parcela ${curNum}/${totNum}`;
+      title.textContent = isDelete
+        ? `Excluir apenas esta parcela ou todas as ${countSiblings}?`
+        : `Atualizar todas as ${countSiblings} parcelas de "${desc}"?`;
+      descEl.innerHTML = isDelete
+        ? `Se escolher <b>Todas as parcelas</b>, todas as <b>${countSiblings}</b> parcelas desta série serão movidas para a lixeira.`
+        : `O novo valor, nome, cartão e quantidade de parcelas serão aplicados nas demais parcelas da série (parcelas já pagas permanecem marcadas como pagas).`;
+      btnSingle.textContent = 'Só esta parcela';
+      btnAll.textContent = isDelete ? `Todas (${countSiblings})` : 'Todas as parcelas';
+    }
     btnAll.style.background = isDelete ? '#c5221f' : '';
 
     const cleanup = ans => {
@@ -4040,19 +4745,19 @@ function askInstallmentSeriesScope(mode, desc, curNum, totNum, countSiblings){
 
 function resetForms(){
   editing = null;
-forms.forEach(f => {
+  forms.forEach(f => {
     f.reset();
     f.date.value = defaultDate();
     f.querySelector('.btn').textContent = 'Adicionar';
     f.closest('.card').classList.remove('editing');
   });
-  if (inFixedChk) inFixedChk.checked = false;
+  inRepeatCtrl.reset();
   if (inInstChk) inInstChk.checked = false;
   if (inInstCur) inInstCur.value = '1';
   if (inInstTot) inInstTot.value = '2';
   syncInFormExtras();
 
-  if (outFixedChk) outFixedChk.checked = false;
+  outRepeatCtrl.reset();
   if (outInstChk) outInstChk.checked = false;
   if (outInstCur) outInstCur.value = '1';
   if (outInstTot) outInstTot.value = '2';
@@ -4061,6 +4766,18 @@ forms.forEach(f => {
 }
 let editingItemObj = null;
 let editingOrigInputDate = '';
+
+const edRepeatCtrl = createRepeatFormController(
+  'ed',
+  () => $('edDate')?.value || defaultDate(),
+  () => {
+    if (edRepeatCtrl.isRepeating() && $('edInstChk')){
+      $('edInstChk').checked = false;
+      $('edInstTot').value = '1';
+    }
+    syncEditModalExtras();
+  }
+);
 
 function renderEditCardSelect(selectedId = ''){
   const sel = $('edCardId');
@@ -4074,7 +4791,7 @@ function renderEditCardSelect(selectedId = ''){
   cards.forEach(c => {
     const opt = document.createElement('option');
     opt.value = c.id;
-    opt.textContent = `${c.name} (fecha dia ${c.closeDay})`;
+    opt.textContent = c.name;
     sel.appendChild(opt);
   });
 
@@ -4088,10 +4805,11 @@ function renderEditCardSelect(selectedId = ''){
 function syncEditModalExtras(){
   if (!editingItemObj) return;
   const isIn = editingItemObj.kind === 'in';
-  const isFixed = !!$('edFixedChk').checked;
-  $('edInstToggleWrap').hidden = false;
-  const isInst = !isFixed && !!$('edInstChk').checked;
-  if (isFixed) $('edInstChk').checked = false;
+  const isRep = edRepeatCtrl.isRepeating();
+  $('edInstToggleWrap').hidden = isRep;
+  const isInst = !isRep && !!$('edInstChk').checked;
+  if ($('edRepeatWrap')) $('edRepeatWrap').hidden = isInst;
+  if (isRep && $('edInstChk')) $('edInstChk').checked = false;
   $('edInstRow').hidden = !isInst;
   if (!isInst) $('edInstTot').value = '2';
   const tot = Math.max(2, parseInt($('edInstTot').value || '2', 10) || 2);
@@ -4104,6 +4822,7 @@ function syncEditModalExtras(){
       ? `Parcelas ${cur}/${tot} até ${tot}/${tot} nos próximos meses.`
       : `Última parcela (${cur}/${tot}) neste mês.`;
   }
+  edRepeatCtrl.sync();
 
   if (isIn){
     $('edTypeWrap').hidden = true;
@@ -4167,7 +4886,6 @@ function startEdit(i){
   $('editModalKindBadge').textContent = isIn ? 'Entrada' : 'Gasto';
   $('editModalKindBadge').className = 'pill ' + (isIn ? 'fix' : (i.type === 'cred' ? 'cred' : 'deb'));
   $('edDescLbl').childNodes[0].textContent = isIn ? 'Entrada ' : 'Gasto ';
-  $('edFixedLbl').textContent = isIn ? 'Entrada fixa' : 'Gasto fixo';
 
   $('edDesc').value = i.desc;
   $('edVal').value = i.val;
@@ -4175,15 +4893,16 @@ function startEdit(i){
   $('edDate').value = editingOrigInputDate;
 
   const hasInst = !!(i.instTot && i.instTot > 1);
+  const existingRule = !hasInst ? normalizeRepeatRule(i.repeat, editingOrigInputDate, !!i.fixed) : null;
   if (isIn){
-    $('edFixedChk').checked = !!i.fixed && !hasInst;
+    edRepeatCtrl.setFromRule(existingRule, editingOrigInputDate);
     $('edInstChk').checked = hasInst;
     $('edInstCur').value = String(i.instCur || 1);
     $('edInstTot').value = String(i.instTot || 2);
   } else {
     $('edType').value = i.type || 'deb';
     renderEditCardSelect(i.cardId || '');
-    $('edFixedChk').checked = !!i.fixed && !hasInst;
+    edRepeatCtrl.setFromRule(existingRule, editingOrigInputDate);
     $('edInstChk').checked = hasInst;
     $('edInstCur').value = String(i.instCur || 1);
     $('edInstTot').value = String(i.instTot || 1);
@@ -4200,16 +4919,9 @@ if ($('cancelEditModalBtn')) $('cancelEditModalBtn').onclick = closeEditModal;
 if ($('editItemModal')) $('editItemModal').onclick = e => { if (e.target === $('editItemModal')) closeEditModal(); };
 if ($('edType')) $('edType').onchange = syncEditModalExtras;
 if ($('edCardId')) $('edCardId').onchange = syncEditModalExtras;
-if ($('edDate')) $('edDate').onchange = syncEditModalExtras;
-if ($('edFixedChk')) $('edFixedChk').onchange = () => {
-  if ($('edFixedChk').checked){
-    if ($('edInstChk')) $('edInstChk').checked = false;
-    $('edInstTot').value = '1';
-  }
-  syncEditModalExtras();
-};
+if ($('edDate')) $('edDate').onchange = () => { edRepeatCtrl.sync(); syncEditModalExtras(); };
 if ($('edInstChk')) $('edInstChk').onchange = () => {
-  if ($('edInstChk').checked) $('edFixedChk').checked = false;
+  if ($('edInstChk').checked) edRepeatCtrl.reset();
   syncEditModalExtras();
 };
 if ($('edInstCur')) $('edInstCur').oninput = syncEditModalExtras;
@@ -4229,13 +4941,16 @@ if ($('editItemForm')){
       val: Math.round(rawVal * 100) / 100,
       date: $('edDate').value
     };
-    let isFixed = false;
+    let repeatRule = edRepeatCtrl.getRule();
+    let isFixed = !!repeatRule;
     let instCur = 1;
     let instTot = 1;
 
     if (kind === 'in'){
-      isFixed = !!$('edFixedChk').checked;
-      if (isFixed) data.fixed = true;
+      if (isFixed){
+        data.fixed = true;
+        data.repeat = repeatRule;
+      }
       const isInst = !isFixed && !!$('edInstChk').checked;
       if (isInst){
         instTot = Math.min(120, Math.max(2, parseInt($('edInstTot').value || '2', 10) || 2));
@@ -4245,8 +4960,10 @@ if ($('editItemForm')){
       }
     } else {
       data.type = $('edType').value;
-      isFixed = !!$('edFixedChk').checked;
-      if (isFixed) data.fixed = true;
+      if (isFixed){
+        data.fixed = true;
+        data.repeat = repeatRule;
+      }
       const isInstOut = !isFixed && !!$('edInstChk').checked;
       if (isInstOut){
         instTot = Math.min(120, Math.max(2, parseInt($('edInstTot').value || '2', 10) || 2));
@@ -4298,6 +5015,7 @@ if ($('editItemForm')){
       }
     }
 
+    const wasRepeatSeries = !!(existingItem.repeat || existingItem.fixed) && !(existingItem.instTot && existingItem.instTot > 1);
     let seriesScope = 'single';
     let preEditSiblings = [];
     if ((existingItem.instTot && existingItem.instTot > 1) || existingItem.seriesId){
@@ -4308,16 +5026,20 @@ if ($('editItemForm')){
           data.desc,
           instCur,
           Math.max(instTot, Number(existingItem.instTot || 1)),
-          preEditSiblings.length
+          preEditSiblings.length,
+          wasRepeatSeries ? normalizeRepeatRule(existingItem.repeat, itemOccDate(existingItem), !!existingItem.fixed) : null
         );
         if (!scopeChoice) return;
         seriesScope = scopeChoice;
-      } else if (instTot > 1){
+      } else if (instTot > 1 || isFixed){
         seriesScope = 'all';
       }
+    } else if (isFixed){
+      seriesScope = 'all';
     }
 
     const id = existingItem.id;
+    const origTargetOccDate = itemOccDate(existingItem);
     flashId = id;
     closeEditModal();
     playFeedbackSound('edit');
@@ -4344,15 +5066,48 @@ if ($('editItemForm')){
           if (sib.cardId) affectedCardBills.add(`${sib.cardId}:${itemViewKey(sib)}`);
         });
 
-        if (instTot <= 1){
-          const removeIds = new Set(siblings.filter(s => s.id !== target.id).map(s => s.id));
+        if (instTot <= 1 && isFixed){
+          // Atualizando série recorrente (esta e as próximas ocorrências)
+          const sid = target.seriesId || uid();
+          const newAnchor = data.purchaseDate || data.date;
+          const updatedRule = normalizeRepeatRule(repeatRule, newAnchor, true);
+          data.repeat = updatedRule;
+          data.fixed = true;
+          data.seriesId = sid;
+
+          // Remove ocorrências futuras/posteriores à ocorrência editada para regenerar limpo com a nova regra
+          const futureSibIds = new Set(
+            siblings.filter(s => s.id !== target.id && itemOccDate(s) >= origTargetOccDate).map(s => s.id)
+          );
+          items = items.filter(x => !futureSibIds.has(x.id));
+
+          delete target.instCur;
+          delete target.instTot;
+          if (!keepInCurrentMonth) delete target.viewMonth;
+          if (!data.cardId){ delete target.cardId; delete target.purchaseDate; }
+          Object.assign(target, data);
+          if (target.cardId){
+            expandedCardGroups.add(target.cardId);
+            affectedCardBills.add(`${target.cardId}:${itemViewKey(target)}`);
+          }
+
+          const targetOccYm = newAnchor.slice(0, 7);
+          const extraCreated = populateSeriesOccurrencesInMonth(target, targetOccYm, keepInCurrentMonth ? currentViewKey : null);
+          toastMsg = extraCreated > 0
+            ? `Série recorrente atualizada (${extraCreated + 1} ocorrência(s) no mês)`
+            : 'Série recorrente atualizada';
+        } else if (instTot <= 1){
+          // Converteu parcelado ou recorrente em lançamento único
+          const removeIds = new Set(
+            siblings.filter(s => s.id !== target.id && (!wasRepeatSeries || itemOccDate(s) >= origTargetOccDate)).map(s => s.id)
+          );
           items = items.filter(x => !removeIds.has(x.id));
           delete target.instCur;
           delete target.instTot;
           delete target.seriesId;
+          delete target.fixed;
+          delete target.repeat;
           if (!keepInCurrentMonth) delete target.viewMonth;
-          if (!isFixed) delete target.fixed;
-          if (isFixed) target.seriesId = target.id;
           if (!data.cardId){ delete target.cardId; delete target.purchaseDate; }
           Object.assign(target, data);
           if (target.cardId){
@@ -4379,6 +5134,7 @@ if ($('editItemForm')){
               if (!keepInCurrentMonth) delete existingP.viewMonth;
               else existingP.viewMonth = addMonthsToDateStr(currentViewKey + '-01', stepOffset).slice(0, 7);
               delete existingP.fixed;
+              delete existingP.repeat;
               existingP.desc = data.desc;
               existingP.val = data.val;
               existingP.date = pDate;
@@ -4430,9 +5186,13 @@ if ($('editItemForm')){
           toastMsg = `Todas as parcelas (${instTot}x de ${brl(data.val)}) atualizadas`;
         }
       } else {
+        // Atualiza somente esta ocorrência específica
         if (!keepInCurrentMonth) delete target.viewMonth;
-        if (!isFixed) delete target.fixed;
-        if (instTot <= 1){
+        if (!isFixed){
+          delete target.fixed;
+          delete target.repeat;
+        }
+        if (instTot <= 1 && !isFixed){
           delete target.instCur;
           delete target.instTot;
           delete target.seriesId;
@@ -4444,7 +5204,7 @@ if ($('editItemForm')){
           expandedCardGroups.add(target.cardId);
           affectedCardBills.add(`${target.cardId}:${itemViewKey(target)}`);
         }
-        toastMsg = 'Alterações salvas';
+        toastMsg = 'Ocorrência atualizada';
       }
 
       affectedCardBills.forEach(cbKey => {
@@ -4460,12 +5220,16 @@ forms.forEach(f => {
     const kind = f.dataset.kind;
     const rawVal = parseFloat(f.val.value);
     const data = {desc: f.desc.value.trim(), val: Math.round(rawVal * 100) / 100, date: f.date.value};
-    let isFixed = false;
+    const repCtrl = kind === 'in' ? inRepeatCtrl : outRepeatCtrl;
+    const repeatRule = repCtrl.getRule();
+    const isFixed = !!repeatRule;
     let instCur = 1;
     let instTot = 1;
     if (kind === 'in'){
-      isFixed = !!(f.fixed && f.fixed.checked);
-      if (isFixed) data.fixed = true;
+      if (isFixed){
+        data.fixed = true;
+        data.repeat = repeatRule;
+      }
       const isInst = !isFixed && !!(f.instMode && f.instMode.checked);
       if (isInst){
         instTot = Math.min(120, Math.max(2, parseInt(f.instTot?.value || '2', 10) || 2));
@@ -4475,8 +5239,10 @@ forms.forEach(f => {
       }
     } else if (kind === 'out'){
       data.type = f.type.value;
-      isFixed = !!(f.fixed && f.fixed.checked);
-      if (isFixed) data.fixed = true;
+      if (isFixed){
+        data.fixed = true;
+        data.repeat = repeatRule;
+      }
       const isInstOut = !isFixed && !!(f.instMode && f.instMode.checked);
       if (isInstOut){
         instTot = Math.min(120, Math.max(2, parseInt(f.instTot?.value || '2', 10) || 2));
@@ -4561,14 +5327,13 @@ forms.forEach(f => {
           });
 
           if (instTot <= 1){
-            // Usuário converteu parcelado em pagamento único: remove demais parcelas da série e limpa flags de parcela
             const removeIds = new Set(siblings.filter(s => s.id !== target.id).map(s => s.id));
             items = items.filter(x => !removeIds.has(x.id));
             delete target.instCur;
             delete target.instTot;
             delete target.seriesId;
             if (!keepInCurrentMonth) delete target.viewMonth;
-            if (!isFixed) delete target.fixed;
+            if (!isFixed){ delete target.fixed; delete target.repeat; }
             if (isFixed) target.seriesId = target.id;
             if (!data.cardId){ delete target.cardId; delete target.purchaseDate; }
             Object.assign(target, data);
@@ -4586,7 +5351,6 @@ forms.forEach(f => {
             });
             byInstNum.set(instCur, target);
 
-            // Remove parcelas excedentes caso instTot tenha sido reduzido (ex.: 12x -> 6x)
             const validIds = new Set();
             for (let p = 1; p <= instTot; p++){
               const stepOffset = p - instCur;
@@ -4597,6 +5361,7 @@ forms.forEach(f => {
                 if (!keepInCurrentMonth) delete existingP.viewMonth;
                 else existingP.viewMonth = addMonthsToDateStr(currentViewKey + '-01', stepOffset).slice(0, 7);
                 delete existingP.fixed;
+                delete existingP.repeat;
                 existingP.desc = data.desc;
                 existingP.val = data.val;
                 existingP.date = pDate;
@@ -4641,7 +5406,6 @@ forms.forEach(f => {
               }
             }
 
-            // Exclui parcelas antigas que ficaram acima do novo instTot
             const siblingIds = new Set(siblings.map(s => s.id));
             items = items.filter(x => !siblingIds.has(x.id) || validIds.has(x.id));
 
@@ -4649,9 +5413,8 @@ forms.forEach(f => {
             toastMsg = `Todas as parcelas (${instTot}x de ${brl(data.val)}) atualizadas`;
           }
         } else {
-          // Atualiza somente esta parcela específica
           if (!keepInCurrentMonth) delete target.viewMonth;
-          if (!isFixed) delete target.fixed;
+          if (!isFixed){ delete target.fixed; delete target.repeat; }
           if (instTot <= 1){
             delete target.instCur;
             delete target.instTot;
@@ -4675,13 +5438,15 @@ forms.forEach(f => {
         playFeedbackSound('add');
         const sid = (isFixed || instTot > 1) ? uid() : null;
         if (sid) data.seriesId = sid;
-        items.push({id: nid, kind, paid:false, ...data});
+        const firstOccDate = data.purchaseDate || data.date;
+        if (data.repeat && !data.repeat.anchorDate) data.repeat.anchorDate = firstOccDate;
+        const mainNewItem = {id: nid, kind, paid:false, ...data};
+        items.push(mainNewItem);
         if (data.cardId){
           expandedCardGroups.add(data.cardId);
           syncCardItemsPaidState(data.cardId, data.date.slice(0, 7));
         }
 
-        // Se for lançamento parcelado (entrada ou gasto no crédito), cria automaticamente as parcelas seguintes!
         if (instTot > 1){
           for (let p = instCur + 1; p <= instTot; p++){
             const stepOffset = p - instCur;
@@ -4712,9 +5477,17 @@ forms.forEach(f => {
             ? `${createdCount} parcelas lançadas (${instCur}/${instTot} a ${instTot}/${instTot})`
             : `Parcela ${instCur}/${instTot} adicionada`;
         } else if (isFixed){
-          toastMsg = kind === 'in'
-            ? 'Entrada fixa adicionada (repetirá nos próximos meses)'
-            : 'Gasto fixo adicionado (repetirá nos próximos meses)';
+          // Preenche imediatamente todas as ocorrências restantes do mês da data inicial!
+          const anchorYm = firstOccDate.slice(0, 7);
+          const extraInMonth = populateSeriesOccurrencesInMonth(
+            mainNewItem,
+            anchorYm,
+            keepInCurrentMonth ? currentViewKey : null
+          );
+          const repLabel = formatRepeatBadge(mainNewItem.repeat).toLowerCase();
+          toastMsg = extraInMonth > 0
+            ? `${extraInMonth + 1} ocorrências (${repLabel}) lançadas neste mês`
+            : `${kind === 'in' ? 'Entrada' : 'Gasto'} (${repLabel}) adicionado`;
         }
       }
     }, toastMsg, true);
@@ -4840,6 +5613,7 @@ $('file').onchange = e => {
         if (clean.kind === 'out') clean.type = x.type === 'cred' ? 'cred' : 'deb';
         if (typeof x.viewMonth === 'string' && /^\d{4}-\d{2}$/.test(x.viewMonth)) clean.viewMonth = x.viewMonth;
         if (x.fixed) clean.fixed = true;
+        if (x.repeat) clean.repeat = x.repeat;
         if (x.instTot && Number(x.instTot) > 1){
           clean.instCur = Number(x.instCur || 1);
           clean.instTot = Number(x.instTot);
@@ -5447,24 +6221,61 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
     const hasAnyPayment = currentPaid > 0;
     const isPartialNow = currentPaid > 0 && currentPaid < totalBill;
     let enteringPartial = !!(startInPartialMode && isPartialNow);
+    let enteringRollover = false;
 
     const dlg = $('ccPayDialog');
     const badge = $('ccPayDlgBadge');
     const title = $('ccPayDlgTitle');
     const desc = $('ccPayDlgDesc');
+    const moreBtn = $('ccPayMoreBtn');
+    const moreMenu = $('ccPayMoreMenu');
+    const rollOptBtn = $('ccPayRolloverOpt');
+    const rollOptLbl = $('ccPayRolloverOptLbl');
+
     const partialArea = $('ccPayPartialArea');
     const partialLbl = $('ccPayPartialLbl');
     const partialInp = $('ccPayPartialVal');
     const partialNote = $('ccPayPartialNote');
+
+    const rollArea = $('ccPayRolloverArea');
+    const rollLbl = $('ccPayRolloverLbl');
+    const rollInp = $('ccPayRolloverVal');
+    const rollNote = $('ccPayRolloverNote');
 
     const btnCancel = $('ccPayBtnCancel');
     const btnUnmark = $('ccPayBtnUnmark');
     const btnPartial = $('ccPayBtnPartial');
     const btnConfirm = $('ccPayBtnConfirm');
 
+    const nextYmStr = shiftYmStr(billYm, 1);
+    const [ny, nm] = nextYmStr.split('-').map(Number);
+    const nextMonthLabel = new Date(ny, nm - 1, 1).toLocaleDateString('pt-BR', { month: 'long' });
+
     badge.textContent = card.name;
     partialInp.value = '';
     partialNote.textContent = '';
+    rollInp.value = remaining > 0 ? String(remaining) : '';
+    rollNote.textContent = '';
+
+    const canRollover = remaining > 0;
+    if (moreBtn && moreMenu){
+      moreBtn.hidden = !canRollover;
+      moreMenu.hidden = true;
+      moreMenu.classList.remove('open');
+      moreBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (rollOptLbl){
+      rollOptLbl.textContent = isPartialNow
+        ? `Jogar restante (${brl(remaining)}) pro próximo mês`
+        : 'Jogar fatura pro próximo mês';
+    }
+
+    const setMoreMenuOpen = open => {
+      if (!moreMenu || !moreBtn) return;
+      moreMenu.hidden = !open;
+      moreMenu.classList.toggle('open', !!open);
+      moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
 
     const visSummary = $('ccPayVisualSummary');
     const paidPct = totalBill > 0 ? Math.min(100, Math.round((currentPaid / totalBill) * 100)) : 0;
@@ -5481,8 +6292,38 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
       }
     };
 
+    const updateRolloverNote = () => {
+      const rVal = Math.round((parseFloat(rollInp.value) || 0) * 100) / 100;
+      if (rVal <= 0){
+        rollNote.textContent = '';
+      } else if (rVal > remaining){
+        rollNote.textContent = `O valor máximo disponível para jogar é ${brl(remaining)}.`;
+      } else {
+        const keptHere = Math.max(0, Math.round((totalBill - rVal) * 100) / 100);
+        rollNote.textContent = `Serão lançados ${brl(rVal)} na fatura de ${nextMonthLabel}${keptHere > 0 ? ` (ficam ${brl(keptHere)} aqui neste mês)` : ''}.`;
+      }
+    };
+
     const syncDialogMode = () => {
-      if (enteringPartial){
+      if (enteringRollover){
+        title.textContent = 'Jogar para o próximo mês';
+        desc.hidden = true;
+        renderVisualSummary(false);
+        partialArea.hidden = true;
+        partialArea.style.display = 'none';
+        rollArea.hidden = false;
+        rollArea.style.display = 'flex';
+        rollLbl.childNodes[0].textContent = isPartialNow
+          ? `Quanto do restante (${brl(remaining)}) jogar para ${nextMonthLabel}? (R$) `
+          : `Qual valor jogar para ${nextMonthLabel}? (máx. ${brl(remaining)}) `;
+        updateRolloverNote();
+        btnUnmark.hidden = true;
+        btnPartial.hidden = true;
+        btnConfirm.textContent = `Jogar para ${nextMonthLabel}`;
+        setTimeout(() => rollInp.focus(), 40);
+      } else if (enteringPartial){
+        rollArea.hidden = true;
+        rollArea.style.display = 'none';
         title.textContent = isPartialNow ? 'Pagar mais uma parte' : 'Pagamento parcial da fatura';
         if (isPartialNow){
           desc.hidden = true;
@@ -5504,6 +6345,8 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
       } else {
         partialArea.hidden = true;
         partialArea.style.display = 'none';
+        rollArea.hidden = true;
+        rollArea.style.display = 'none';
         if (isPartialNow){
           title.textContent = 'Fatura paga parcialmente';
           desc.hidden = true;
@@ -5534,24 +6377,51 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
     };
 
     const cleanup = result => {
+      setMoreMenuOpen(false);
       dlg.classList.remove('show');
       btnCancel.onclick = null;
       btnUnmark.onclick = null;
       btnPartial.onclick = null;
       btnConfirm.onclick = null;
+      if (moreBtn) moreBtn.onclick = null;
+      if (rollOptBtn) rollOptBtn.onclick = null;
       partialInp.oninput = null;
+      rollInp.oninput = null;
       dlg.onclick = null;
       document.removeEventListener('keydown', onKey);
       resolve(result);
     };
 
     const onKey = e => {
-      if (e.key === 'Escape') cleanup(null);
-      if (e.key === 'Enter' && enteringPartial){
+      if (e.key === 'Escape'){
+        if (moreMenu && !moreMenu.hidden){
+          setMoreMenuOpen(false);
+          return;
+        }
+        cleanup(null);
+      }
+      if (e.key === 'Enter' && (enteringPartial || enteringRollover)){
         e.preventDefault();
         btnConfirm.click();
       }
     };
+
+    if (moreBtn){
+      moreBtn.onclick = e => {
+        e.stopPropagation();
+        setMoreMenuOpen(moreMenu.hidden);
+      };
+    }
+    if (rollOptBtn){
+      rollOptBtn.onclick = e => {
+        e.stopPropagation();
+        setMoreMenuOpen(false);
+        enteringPartial = false;
+        enteringRollover = true;
+        if (!rollInp.value) rollInp.value = String(remaining);
+        syncDialogMode();
+      };
+    }
 
     partialInp.oninput = () => {
       const addVal = parseFloat(partialInp.value) || 0;
@@ -5568,14 +6438,25 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
       }
     };
 
+    rollInp.oninput = updateRolloverNote;
+
     btnCancel.onclick = () => cleanup(null);
     btnUnmark.onclick = () => cleanup({ action: 'unmark' });
     btnPartial.onclick = () => {
+      enteringRollover = false;
       enteringPartial = true;
       syncDialogMode();
     };
     btnConfirm.onclick = () => {
-      if (enteringPartial){
+      if (enteringRollover){
+        const rVal = Math.round((parseFloat(rollInp.value) || 0) * 100) / 100;
+        if (rVal <= 0 || rVal > remaining){
+          toast(`Informe um valor entre R$ 0,01 e ${brl(remaining)}`);
+          rollInp.focus();
+          return;
+        }
+        cleanup({ action: 'rollover', rollAmount: rVal });
+      } else if (enteringPartial){
         const addVal = Math.round((parseFloat(partialInp.value) || 0) * 100) / 100;
         if (addVal <= 0 || addVal > remaining){
           toast(`Informe um valor entre R$ 0,01 e ${brl(remaining)}`);
@@ -5590,7 +6471,13 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
       }
     };
 
-    dlg.onclick = e => { if (e.target === dlg) cleanup(null); };
+    dlg.onclick = e => {
+      if (moreMenu && !moreMenu.hidden && !e.target.closest('.cc-pay-more-wrap')){
+        setMoreMenuOpen(false);
+        return;
+      }
+      if (e.target === dlg) cleanup(null);
+    };
     document.addEventListener('keydown', onKey);
 
     syncDialogMode();
@@ -5611,6 +6498,23 @@ async function handleCardBillPaymentFlow(card, billYm, totalBill, currentPaid, s
       delete cardPayments[key];
       syncCardItemsPaidState(card.id, billYm);
     }, `Pagamento de ${card.name} desmarcado`, true);
+    saveCardsState();
+    return;
+  }
+
+  if (choice.action === 'rollover'){
+    const rollAmt = Math.round(Number(choice.rollAmount || 0) * 100) / 100;
+    const keptPaid = Math.max(0, Math.round((totalBill - rollAmt) * 100) / 100);
+    if (sparkleEl) spawnSparkles(sparkleEl);
+    playFeedbackSound('partial');
+
+    mutate(() => {
+      cardPayments[key] = { paidAmount: keptPaid, rolledOver: true, rolledAmount: rollAmt };
+      rolloverPartialCardBillToNextMonth(card, billYm, rollAmt);
+      syncCardItemsPaidState(card.id, billYm);
+    }, `${brl(rollAmt)} jogados para a fatura do próximo mês`, true);
+
+    expandedCardGroups.add(card.id);
     saveCardsState();
     return;
   }
@@ -5717,7 +6621,8 @@ function toDbItem(i, userId){
     type: i.kind === 'out' ? (i.type === 'cred' ? 'cred' : 'deb') : null,
     paid: !!i.paid,
     view_month: i.viewMonth || null,
-    fixed: !!i.fixed,
+    fixed: !!(i.fixed || i.repeat),
+    repeat_rule: i.repeat ? JSON.stringify(i.repeat) : null,
     inst_cur: i.instTot ? Number(i.instCur || 1) : null,
     inst_tot: i.instTot ? Number(i.instTot) : null,
     series_id: i.seriesId ? String(i.seriesId) : null,
@@ -5740,6 +6645,16 @@ function fromDbItem(row){
   if (item.kind === 'out') item.type = row.type === 'cred' ? 'cred' : 'deb';
   if (row.view_month) item.viewMonth = row.view_month;
   if (row.fixed) item.fixed = true;
+  if (row.repeat_rule){
+    try {
+      const parsedRep = typeof row.repeat_rule === 'string' ? JSON.parse(row.repeat_rule) : row.repeat_rule;
+      const normRep = normalizeRepeatRule(parsedRep, row.purchase_date || row.date, !!row.fixed);
+      if (normRep){
+        item.repeat = normRep;
+        item.fixed = true;
+      }
+    } catch(_) {}
+  }
   if (row.inst_tot && Number(row.inst_tot) > 1){
     item.instCur = Number(row.inst_cur || 1);
     item.instTot = Number(row.inst_tot);
@@ -5827,6 +6742,16 @@ function buildItemCardMetaMap(arr){
         purchaseDate: i.purchaseDate || null,
         rolloverFrom: i.rolloverFrom || null
       };
+    }
+  }
+  return meta;
+}
+
+function buildItemRepeatMetaMap(arr){
+  const meta = {};
+  for (const i of arr){
+    if (i && i.repeat && i.repeat.freq !== 'never'){
+      meta[String(i.id)] = i.repeat;
     }
   }
   return meta;
@@ -5936,6 +6861,11 @@ async function syncAllToCloud(forceFull = false){
     } else {
       delete cpPayload._itemCardMeta;
     }
+    if (knownMissingCols.items.has('repeat_rule')){
+      cpPayload._itemRepeatMeta = buildItemRepeatMetaMap(items);
+    } else {
+      delete cpPayload._itemRepeatMeta;
+    }
     const prefsRow = {
       user_id: uidCur,
       in_end: !!prefs.inEnd,
@@ -6009,6 +6939,9 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
     const cloudItemCardMeta = (cloudCardPaymentsRaw._itemCardMeta && typeof cloudCardPaymentsRaw._itemCardMeta === 'object')
       ? cloudCardPaymentsRaw._itemCardMeta
       : {};
+    const cloudItemRepeatMeta = (cloudCardPaymentsRaw._itemRepeatMeta && typeof cloudCardPaymentsRaw._itemRepeatMeta === 'object')
+      ? cloudCardPaymentsRaw._itemRepeatMeta
+      : {};
 
     const hydrateCloudRow = (row, isTrashRow = false) => {
       const obj = isTrashRow ? fromDbTrash(row) : fromDbItem(row);
@@ -6021,6 +6954,14 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
         if (src && src.rolloverFrom) obj.rolloverFrom = String(src.rolloverFrom);
       }
       if (!('fixed' in row) && localPrev && localPrev.fixed) obj.fixed = true;
+      if (!obj.repeat){
+        const repSrc = cloudItemRepeatMeta[String(obj.id)] || (localPrev && localPrev.repeat);
+        const normRep = normalizeRepeatRule(repSrc, obj.purchaseDate || obj.date, !!obj.fixed);
+        if (normRep){
+          obj.repeat = normRep;
+          obj.fixed = true;
+        }
+      }
       if (!('inst_tot' in row) && localPrev && localPrev.instTot > 1){
         obj.instCur = localPrev.instCur;
         obj.instTot = localPrev.instTot;
@@ -6079,6 +7020,7 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
         if (prefsRes.data.card_payments_json && typeof prefsRes.data.card_payments_json === 'object'){
           const cleanCloudCp = { ...prefsRes.data.card_payments_json };
           delete cleanCloudCp._itemCardMeta;
+          delete cleanCloudCp._itemRepeatMeta;
           cardPayments = Object.assign({}, cleanCloudCp, hasUnsyncedChanges ? cardPayments : {});
           saveCardPaymentsLocal();
         }
@@ -6102,6 +7044,7 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
     lastSyncedTrashMap = new Map(trash.map(t => toDbTrash(t, uidCur)).map(r => [r.id, stableRowSig(r)]));
     const snapCp = { ...cardPayments };
     if (knownMissingCols.items.has('card_id')) snapCp._itemCardMeta = buildItemCardMetaMap(items);
+    if (knownMissingCols.items.has('repeat_rule')) snapCp._itemRepeatMeta = buildItemRepeatMetaMap(items);
     lastSyncedPrefsSig = stableRowSig({
       user_id: uidCur,
       in_end: !!prefs.inEnd,
@@ -6349,8 +7292,19 @@ function updateChatPinnedSummary(){
 
   const ins = monthItems('in');
   const outs = monthItems('out');
+  let rolledPin = 0;
+  for (const c of cards){
+    const cItems = outs.filter(i => i.type === 'cred' && i.cardId === c.id);
+    if (!cItems.length) continue;
+    const pInfo = cardPayments[`${c.id}:${curKey()}`];
+    if (pInfo && pInfo.rolledOver){
+      const cTotal = sum(cItems);
+      const paidPart = Math.max(0, Math.round(Number(pInfo.paidAmount || 0) * 100) / 100);
+      rolledPin += Math.max(0, Math.round((cTotal - paidPart) * 100) / 100);
+    }
+  }
   const tIn = sum(ins);
-  const tOut = sum(outs);
+  const tOut = Math.max(0, Math.round((sum(outs) - rolledPin) * 100) / 100);
   const sobra = Math.round((tIn - tOut) * 100) / 100;
 
   inEl.textContent = `Entradas: ${brl(tIn)}`;
@@ -6996,7 +7950,11 @@ function parseChatMessage(raw){
   const isIncome = /(?:^|\s)(recebi|receber|entrada|ganhei|salario|freela|freelance|pix recebido|reembolso|vendi|venda|vai cair|me deve|vai me pagar)(?=$|\s|[.,!?])/i.test(normText);
   const kind = isIncome ? 'in' : 'out';
 
-  const fixed = /(?:^|\s)(fixo|fixa|todo mes|mensal|recorrente)(?=$|\s|[.,!?])/i.test(normText);
+  const isWeeklyWord = /(?:^|\s)(semanal|toda semana|todas as semanas)(?=$|\s|[.,!?])/i.test(normText);
+  const isBiweeklyWord = /(?:^|\s)(quinzenal|a cada 2 semanas|cada 2 semanas|a cada 15 dias|cada 15 dias)(?=$|\s|[.,!?])/i.test(normText);
+  const isAnnualWord = /(?:^|\s)(anual|todo ano|todos os anos)(?=$|\s|[.,!?])/i.test(normText);
+  const isMonthlyWord = /(?:^|\s)(fixo|fixa|todo mes|mensal|recorrente)(?=$|\s|[.,!?])/i.test(normText);
+  const fixed = isWeeklyWord || isBiweeklyWord || isAnnualWord || isMonthlyWord;
 
   let instCur = 1, instTot = 1;
   const slashMatch = normText.match(/(?:^|\s)(?:parcela\s*)?(\d{1,2})\s*\/\s*(\d{1,2})(?=$|\s|[.,!?])/i);
@@ -7133,6 +8091,15 @@ function parseChatMessage(raw){
     finalVal = Math.round((finalVal / instTot) * 100) / 100;
   }
 
+  const chatAnchorDate = purchaseDate || finalDate;
+  let chatRepeatRule = null;
+  if (fixed && instTot <= 1){
+    if (isWeeklyWord) chatRepeatRule = normalizeRepeatRule({ freq: 'weekly', anchorDate: chatAnchorDate }, chatAnchorDate, false);
+    else if (isBiweeklyWord) chatRepeatRule = normalizeRepeatRule({ freq: 'custom', interval: 2, unit: 'week', anchorDate: chatAnchorDate }, chatAnchorDate, false);
+    else if (isAnnualWord) chatRepeatRule = normalizeRepeatRule({ freq: 'custom', interval: 1, unit: 'year', anchorDate: chatAnchorDate }, chatAnchorDate, false);
+    else chatRepeatRule = normalizeRepeatRule({ freq: 'monthly', anchorDate: chatAnchorDate }, chatAnchorDate, true);
+  }
+
   const itemObj = {
     id: uid(),
     kind,
@@ -7143,6 +8110,7 @@ function parseChatMessage(raw){
     cardId: matchedCard ? matchedCard.id : null,
     paid: matchedCard ? false : paid,
     fixed: fixed && instTot <= 1,
+    repeat: chatRepeatRule,
     instCur: instTot > 1 ? instCur : null,
     instTot: instTot > 1 ? instTot : null,
     instBasis: instTot > 1 ? instBasis : null
@@ -7291,7 +8259,11 @@ function commitChatItem(baseItem){
       mainItem.purchaseDate = baseItem.purchaseDate || baseItem.date;
     }
   }
-  if (isFixed) mainItem.fixed = true;
+  if (isFixed){
+    mainItem.fixed = true;
+    const chatOccDate = mainItem.purchaseDate || mainItem.date;
+    mainItem.repeat = normalizeRepeatRule(baseItem.repeat, chatOccDate, true);
+  }
   if (instTot > 1){
     mainItem.instCur = instCur;
     mainItem.instTot = instTot;
@@ -7305,6 +8277,10 @@ function commitChatItem(baseItem){
     ym = { y: iy, m: im - 1 };
     items.push(mainItem);
     if (mainItem.cardId) expandedCardGroups.add(mainItem.cardId);
+    if (isFixed && instTot <= 1){
+      const chatOccDate = mainItem.purchaseDate || mainItem.date;
+      populateSeriesOccurrencesInMonth(mainItem, chatOccDate.slice(0, 7), null);
+    }
 
     if (instTot > 1){
       for (let p = instCur + 1; p <= instTot; p++){
@@ -7887,7 +8863,8 @@ function renderChatReceiptCard(item, headingHtml = 'Adicionado na <b>Home</b>:',
   const { isRestored = false, historyEntry = null, ts = Date.now(), timeStr = chatNowTime() } = opts;
   const isOut = item.kind === 'out';
   const switchTitle = isOut ? 'Pago' : 'Recebido';
-  const fixBadge = item.fixed ? `<span class="rc-pill">Fixo · todo mês</span>` : '';
+  const repChatLbl = item.repeat ? formatRepeatBadge(item.repeat) : (item.fixed ? 'Mensal' : '');
+  const fixBadge = repChatLbl ? `<span class="rc-pill">Se repete · ${chatEsc(repChatLbl)}</span>` : '';
   const instBadge = item.instTot > 1 ? `<span class="rc-pill inst">Parcela ${item.instCur}/${item.instTot}</span>` : '';
   const extraPills = (fixBadge || instBadge) ? `<div class="rc-extra-pills">${fixBadge}${instBadge}</div>` : '';
 
@@ -8620,6 +9597,282 @@ if ($('chatForm')){
 }
 loadChatHistory();
 restoreChatFeed();
+
+/* ---------- Seletores Popover Personalizados com Ícones Doodle ---------- */
+function getDoodlePayTypeIcon(val){
+  if (val === 'cred'){
+    return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2.5" y="5" width="19" height="14" rx="3.5" fill="rgba(245,158,11,0.16)" stroke="#d97706" stroke-width="2"/>
+      <path d="M2.5 9.5h19" stroke="#d97706" stroke-width="2"/>
+      <rect x="5.5" y="13" width="4" height="2.8" rx="0.8" fill="#d97706"/>
+      <path d="M15.5 14.4h3" stroke="#d97706" stroke-width="2"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2.8L21.2 12 12 21.2 2.8 12 12 2.8z" fill="rgba(0,168,132,0.16)" stroke="#00a884" stroke-width="2"/>
+    <path d="M8.5 9.5l3.5 3.5 3.5-3.5M8.5 14.5l3.5-3.5 3.5 3.5" stroke="#00a884" stroke-width="2"/>
+  </svg>`;
+}
+
+function getDoodleCardIcon(cardVal){
+  if (!cardVal){
+    return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2.5" y="5" width="19" height="14" rx="3.5" fill="rgba(245,158,11,0.12)" stroke="#d97706" stroke-width="1.9" stroke-dasharray="3 2.5"/>
+      <path d="M9.5 12h5" stroke="#d97706" stroke-width="2"/>
+    </svg>`;
+  }
+  if (cardVal === '__none__'){
+    return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2.5" y="5" width="19" height="14" rx="3.5" fill="rgba(128,128,128,0.12)" stroke="var(--muted)" stroke-width="1.9"/>
+      <line x1="4.5" y1="19.5" x2="19.5" y2="4.5" stroke="var(--muted)" stroke-width="2"/>
+    </svg>`;
+  }
+  const card = cards.find(c => String(c.id) === String(cardVal));
+  const col = (card && card.color) ? card.color : '#a855f7';
+  return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2.5" y="5" width="19" height="14" rx="3.5" fill="${col}" fill-opacity="0.18" stroke="${col}" stroke-width="2.1"/>
+    <path d="M2.5 9.6h19" stroke="${col}" stroke-width="2"/>
+    <rect x="5.5" y="13" width="4.2" height="2.8" rx="0.8" fill="${col}"/>
+    <circle cx="17.5" cy="14.4" r="1.3" fill="${col}"/>
+  </svg>`;
+}
+
+function getDoodleRepeatIcon(freqVal){
+  if (freqVal === 'weekly'){
+    return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4.5" width="18" height="16" rx="3.5" fill="rgba(26,115,232,0.14)" stroke="var(--primary)" stroke-width="2"/>
+      <path d="M8 2.8v3.4M16 2.8v3.4M3 9.5h18" stroke="var(--primary)" stroke-width="2"/>
+      <path d="M7.5 14h9" stroke="var(--primary)" stroke-width="2.2"/>
+    </svg>`;
+  }
+  if (freqVal === 'monthly'){
+    return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="17 2 21 6 17 10" stroke="#137333" stroke-width="2.1"/>
+      <path d="M3 11.5V9.5a3.5 3.5 0 0 1 3.5-3.5H21" stroke="#137333" stroke-width="2.1"/>
+      <polyline points="7 22 3 18 7 14" stroke="#137333" stroke-width="2.1"/>
+      <path d="M21 12.5v2a3.5 3.5 0 0 1-3.5 3.5H3" stroke="#137333" stroke-width="2.1"/>
+    </svg>`;
+  }
+  if (freqVal === 'custom'){
+    return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="4" y1="7" x2="20" y2="7" stroke="#a855f7" stroke-width="2.1"/>
+      <circle cx="9" cy="7" r="2.6" fill="var(--surface)" stroke="#a855f7" stroke-width="2.1"/>
+      <line x1="4" y1="17" x2="20" y2="17" stroke="#a855f7" stroke-width="2.1"/>
+      <circle cx="15" cy="17" r="2.6" fill="var(--surface)" stroke="#a855f7" stroke-width="2.1"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8.5" fill="rgba(128,128,128,0.1)" stroke="var(--muted)" stroke-width="1.9"/>
+    <path d="M8.5 12h7" stroke="var(--muted)" stroke-width="2"/>
+  </svg>`;
+}
+
+const cselectRegistry = new Map();
+let cselectPopoverEl = null;
+let cselectActiveSel = null;
+
+function ensureCselectPopover(){
+  if (cselectPopoverEl) return cselectPopoverEl;
+  const pop = document.createElement('div');
+  pop.className = 'cselect-popover';
+  pop.id = 'cselectPopover';
+  pop.setAttribute('role', 'listbox');
+  pop.hidden = true;
+  document.body.appendChild(pop);
+  cselectPopoverEl = pop;
+  return pop;
+}
+
+function closeCustomSelectPopover(restoreFocus = false){
+  if (!cselectPopoverEl || !cselectActiveSel) return;
+  const prevSel = cselectActiveSel;
+  const entry = cselectRegistry.get(prevSel);
+  cselectActiveSel = null;
+  cselectPopoverEl.classList.remove('open', 'flip-up');
+  cselectPopoverEl.hidden = true;
+  if (entry && entry.btn){
+    entry.btn.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) entry.btn.focus();
+  }
+}
+
+function positionCustomSelectPopover(btn, pop){
+  const rect = btn.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const minW = Math.max(rect.width, 185);
+  pop.style.minWidth = minW + 'px';
+  pop.style.left = '0px';
+  pop.style.top = '0px';
+
+  const popRect = pop.getBoundingClientRect();
+  const popW = Math.min(popRect.width || minW, vw - 24);
+  const popH = Math.min(popRect.height || 180, 260);
+
+  let left = rect.left;
+  if (left + popW > vw - 12) left = Math.max(12, rect.right - popW);
+  if (left < 12) left = 12;
+
+  const spaceBelow = vh - rect.bottom - 10;
+  const spaceAbove = rect.top - 10;
+  let top = rect.bottom + 6;
+  let flipUp = false;
+  if (spaceBelow < popH && spaceAbove > spaceBelow){
+    top = Math.max(10, rect.top - popH - 6);
+    flipUp = true;
+  }
+
+  pop.classList.toggle('flip-up', flipUp);
+  pop.style.left = Math.round(left) + 'px';
+  pop.style.top = Math.round(top) + 'px';
+}
+
+function openCustomSelectPopover(sel){
+  const entry = cselectRegistry.get(sel);
+  if (!entry) return;
+  if (cselectActiveSel === sel){
+    closeCustomSelectPopover(false);
+    return;
+  }
+  closeCustomSelectPopover(false);
+
+  const pop = ensureCselectPopover();
+  pop.innerHTML = '';
+  const opts = Array.from(sel.options);
+  opts.forEach(opt => {
+    const itemBtn = document.createElement('button');
+    itemBtn.type = 'button';
+    itemBtn.className = 'cselect-opt' + (opt.value === sel.value ? ' selected' : '');
+    itemBtn.setAttribute('role', 'option');
+    itemBtn.setAttribute('aria-selected', opt.value === sel.value ? 'true' : 'false');
+    const iconHtml = entry.iconFn ? entry.iconFn(opt.value) : '';
+    itemBtn.innerHTML = `
+      <span class="cselect-opt-left">
+        ${iconHtml ? `<span class="cselect-opt-ico">${iconHtml}</span>` : ''}
+        <span class="cselect-opt-lbl">${chatEsc(opt.textContent)}</span>
+      </span>
+      <svg class="cselect-opt-chk" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+    `;
+    itemBtn.onclick = e => {
+      e.stopPropagation();
+      const changed = sel.value !== opt.value;
+      sel.value = opt.value;
+      syncCustomSelect(sel);
+      closeCustomSelectPopover(true);
+      if (changed){
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    };
+    pop.appendChild(itemBtn);
+  });
+
+  cselectActiveSel = sel;
+  entry.btn.setAttribute('aria-expanded', 'true');
+  pop.hidden = false;
+  positionCustomSelectPopover(entry.btn, pop);
+  requestAnimationFrame(() => pop.classList.add('open'));
+}
+
+function syncCustomSelect(sel){
+  const target = typeof sel === 'string' ? $(sel) : sel;
+  if (!target) return;
+  const entry = cselectRegistry.get(target);
+  if (!entry) return;
+  const selectedOpt = target.options[target.selectedIndex] || target.options[0];
+  const val = selectedOpt ? selectedOpt.value : '';
+  const label = selectedOpt ? selectedOpt.textContent : '';
+  const iconHtml = entry.iconFn ? entry.iconFn(val) : '';
+
+  entry.icoEl.innerHTML = iconHtml;
+  entry.icoEl.style.display = iconHtml ? 'grid' : 'none';
+  entry.lblEl.textContent = label;
+  entry.btn.classList.toggle('needs-choice', target.classList.contains('needs-choice'));
+  entry.btn.disabled = !!target.disabled;
+}
+
+function enhanceCustomSelect(selId, iconFn){
+  const sel = $(selId);
+  if (!sel || cselectRegistry.has(sel)) return;
+
+  sel.classList.add('cselect-native');
+  sel.tabIndex = -1;
+  sel.setAttribute('aria-hidden', 'true');
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'cselect-btn';
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = `
+    <span class="cselect-main">
+      <span class="cselect-ico"></span>
+      <span class="cselect-lbl"></span>
+    </span>
+    <svg class="cselect-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+  `;
+  sel.insertAdjacentElement('afterend', btn);
+
+  const icoEl = btn.querySelector('.cselect-ico');
+  const lblEl = btn.querySelector('.cselect-lbl');
+  cselectRegistry.set(sel, { btn, icoEl, lblEl, iconFn });
+
+  // Intercepta alterações programáticas em sel.value e sel.focus()
+  const protoDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  if (protoDesc && protoDesc.configurable){
+    Object.defineProperty(sel, 'value', {
+      configurable: true,
+      get(){ return protoDesc.get.call(this); },
+      set(v){
+        protoDesc.set.call(this, v);
+        syncCustomSelect(this);
+      }
+    });
+  }
+  sel.focus = () => btn.focus();
+
+  const obs = new MutationObserver(() => syncCustomSelect(sel));
+  obs.observe(sel, { childList: true, attributes: true, attributeFilter: ['class', 'disabled'] });
+
+  btn.onclick = e => {
+    e.preventDefault();
+    e.stopPropagation();
+    openCustomSelectPopover(sel);
+  };
+
+  if (sel.form){
+    sel.form.addEventListener('reset', () => setTimeout(() => syncCustomSelect(sel), 0));
+  }
+
+  syncCustomSelect(sel);
+}
+
+document.addEventListener('pointerdown', e => {
+  if (!cselectActiveSel) return;
+  const entry = cselectRegistry.get(cselectActiveSel);
+  if (cselectPopoverEl && cselectPopoverEl.contains(e.target)) return;
+  if (entry && entry.btn && entry.btn.contains(e.target)) return;
+  closeCustomSelectPopover(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && cselectActiveSel){
+    e.stopPropagation();
+    closeCustomSelectPopover(true);
+  }
+}, true);
+window.addEventListener('resize', () => closeCustomSelectPopover(false));
+window.addEventListener('scroll', e => {
+  if (cselectActiveSel && cselectPopoverEl && !cselectPopoverEl.contains(e.target)){
+    closeCustomSelectPopover(false);
+  }
+}, true);
+
+enhanceCustomSelect('outPayType', getDoodlePayTypeIcon);
+enhanceCustomSelect('outCardId', getDoodleCardIcon);
+enhanceCustomSelect('edType', getDoodlePayTypeIcon);
+enhanceCustomSelect('edCardId', getDoodleCardIcon);
+enhanceCustomSelect('inRepeatFreq', getDoodleRepeatIcon);
+enhanceCustomSelect('outRepeatFreq', getDoodleRepeatIcon);
+enhanceCustomSelect('edRepeatFreq', getDoodleRepeatIcon);
 
 // Inicializa imediatamente a interface antes de qualquer chamada de rede
 updateTrashBadge();
