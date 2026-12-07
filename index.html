@@ -1777,7 +1777,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.75</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.77</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -2422,7 +2422,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.75 · Novidades</span>
+        <span class="wn-ver">Versão 2.77 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -6202,7 +6202,9 @@ async function triggerLocalTestNotification(){
   }
   updatePushUiState();
   if (perm !== 'granted'){
-    return toast('Permissão de notificação não concedida neste aparelho');
+    return toast(perm === 'denied'
+      ? 'Notificações bloqueadas nas configurações do navegador ou sistema'
+      : 'Permissão não concedida neste aparelho');
   }
 
   const title = 'DinDin';
@@ -6357,12 +6359,29 @@ function openActivateReminderDialog(showNeverOption = false){
   };
 
   allowBtn.onclick = async () => {
+    let perm = ('Notification' in window) ? Notification.permission : 'denied';
+    if (perm === 'default' && typeof Notification.requestPermission === 'function'){
+      try {
+        perm = await Notification.requestPermission();
+      } catch(_) {
+        perm = Notification.permission;
+      }
+    }
     pushPromptState.neverShowAgain = true;
     savePushPromptState();
     closePrompt();
-    await registerServiceWorkerAndSyncPush(true);
-    if ('Notification' in window && Notification.permission === 'granted'){
+    updatePushUiState();
+    if (perm === 'granted'){
+      await registerServiceWorkerAndSyncPush(false);
       toast('Lembretes ativados (07h e 19h)');
+    } else if (perm === 'denied'){
+      toast('Notificações bloqueadas nas configurações do navegador ou sistema');
+    } else {
+      pushPromptState.dismissedOnce = true;
+      pushPromptState.neverShowAgain = false;
+      pushPromptState.shownThisSession = false;
+      savePushPromptState();
+      toast('Permissão não concluída — você pode ativar nas configurações');
     }
   };
 
