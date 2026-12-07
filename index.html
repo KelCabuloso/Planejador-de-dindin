@@ -149,7 +149,14 @@ main{max-width:1360px;margin:20px auto;padding:0 16px 115px}
 /* Animação ajustada: botão "+" sai sem puxar o formulário para cima, e os campos abrem deslizando para baixo */
 .collapsed-bar-wrap{max-height:95px;opacity:1;overflow:hidden;
   transition:opacity .16s ease}
-.collapsed-bar{padding:4px 18px 18px;display:flex;align-items:center}
+.collapsed-bar{padding:4px 18px 18px;display:flex;align-items:center;justify-content:flex-end}
+.f-month-notice{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 11px;border-radius:12px;background:var(--abg);color:var(--amber);font-size:12px;font-weight:500;line-height:1.3}
+.f-month-notice[hidden]{display:none}
+.f-month-notice-txt{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.f-month-notice-txt svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.f-month-notice-btn{font-size:11.5px;font-weight:600;color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent);padding:3px 9px;border-radius:999px;white-space:nowrap;flex-shrink:0;transition:background .15s,transform .1s}
+.f-month-notice-btn:hover{background:color-mix(in srgb,var(--amber) 24%,transparent)}
+.f-month-notice-btn:active{transform:scale(.95)}
 .btn-expand{width:116px;height:42px;border-radius:999px;background:var(--btn);color:var(--onbtn);
   display:grid;place-items:center;box-shadow:0 2px 6px rgba(26,115,232,.32);transition:filter .15s,transform .15s}
 .btn-expand:hover{filter:brightness(1.08);transform:translateY(-1px)}
@@ -161,9 +168,10 @@ main{max-width:1360px;margin:20px auto;padding:0 16px 115px}
 
 /* Estado Aberto */
 .card.open .collapsed-bar-wrap{max-height:0;opacity:0;pointer-events:none;transition:none}
-.card.open .expand-panel-wrap{max-height:520px;opacity:1;transform:translateY(0)}
+.card.open .expand-panel-wrap{max-height:760px;opacity:1;transform:translateY(0)}
 
 form{display:flex;flex-wrap:wrap;gap:10px;padding:0 16px 8px;align-items:flex-end}
+form[data-kind]{padding:0 16px 16px}
 label{display:flex;flex-direction:column;font-size:12px;font-weight:500;color:var(--muted);gap:4px}
 input,select{font:inherit;font-size:14px;line-height:1.3;color:var(--text);background-color:var(--s2);border:0;border-radius:14px;padding:9px 12px;min-width:0;width:100%;height:42px;min-height:42px;transition:box-shadow .15s,background-color .15s}
 select{-webkit-appearance:none;appearance:none;padding-right:36px;background-image:var(--sel-arrow);background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px;cursor:pointer}
@@ -205,37 +213,45 @@ select.cselect-native{position:absolute!important;opacity:0!important;width:0!im
 .cselect-opt-chk{width:16px;height:16px;stroke:var(--primary);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;opacity:0}
 .cselect-opt.selected .cselect-opt-chk{opacity:1}
 .f-desc{flex:1 1 100%}.f-val{flex:1 1 90px}.f-date{flex:1 1 130px}.f-type{flex:1 1 135px}
+.f-toggles-row{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
 .f-fixed-box{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:0 12px;border-radius:14px;background:var(--s2);cursor:pointer;user-select:none;flex:0 0 auto;font-size:12.5px;font-weight:500;color:var(--text);transition:background .15s}
 .f-fixed-box:hover{background:color-mix(in srgb,var(--s2) 85%,var(--primary))}
 .f-fixed-box .tog-track{background:var(--tog-off)}
 .f-fixed-box input:checked + .tog-track{background:var(--primary)}
+.f-form-acts{flex:1 1 100%;width:100%;display:flex;gap:10px;margin-top:4px}
+.f-form-acts .btn{min-height:42px;padding:0 16px;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.f-form-acts .btn.ghost{flex:1 1 38%}
+.f-form-acts button[type="submit"]{flex:1 1 62%}
+.f-fixed-sel-row{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-width:0}
+.f-fixed-sel-row[hidden]{display:none}
+.f-fixed-freq-btn{max-width:240px}
 .f-repeat{flex:1 1 142px;min-width:132px}
 .f-repeat[hidden]{display:none}
 .f-lbl-ico{display:inline-flex;align-items:center;gap:5px}
 .f-lbl-ico svg{width:13.5px;height:13.5px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-.f-repeat-panel{width:100%;background:var(--s2);border-radius:16px;padding:9px 12px;display:flex;flex-direction:column;gap:9px;border:1px solid color-mix(in srgb,var(--text) 7%,transparent)}
+.f-repeat-panel{width:100%;background:var(--s2);border-radius:14px;padding:7px 10px 7px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid color-mix(in srgb,var(--text) 7%,transparent);cursor:pointer;transition:background .15s,border-color .15s}
+.f-repeat-panel:hover{background:color-mix(in srgb,var(--s2) 86%,var(--primary));border-color:color-mix(in srgb,var(--primary) 28%,transparent)}
 .f-repeat-panel[hidden]{display:none}
-.f-rep-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
-.f-rep-summary{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--primary);min-width:0}
+.f-rep-summary{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--primary);min-width:0}
+.f-rep-summary span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .f-rep-summary svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-.f-rep-collapse-btn{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--muted);padding:4px 10px;border-radius:999px;background:var(--surface);flex-shrink:0;transition:background .15s,color .15s}
-.f-rep-collapse-btn:hover{background:var(--pbg);color:var(--primary)}
-.f-rep-collapse-btn svg{width:13.5px;height:13.5px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
-.f-rep-collapse-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
-.f-rep-body{display:flex;flex-wrap:wrap;gap:9px;align-items:flex-end;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--text) 10%,transparent)}
-.f-rep-body[hidden]{display:none}
-.f-rep-unit{flex:1 1 120px}
-.f-rep-int{flex:1 1 95px}
-.f-rep-end-type{flex:1 1 115px}
-.f-rep-end-date{flex:1 1 130px}
+.f-rep-collapse-btn{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--muted);padding:4px 11px;border-radius:999px;background:var(--surface);flex-shrink:0;transition:background .15s,color .15s}
+.f-repeat-panel:hover .f-rep-collapse-btn,.f-rep-collapse-btn:hover{background:var(--pbg);color:var(--primary)}
+.f-rep-collapse-btn svg{width:12.5px;height:12.5px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#customRepeatModal{z-index:35}
+.cr-preview-bar{display:flex;align-items:center;gap:8px;padding:10px 13px;border-radius:14px;background:var(--pbg);color:var(--primary);font-size:13px;font-weight:600}
+.cr-preview-bar svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.cr-fields{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.f-rep-unit{flex:1 1 140px}
+.f-rep-int{flex:1 1 110px}
+.f-rep-end-type{flex:1 1 135px}
+.f-rep-end-date{flex:1 1 145px}
 .f-rep-end-date[hidden]{display:none}
-.f-rep-unit select,.f-rep-int input,.f-rep-end-type select,.f-rep-end-date input{background-color:var(--surface);height:38px;min-height:38px;padding:7px 10px;font-size:13.5px}
-.f-rep-unit select,.f-rep-end-type select{padding-right:32px;background-position:right 10px center;background-size:15px 15px}
-.f-rep-days-wrap{width:100%;display:flex;flex-direction:column;gap:5px}
+.f-rep-days-wrap{width:100%;display:flex;flex-direction:column;gap:6px}
 .f-rep-days-wrap[hidden]{display:none}
-.f-rep-days-lbl{font-size:11.5px;font-weight:500;color:var(--muted)}
-.f-rep-days{display:flex;gap:5px;flex-wrap:wrap}
-.rep-day-btn{width:32px;height:32px;border-radius:50%;background:var(--surface);color:var(--muted);font-size:12px;font-weight:600;display:grid;place-items:center;transition:background .15s,color .15s,transform .1s}
+.f-rep-days-lbl{font-size:12px;font-weight:500;color:var(--muted)}
+.f-rep-days{display:flex;gap:6px;flex-wrap:wrap}
+.rep-day-btn{width:36px;height:36px;border-radius:50%;background:var(--s2);color:var(--muted);font-size:12.5px;font-weight:600;display:grid;place-items:center;transition:background .15s,color .15s,transform .1s}
 .rep-day-btn:hover{background:var(--pbg);color:var(--primary)}
 .rep-day-btn.on{background:var(--btn);color:var(--onbtn);box-shadow:0 1px 4px rgba(26,115,232,.3)}
 .rep-day-btn:active{transform:scale(.92)}
@@ -1290,23 +1306,70 @@ html[data-theme="dark"]:has(body.chat-open){
 .btn-guest:hover{background:color-mix(in srgb,var(--amber) 22%,transparent)}
 .btn-guest:active{transform:scale(.97)}
 
-/* Modal "Novidades / O que foi adicionado" (estilo Chrome) */
-.wn-modal-box{background:var(--surface);color:var(--text);border-radius:26px;box-shadow:0 20px 48px rgba(0,0,0,.28);
-  max-width:500px;width:100%;max-height:min(84vh,660px);display:flex;flex-direction:column;overflow:hidden;
-  transform:translateY(14px) scale(.96);transition:transform .26s cubic-bezier(.22,1,.36,1)}
-.modal-backdrop.show .wn-modal-box{transform:translateY(0) scale(1)}
-.wn-hero{padding:22px 22px 16px;background:var(--head);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.wn-ver{display:inline-block;background:var(--pbg);color:var(--primary);font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;margin-bottom:6px}
-.wn-hero h3{margin:0;font-size:19px;font-weight:600}
-.wn-hero p{margin:4px 0 0;font-size:13px;color:var(--muted)}
-.wn-body{padding:14px 20px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
-.wn-item{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border-radius:16px;background:var(--s2)}
-.wn-ico{width:34px;height:34px;border-radius:11px;background:var(--pbg);color:var(--primary);display:grid;place-items:center;flex-shrink:0}
-.wn-ico svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.wn-txt b{display:block;font-size:13.5px;font-weight:600;margin-bottom:2px}
-.wn-txt span{display:block;font-size:12.5px;color:var(--muted);line-height:1.45}
-.wn-tip{padding:11px 14px;border-radius:14px;background:var(--abg);color:var(--amber);font-size:12.5px;line-height:1.45}
-.wn-foot{padding:12px 20px 16px;border-top:1px solid var(--s2);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+/* Tela "Novidades no DinDin" (estilo iOS What's New Sheet) */
+#whatsNewModal{z-index:37}
+.wn-ios-sheet{background:var(--surface);color:var(--text);border-radius:32px;
+  box-shadow:0 28px 68px rgba(0,0,0,.32),0 4px 16px rgba(0,0,0,.08);
+  border:1px solid color-mix(in srgb,var(--text) 8%,transparent);
+  max-width:440px;width:100%;max-height:min(88dvh,690px);
+  display:flex;flex-direction:column;overflow:hidden;position:relative;
+  transform:translateY(26px) scale(.97);opacity:0;
+  transition:transform .36s cubic-bezier(.22,1,.36,1),opacity .26s ease}
+.modal-backdrop.show .wn-ios-sheet{transform:translateY(0) scale(1);opacity:1}
+.wn-ios-grabber{display:none;width:38px;height:5px;border-radius:999px;background:color-mix(in srgb,var(--muted) 35%,transparent);margin:10px auto 0;flex-shrink:0}
+.wn-ios-header{padding:30px 28px 14px;text-align:center;flex-shrink:0}
+.wn-ios-app-badge{width:54px;height:54px;border-radius:16px;margin:0 auto 14px;
+  background:var(--pbg);color:var(--primary);display:grid;place-items:center;
+  box-shadow:0 8px 20px rgba(26,115,232,.16),inset 0 1px 0 rgba(255,255,255,.4)}
+:root[data-theme="dark"] .wn-ios-app-badge{color:var(--green);box-shadow:0 8px 22px rgba(0,0,0,.32)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wn-ios-app-badge{color:var(--green);box-shadow:0 8px 22px rgba(0,0,0,.32)}}
+.wn-ios-app-badge svg{width:24px;height:34px;fill:currentColor}
+.wn-ios-title{margin:0;font-size:26px;font-weight:700;letter-spacing:-.028em;line-height:1.16}
+.wn-ios-ver{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:3px 11px;border-radius:999px;
+  background:var(--s2);color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.01em}
+.wn-ios-list{padding:10px 28px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:20px;flex:1;-webkit-overflow-scrolling:touch}
+.wn-ios-row{display:flex;align-items:flex-start;gap:16px;opacity:0;transform:translateY(10px)}
+.modal-backdrop.show .wn-ios-row{animation:wnRowIn .44s cubic-bezier(.22,1,.36,1) forwards}
+.modal-backdrop.show .wn-ios-row:nth-child(1){animation-delay:.05s}
+.modal-backdrop.show .wn-ios-row:nth-child(2){animation-delay:.11s}
+.modal-backdrop.show .wn-ios-row:nth-child(3){animation-delay:.17s}
+.modal-backdrop.show .wn-ios-row:nth-child(4){animation-delay:.23s}
+@keyframes wnRowIn{to{opacity:1;transform:translateY(0)}}
+.wn-ios-ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex-shrink:0;margin-top:1px}
+.wn-ios-ico svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.wn-ios-ico.blue{background:color-mix(in srgb,#007aff 15%,transparent);color:#007aff}
+.wn-ios-ico.green{background:color-mix(in srgb,#34c759 16%,transparent);color:#248a3d}
+.wn-ios-ico.purple{background:color-mix(in srgb,#af52de 15%,transparent);color:#9b30d9}
+.wn-ios-ico.amber{background:color-mix(in srgb,#ff9500 16%,transparent);color:#d97706}
+:root[data-theme="dark"] .wn-ios-ico.blue{background:rgba(10,132,255,.2);color:#5ac8fa}
+:root[data-theme="dark"] .wn-ios-ico.green{background:rgba(48,209,88,.18);color:#63e683}
+:root[data-theme="dark"] .wn-ios-ico.purple{background:rgba(191,90,242,.2);color:#d98df8}
+:root[data-theme="dark"] .wn-ios-ico.amber{background:rgba(255,159,10,.2);color:#ffb340}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .wn-ios-ico.blue{background:rgba(10,132,255,.2);color:#5ac8fa}
+  :root:not([data-theme="light"]) .wn-ios-ico.green{background:rgba(48,209,88,.18);color:#63e683}
+  :root:not([data-theme="light"]) .wn-ios-ico.purple{background:rgba(191,90,242,.2);color:#d98df8}
+  :root:not([data-theme="light"]) .wn-ios-ico.amber{background:rgba(255,159,10,.2);color:#ffb340}
+}
+.wn-ios-copy{flex:1;min-width:0}
+.wn-ios-copy b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em;margin-bottom:2px;color:var(--text)}
+.wn-ios-copy span{display:block;font-size:13.5px;color:var(--muted);line-height:1.42}
+.wn-ios-footer{padding:14px 28px calc(24px + env(safe-area-inset-bottom,0px));flex-shrink:0;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 0%,transparent) 0%,var(--surface) 24%)}
+.wn-ios-continue{width:100%;min-height:50px;border-radius:16px;background:var(--btn);color:var(--onbtn);
+  font-size:16px;font-weight:600;letter-spacing:-.01em;box-shadow:0 6px 20px rgba(26,115,232,.28);
+  transition:filter .15s,transform .12s}
+.wn-ios-continue:hover{filter:brightness(1.06)}
+.wn-ios-continue:active{transform:scale(.98)}
+@media (max-width:560px){
+  #whatsNewModal{align-items:flex-end;padding:12px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+  .wn-ios-sheet{max-width:100%;border-radius:30px;max-height:89dvh}
+  .wn-ios-grabber{display:block}
+  .wn-ios-header{padding:16px 22px 12px}
+  .wn-ios-title{font-size:24px}
+  .wn-ios-list{padding:8px 22px 12px;gap:18px}
+  .wn-ios-footer{padding:12px 22px 18px}
+}
 .new-pill{margin-left:auto;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--pbg);color:var(--primary)}
 .new-pill:empty{display:none}
 .s-ver-foot{padding:6px 10px 2px;font-size:11px;font-weight:500;color:var(--muted);text-align:center;letter-spacing:.03em;opacity:.8;user-select:all}
@@ -1774,10 +1837,10 @@ try {
         </button>
         <button type="button" class="s-item" id="openWhatsNew" role="menuitem">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-          <span>O que foi adicionado</span>
-          <span class="new-pill">Novo</span>
+          <span>Novidades da atualização</span>
+          <span class="new-pill" id="wnMenuPill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.77</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.82</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -1839,80 +1902,58 @@ try {
 
       <div class="expand-panel-wrap">
         <form data-kind="in" autocomplete="off">
+          <div class="f-month-notice" id="inMonthNotice" hidden>
+            <span class="f-month-notice-txt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span id="inMonthNoticeLbl">Lançando em Janeiro</span></span>
+            <button type="button" class="f-month-notice-btn" data-go-today="cardIn">Ir p/ Dezembro</button>
+          </div>
           <label class="f-desc">Entrada<input name="desc" required placeholder="Ex.: Salário"></label>
           <label class="f-val"><span id="inValLabel">Valor (R$)</span><input name="val" type="number" step="0.01" min="0.01" required></label>
           <label class="f-date">Data prevista<input name="date" type="date" required></label>
-          <label class="f-repeat" id="inRepeatWrap" title="Configurar repetição automática">
-            <span class="f-lbl-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Se repete</span></span>
-            <select name="repeatFreq" id="inRepeatFreq">
+          <div class="f-toggles-row" id="inTogglesRow">
+            <label class="f-fixed-box" id="inInstToggleWrap" title="Dividir em parcelas mensais">
+              <span>Parcelado</span>
+              <span class="tog-wrap" style="margin-left:2px">
+                <input type="checkbox" name="instMode" id="inInstChk">
+                <span class="tog-track"><span class="tog-thumb"></span></span>
+              </span>
+            </label>
+            <label class="f-fixed-box" id="inFixedToggleWrap" title="Repetir automaticamente">
+              <span>Fixo</span>
+              <span class="tog-wrap" style="margin-left:2px">
+                <input type="checkbox" id="inFixedChk">
+                <span class="tog-track"><span class="tog-thumb"></span></span>
+              </span>
+            </label>
+            <select name="repeatFreq" id="inRepeatFreq" class="cselect-native" aria-hidden="true" tabindex="-1">
               <option value="never" selected>Nunca</option>
               <option value="weekly">Semanal</option>
               <option value="monthly">Mensal</option>
               <option value="custom">Personalizado</option>
             </select>
-          </label>
-          <label class="f-fixed-box" id="inInstToggleWrap" title="Dividir em parcelas mensais">
-            <span>Parcelado</span>
-            <span class="tog-wrap" style="margin-left:2px">
-              <input type="checkbox" name="instMode" id="inInstChk">
-              <span class="tog-track"><span class="tog-thumb"></span></span>
-            </span>
-          </label>
-          <div class="f-repeat-panel" id="inRepeatPanel" hidden>
-            <div class="f-rep-hdr">
-              <span class="f-rep-summary" id="inRepeatSummary"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Repete todo mês</span></span>
-              <button type="button" class="f-rep-collapse-btn" id="inRepeatToggleBtn" aria-expanded="false"><span>Opções</span><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
-            </div>
-            <div class="f-rep-body" id="inRepeatBody" hidden>
-              <label class="f-rep-unit" id="inRepUnitWrap">Frequência
-                <select id="inRepUnit">
-                  <option value="day">Dias</option>
-                  <option value="week">Semanas</option>
-                  <option value="month" selected>Meses</option>
-                  <option value="year">Anos</option>
-                </select>
-              </label>
-              <label class="f-rep-int" id="inRepIntWrap">A cada
-                <input id="inRepInterval" type="number" min="1" max="365" step="1" value="1">
-              </label>
-              <div class="f-rep-days-wrap" id="inRepDaysWrap" hidden>
-                <span class="f-rep-days-lbl">Dias da semana</span>
-                <div class="f-rep-days" id="inRepDays">
-                  <button type="button" class="rep-day-btn" data-dow="0" aria-label="Domingo">D</button>
-                  <button type="button" class="rep-day-btn" data-dow="1" aria-label="Segunda">S</button>
-                  <button type="button" class="rep-day-btn" data-dow="2" aria-label="Terça">T</button>
-                  <button type="button" class="rep-day-btn" data-dow="3" aria-label="Quarta">Q</button>
-                  <button type="button" class="rep-day-btn" data-dow="4" aria-label="Quinta">Q</button>
-                  <button type="button" class="rep-day-btn" data-dow="5" aria-label="Sexta">S</button>
-                  <button type="button" class="rep-day-btn" data-dow="6" aria-label="Sábado">S</button>
-                </div>
-              </div>
-              <label class="f-rep-end-type">Termina
-                <select id="inRepEndType">
-                  <option value="never" selected>Nunca</option>
-                  <option value="date">Em data</option>
-                </select>
-              </label>
-              <label class="f-rep-end-date" id="inRepEndDateWrap" hidden>Data final
-                <input id="inRepEndDate" type="date">
-              </label>
-            </div>
+          </div>
+          <div class="f-fixed-sel-row" id="inFixedSelRow" hidden>
+            <button type="button" class="cselect-btn f-fixed-freq-btn" id="inFixedFreqBtn" aria-expanded="false" aria-haspopup="listbox">
+              <span class="cselect-main">
+                <span class="cselect-ico" id="inFixedFreqIco"></span>
+                <span class="cselect-lbl" id="inFixedFreqLbl">Mensal</span>
+              </span>
+              <svg class="cselect-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+          <div class="f-repeat-panel" id="inRepeatPanel" hidden title="Configurar repetição personalizada">
+            <span class="f-rep-summary" id="inRepeatSummary"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Repete a cada 2 semanas</span></span>
+            <button type="button" class="f-rep-collapse-btn" id="inRepeatToggleBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Editar</span></button>
           </div>
           <div class="f-inst-row" id="inInstRow" hidden>
             <label class="f-inst-tot">Total de parcelas<input name="instTot" id="inInstTot" type="number" min="1" max="120" step="1" value="2" placeholder="Ex.: 6"></label>
             <label class="f-inst-cur">Parcela atual<input name="instCur" id="inInstCur" type="number" min="1" max="120" step="1" value="1" placeholder="Ex.: 1"></label>
-            <div class="f-inst-hint" id="inInstHint">Informe o valor de cada parcela acima.</div>
+            <div class="f-inst-hint" id="inInstHint">Parcelado em 2x de R$ 0,00</div>
           </div>
-          <button class="btn">Adicionar</button>
+          <div class="f-form-acts">
+            <button type="button" class="btn ghost" data-close="cardIn">Cancelar</button>
+            <button type="submit" class="btn">Adicionar</button>
+          </div>
         </form>
-      </div>
-
-      <div class="collapse-row-wrap">
-        <div class="collapse-row">
-          <button type="button" class="btn-collapse" data-close="cardIn" title="Cancelar e recolher" aria-label="Cancelar e recolher painel">
-            <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
-          </button>
-        </div>
       </div>
     </section>
 
@@ -1944,6 +1985,10 @@ try {
 
       <div class="expand-panel-wrap">
         <form data-kind="out" autocomplete="off">
+          <div class="f-month-notice" id="outMonthNotice" hidden>
+            <span class="f-month-notice-txt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span id="outMonthNoticeLbl">Lançando em Janeiro</span></span>
+            <button type="button" class="f-month-notice-btn" data-go-today="cardOut">Ir p/ Dezembro</button>
+          </div>
           <label class="f-desc">Gasto<input name="desc" required placeholder="Ex.: Aluguel"></label>
           <label class="f-val"><span id="outValLabel">Valor (R$)</span><input name="val" type="number" step="0.01" min="0.01" required></label>
           <label class="f-date">Data prevista<input name="date" type="date" required></label>
@@ -1956,78 +2001,52 @@ try {
             </label>
             <button type="button" class="btn-new-card" id="openNewCardFormBtn">+ Novo cartão</button>
           </div>
-          <label class="f-repeat" id="outRepeatWrap" title="Configurar repetição automática">
-            <span class="f-lbl-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Se repete</span></span>
-            <select name="repeatFreq" id="outRepeatFreq">
+          <div class="f-toggles-row" id="outTogglesRow">
+            <label class="f-fixed-box" id="outInstToggleWrap" title="Dividir em parcelas mensais (com ou sem cartão)">
+              <span>Parcelado</span>
+              <span class="tog-wrap" style="margin-left:2px">
+                <input type="checkbox" name="instMode" id="outInstChk">
+                <span class="tog-track"><span class="tog-thumb"></span></span>
+              </span>
+            </label>
+            <label class="f-fixed-box" id="outFixedToggleWrap" title="Repetir automaticamente">
+              <span>Fixo</span>
+              <span class="tog-wrap" style="margin-left:2px">
+                <input type="checkbox" id="outFixedChk">
+                <span class="tog-track"><span class="tog-thumb"></span></span>
+              </span>
+            </label>
+            <select name="repeatFreq" id="outRepeatFreq" class="cselect-native" aria-hidden="true" tabindex="-1">
               <option value="never" selected>Nunca</option>
               <option value="weekly">Semanal</option>
               <option value="monthly">Mensal</option>
               <option value="custom">Personalizado</option>
             </select>
-          </label>
-          <label class="f-fixed-box" id="outInstToggleWrap" title="Dividir em parcelas mensais (com ou sem cartão)">
-            <span>Parcelado</span>
-            <span class="tog-wrap" style="margin-left:2px">
-              <input type="checkbox" name="instMode" id="outInstChk">
-              <span class="tog-track"><span class="tog-thumb"></span></span>
-            </span>
-          </label>
-          <div class="f-repeat-panel" id="outRepeatPanel" hidden>
-            <div class="f-rep-hdr">
-              <span class="f-rep-summary" id="outRepeatSummary"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Repete todo mês</span></span>
-              <button type="button" class="f-rep-collapse-btn" id="outRepeatToggleBtn" aria-expanded="false"><span>Opções</span><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
-            </div>
-            <div class="f-rep-body" id="outRepeatBody" hidden>
-              <label class="f-rep-unit" id="outRepUnitWrap">Frequência
-                <select id="outRepUnit">
-                  <option value="day">Dias</option>
-                  <option value="week">Semanas</option>
-                  <option value="month" selected>Meses</option>
-                  <option value="year">Anos</option>
-                </select>
-              </label>
-              <label class="f-rep-int" id="outRepIntWrap">A cada
-                <input id="outRepInterval" type="number" min="1" max="365" step="1" value="1">
-              </label>
-              <div class="f-rep-days-wrap" id="outRepDaysWrap" hidden>
-                <span class="f-rep-days-lbl">Dias da semana</span>
-                <div class="f-rep-days" id="outRepDays">
-                  <button type="button" class="rep-day-btn" data-dow="0" aria-label="Domingo">D</button>
-                  <button type="button" class="rep-day-btn" data-dow="1" aria-label="Segunda">S</button>
-                  <button type="button" class="rep-day-btn" data-dow="2" aria-label="Terça">T</button>
-                  <button type="button" class="rep-day-btn" data-dow="3" aria-label="Quarta">Q</button>
-                  <button type="button" class="rep-day-btn" data-dow="4" aria-label="Quinta">Q</button>
-                  <button type="button" class="rep-day-btn" data-dow="5" aria-label="Sexta">S</button>
-                  <button type="button" class="rep-day-btn" data-dow="6" aria-label="Sábado">S</button>
-                </div>
-              </div>
-              <label class="f-rep-end-type">Termina
-                <select id="outRepEndType">
-                  <option value="never" selected>Nunca</option>
-                  <option value="date">Em data</option>
-                </select>
-              </label>
-              <label class="f-rep-end-date" id="outRepEndDateWrap" hidden>Data final
-                <input id="outRepEndDate" type="date">
-              </label>
-            </div>
+          </div>
+          <div class="f-fixed-sel-row" id="outFixedSelRow" hidden>
+            <button type="button" class="cselect-btn f-fixed-freq-btn" id="outFixedFreqBtn" aria-expanded="false" aria-haspopup="listbox">
+              <span class="cselect-main">
+                <span class="cselect-ico" id="outFixedFreqIco"></span>
+                <span class="cselect-lbl" id="outFixedFreqLbl">Mensal</span>
+              </span>
+              <svg class="cselect-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+          <div class="f-repeat-panel" id="outRepeatPanel" hidden title="Configurar repetição personalizada">
+            <span class="f-rep-summary" id="outRepeatSummary"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Repete a cada 2 semanas</span></span>
+            <button type="button" class="f-rep-collapse-btn" id="outRepeatToggleBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Editar</span></button>
           </div>
           <div class="f-inst-row" id="outInstRow" hidden>
             <label class="f-inst-tot">Total de parcelas<input name="instTot" id="outInstTot" type="number" min="1" max="120" step="1" value="2" placeholder="Ex.: 12"></label>
             <label class="f-inst-cur">Parcela atual<input name="instCur" id="outInstCur" type="number" min="1" max="120" step="1" value="1" placeholder="Ex.: 2"></label>
-            <div class="f-inst-hint" id="outInstHint">Informe o valor de cada parcela acima.</div>
+            <div class="f-inst-hint" id="outInstHint">Parcelado em 2x de R$ 0,00</div>
           </div>
           <div class="cc-bill-hint" id="outCardBillHint" hidden></div>
-          <button class="btn">Adicionar</button>
+          <div class="f-form-acts">
+            <button type="button" class="btn ghost" data-close="cardOut">Cancelar</button>
+            <button type="submit" class="btn">Adicionar</button>
+          </div>
         </form>
-      </div>
-
-      <div class="collapse-row-wrap">
-        <div class="collapse-row">
-          <button type="button" class="btn-collapse" data-close="cardOut" title="Cancelar e recolher" aria-label="Cancelar e recolher painel">
-            <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
-          </button>
-        </div>
       </div>
     </section>
 
@@ -2327,45 +2346,9 @@ try {
           <span class="tog-track"><span class="tog-thumb"></span></span>
         </span>
       </label>
-      <div class="f-repeat-panel" id="edRepeatPanel" hidden>
-            <div class="f-rep-hdr">
-              <span class="f-rep-summary" id="edRepeatSummary"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Repete todo mês</span></span>
-              <button type="button" class="f-rep-collapse-btn" id="edRepeatToggleBtn" aria-expanded="false"><span>Opções</span><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
-            </div>
-            <div class="f-rep-body" id="edRepeatBody" hidden>
-              <label class="f-rep-unit" id="edRepUnitWrap">Frequência
-                <select id="edRepUnit">
-                  <option value="day">Dias</option>
-                  <option value="week">Semanas</option>
-                  <option value="month" selected>Meses</option>
-                  <option value="year">Anos</option>
-                </select>
-              </label>
-              <label class="f-rep-int" id="edRepIntWrap">A cada
-                <input id="edRepInterval" type="number" min="1" max="365" step="1" value="1">
-              </label>
-              <div class="f-rep-days-wrap" id="edRepDaysWrap" hidden>
-                <span class="f-rep-days-lbl">Dias da semana</span>
-                <div class="f-rep-days" id="edRepDays">
-                  <button type="button" class="rep-day-btn" data-dow="0" aria-label="Domingo">D</button>
-                  <button type="button" class="rep-day-btn" data-dow="1" aria-label="Segunda">S</button>
-                  <button type="button" class="rep-day-btn" data-dow="2" aria-label="Terça">T</button>
-                  <button type="button" class="rep-day-btn" data-dow="3" aria-label="Quarta">Q</button>
-                  <button type="button" class="rep-day-btn" data-dow="4" aria-label="Quinta">Q</button>
-                  <button type="button" class="rep-day-btn" data-dow="5" aria-label="Sexta">S</button>
-                  <button type="button" class="rep-day-btn" data-dow="6" aria-label="Sábado">S</button>
-                </div>
-              </div>
-              <label class="f-rep-end-type">Termina
-                <select id="edRepEndType">
-                  <option value="never" selected>Nunca</option>
-                  <option value="date">Em data</option>
-                </select>
-              </label>
-              <label class="f-rep-end-date" id="edRepEndDateWrap" hidden>Data final
-                <input id="edRepEndDate" type="date">
-              </label>
-            </div>
+      <div class="f-repeat-panel" id="edRepeatPanel" hidden title="Configurar repetição personalizada">
+            <span class="f-rep-summary" id="edRepeatSummary"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Repete a cada 2 semanas</span></span>
+            <button type="button" class="f-rep-collapse-btn" id="edRepeatToggleBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Editar</span></button>
           </div>
       <div class="f-inst-row" id="edInstRow" hidden>
         <label class="f-inst-tot">Total de parcelas
@@ -2382,6 +2365,61 @@ try {
         <button type="submit" class="btn">Salvar alterações</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- Popup de Configuração de Repetição Personalizada -->
+<div class="modal-backdrop" id="customRepeatModal" role="dialog" aria-modal="true" aria-labelledby="customRepeatModalTitle" style="color-scheme:inherit">
+  <div class="cc-modal-box" style="max-width:400px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <h3 id="customRepeatModalTitle">Repetição personalizada</h3>
+      <button type="button" class="icon" id="closeCustomRepeatModal" aria-label="Fechar">✕</button>
+    </div>
+
+    <div class="cr-preview-bar" id="crPreviewBar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      <span id="crSummaryTxt">Repete a cada 2 semanas</span>
+    </div>
+
+    <div class="cr-fields">
+      <label class="f-rep-unit">Frequência
+        <select id="crUnit">
+          <option value="day">Dias</option>
+          <option value="week" selected>Semanas</option>
+          <option value="month">Meses</option>
+          <option value="year">Anos</option>
+        </select>
+      </label>
+      <label class="f-rep-int">A cada
+        <input id="crInterval" type="number" min="1" max="365" step="1" value="2">
+      </label>
+      <div class="f-rep-days-wrap" id="crDaysWrap">
+        <span class="f-rep-days-lbl">Dias da semana</span>
+        <div class="f-rep-days" id="crDays">
+          <button type="button" class="rep-day-btn" data-dow="0" aria-label="Domingo">D</button>
+          <button type="button" class="rep-day-btn" data-dow="1" aria-label="Segunda">S</button>
+          <button type="button" class="rep-day-btn" data-dow="2" aria-label="Terça">T</button>
+          <button type="button" class="rep-day-btn" data-dow="3" aria-label="Quarta">Q</button>
+          <button type="button" class="rep-day-btn" data-dow="4" aria-label="Quinta">Q</button>
+          <button type="button" class="rep-day-btn" data-dow="5" aria-label="Sexta">S</button>
+          <button type="button" class="rep-day-btn" data-dow="6" aria-label="Sábado">S</button>
+        </div>
+      </div>
+      <label class="f-rep-end-type">Termina
+        <select id="crEndType">
+          <option value="never" selected>Nunca</option>
+          <option value="date">Em data</option>
+        </select>
+      </label>
+      <label class="f-rep-end-date" id="crEndDateWrap" hidden>Data final
+        <input id="crEndDate" type="date">
+      </label>
+    </div>
+
+    <div class="cc-modal-acts" style="margin-top:4px">
+      <button type="button" class="btn ghost" id="cancelCustomRepeatBtn">Cancelar</button>
+      <button type="button" class="btn" id="confirmCustomRepeatBtn">Confirmar</button>
+    </div>
   </div>
 </div>
 
@@ -2417,53 +2455,20 @@ try {
   </div>
 </div>
 
-<!-- Modal "O que foi adicionado" (estilo Chrome) -->
+<!-- Tela "Novidades no DinDin" (estilo iOS What's New Sheet) -->
 <div class="modal-backdrop" id="whatsNewModal" role="dialog" aria-modal="true" aria-labelledby="wnTitle" style="color-scheme:inherit">
-  <div class="wn-modal-box">
-    <div class="wn-hero">
-      <div>
-        <span class="wn-ver">Versão 2.77 · Novidades</span>
-        <h3 id="wnTitle">O que foi adicionado</h3>
-        <p>Melhorias recentes de organização e uso no celular e no computador.</p>
+  <div class="wn-ios-sheet">
+    <div class="wn-ios-grabber" aria-hidden="true"></div>
+    <div class="wn-ios-header">
+      <div class="wn-ios-app-badge" aria-hidden="true">
+        <svg viewBox="0 0 44.43 64.18"><polygon points="16.18 17.8 20.49 23.14 21.82 13.08 16.18 17.8"/><polygon points="29.73 29.97 29.73 43.21 35.94 42 35.1 30.32 29.73 29.97"/><polygon points="21.79 44.75 24.26 44.27 25.24 29.68 23.02 29.54 21.79 44.75"/><path d="M40.15,23.16l-2.99-.1,3-11.53-6.43-3.82-1.5-.43V0h-11.21l-.77,5.87-14.72,10.43,10.44,15.28.88.06-1.05,7.95-3.75-4.3L0,43.15l13.9,10.88-.83,6.28,9.65,3.87.15-1.86h9.36v-9.34l12.2-5.52L40.15,23.16ZM29.73,51.37v8.45h-6.52l.38-5.67-2.66,1.21-.43,5.24-4.7-1.89.76-5.77-12.27-9.61,7.31-4.76,5.96,6.83,2.12-16.08-2.33-.15-8.37-12.25,13.6-9.64.64-4.78h1.99l-.43,5.23,1.91.55.39-5.78h2.65v6.66l3,.86,4.54,2.7-1.66,6.38-5.88-3.88v10.1l8.31.27,3.59,20.4L29.73,51.37Z"/><polygon points="23.38 25.12 25.55 25.19 26.37 13 24.46 11.74 23.38 25.12"/></svg>
       </div>
-      <button type="button" class="icon" id="closeWhatsNew" title="Fechar" aria-label="Fechar novidades">✕</button>
+      <h3 class="wn-ios-title" id="wnTitle">Novidades no DinDin</h3>
+      <span class="wn-ios-ver" id="wnVerBadge">Versão 2.82</span>
     </div>
-    <div class="wn-body">
-      <div class="wn-item">
-        <div class="wn-ico"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
-        <div class="wn-txt">
-          <b>Meus cartões e faturas agrupadas</b>
-          <span>Cadastre seus cartões de crédito com dia de fechamento e vencimento no menu. As compras agrupam automaticamente na fatura certa e você pode pagar no total ou parcialmente.</span>
-        </div>
-      </div>
-      <div class="wn-item">
-        <div class="wn-ico"><svg viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg></div>
-        <div class="wn-txt">
-          <b>Jogar fatura ou valor para o próximo mês</b>
-          <span>No popup de pagamento do cartão, toque no menu discreto de 3 pontinhos (⋮) para jogar um valor específico ou o restante para o próximo mês e simular a sobra real do mês atual.</span>
-        </div>
-      </div>
-      <div class="wn-item">
-        <div class="wn-ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-        <div class="wn-txt">
-          <b>Chat rápido e repetições personalizadas</b>
-          <span>Lance gastos, entradas, parcelas e contas por mensagem no Chat rápido, além de configurar repetições semanais, mensais ou personalizadas com data de término.</span>
-        </div>
-      </div>
-      <div class="wn-item">
-        <div class="wn-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
-        <div class="wn-txt">
-          <b>Calendário anual, Lixeira de 7 dias e pausa de 2s</b>
-          <span>Navegue entre meses e anos no calendário, recupere itens apagados na Lixeira de 7 dias e conte com a pausa de 2 segundos ao concluir itens para desfazer cliques acidentais.</span>
-        </div>
-      </div>
-      <div class="wn-tip" id="wnTipBox">
-        <b>Dica importante:</b> Caso ainda não esteja logado em sua conta, seus dados ficam salvos apenas localmente neste navegador. Se abrir o link pelo navegador interno do WhatsApp/Instagram ou trocar de aparelho sem entrar na conta, use <b>Exportar backup</b> para não perder nada.
-      </div>
-    </div>
-    <div class="wn-foot">
-      <button type="button" class="btn ghost" id="wnSampleBtn">Testar com exemplo</button>
-      <button type="button" class="btn" id="closeWhatsNewBtn">Entendi</button>
+    <div class="wn-ios-list" id="wnFeaturesList"></div>
+    <div class="wn-ios-footer">
+      <button type="button" class="wn-ios-continue" id="closeWhatsNewBtn">Continuar</button>
     </div>
   </div>
 </div>
@@ -2985,9 +2990,15 @@ const norm = arr => {
     if (isInst){
       i.instTot = Math.max(2, Math.round(Number(i.instTot)));
       i.instCur = Math.min(i.instTot, Math.max(1, Math.round(Number(i.instCur || 1))));
+      if (i.instTotalVal != null && Number(i.instTotalVal) > 0){
+        i.instTotalVal = Math.round(Number(i.instTotalVal) * 100) / 100;
+      } else {
+        delete i.instTotalVal;
+      }
     } else {
       delete i.instCur;
       delete i.instTot;
+      delete i.instTotalVal;
     }
     if (i.fixed || i.repeat){
       if (!i.seriesId) i.seriesId = i.id;
@@ -3032,7 +3043,14 @@ try {
   if (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) cardPayments = rawCp;
 } catch(e) {}
 const saveCardsLocal = () => { try { localStorage.setItem(CKEY, JSON.stringify(cards)); } catch(e) {} };
-const saveCardPaymentsLocal = () => { try { localStorage.setItem(CPKEY, JSON.stringify(cardPayments)); } catch(e) {} };
+const saveCardPaymentsLocal = () => {
+  try { localStorage.setItem(CPKEY, JSON.stringify(cardPayments)); } catch(e) {}
+  if (typeof currentUser !== 'undefined' && currentUser && typeof isPullingCloud !== 'undefined' && !isPullingCloud){
+    if (typeof lastSyncedPrefsSig !== 'undefined') lastSyncedPrefsSig = null;
+    if (typeof setDirty === 'function') setDirty(true);
+    if (typeof scheduleCloudSync === 'function') scheduleCloudSync();
+  }
+};
 function saveCardsState(){
   saveCardsLocal();
   saveCardPaymentsLocal();
@@ -3468,36 +3486,63 @@ function cancelPendingSettle(id){
 
 /* ---------- desfazer / refazer ---------- */
 let past = [], future = [], flashId = null, popId = null;
+const captureStateSnap = () => JSON.stringify({
+  items,
+  cardPayments: (typeof cardPayments === 'object' && cardPayments) ? cardPayments : {}
+});
+function applyStateSnap(rawSnap){
+  const parsed = JSON.parse(rawSnap);
+  if (Array.isArray(parsed)){
+    items = norm(parsed);
+  } else if (parsed && typeof parsed === 'object'){
+    items = norm(Array.isArray(parsed.items) ? parsed.items : []);
+    if (parsed.cardPayments && typeof parsed.cardPayments === 'object'){
+      cardPayments = JSON.parse(JSON.stringify(parsed.cardPayments));
+      saveCardPaymentsLocal();
+      if (typeof updateCardsBadge === 'function') updateCardsBadge();
+    }
+  }
+}
 function mutate(fn, msg, withUndo){
-  const snap = JSON.stringify(items);
+  const snap = captureStateSnap();
   fn();
-  const nextSnap = JSON.stringify(items);
+  const nextSnap = captureStateSnap();
   if (snap !== nextSnap){
     past.push(snap);
     if (past.length > 50) past.shift();
     future = [];
   }
-  save(); render();
+  save();
+  if (typeof cardPayments !== 'undefined') saveCardPaymentsLocal();
+  document.querySelectorAll('ul[id], div[id]').forEach(el => { delete el._sig; });
+  render();
   if (msg) toast(msg, withUndo);
 }
 function undo(){
   if (!past.length) return;
   pendingSettle.forEach(v => clearTimeout(v.timer));
   pendingSettle.clear();
-  future.push(JSON.stringify(items)); items = norm(JSON.parse(past.pop())); deduplicateFixedItems(items);
+  future.push(captureStateSnap());
+  applyStateSnap(past.pop());
+  deduplicateFixedItems(items);
   const activeIds = new Set(items.map(x => x.id));
   if (trash.some(t => activeIds.has(t.id))){
     trash = trash.filter(t => !activeIds.has(t.id));
     saveTrash();
   }
-  resetForms(); save(); render(); toast('Ação desfeita');
+  resetForms(); save();
+  document.querySelectorAll('ul[id], div[id]').forEach(el => { delete el._sig; });
+  render(); toast('Ação desfeita');
 }
 function redo(){
   if (!future.length) return;
   pendingSettle.forEach(v => clearTimeout(v.timer));
   pendingSettle.clear();
-  past.push(JSON.stringify(items)); items = JSON.parse(future.pop());
-  resetForms(); save(); render(); toast('Ação refeita');
+  past.push(captureStateSnap());
+  applyStateSnap(future.pop());
+  resetForms(); save();
+  document.querySelectorAll('ul[id], div[id]').forEach(el => { delete el._sig; });
+  render(); toast('Ação refeita');
 }
 $('undo').onclick = undo;
 $('redo').onclick = redo;
@@ -3525,8 +3570,11 @@ let editing = null, filter = 'all';
 
 const monthKey = (y,m) => y + '-' + pad(m+1);
 const curKey = () => monthKey(ym.y, ym.m);
-const todayStr = () => now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
-const defaultDate = () => curKey() === monthKey(now.getFullYear(), now.getMonth()) ? todayStr() : curKey() + '-01';
+const todayStr = () => {
+  const d = new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+};
+const defaultDate = () => { const d = new Date(); return curKey() === monthKey(d.getFullYear(), d.getMonth()) ? todayStr() : curKey() + '-01'; };
 const sum = arr => Math.round(arr.reduce((s,i) => s + Math.round(i.val * 100), 0)) / 100;
 
 /* Filtra pelo mês exibido: usa viewMonth se o usuário optou por manter um atrasado no mês visualizado */
@@ -3552,10 +3600,13 @@ function shiftYmStr(ymStr, offset){
 
 // Se o dia da compra >= dia de fechamento do cartão, cai na fatura do mês seguinte
 function calcCardBillingYm(purchaseDateStr, card){
+  if (!purchaseDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(purchaseDateStr)) return curKey();
   const baseYm = purchaseDateStr.slice(0, 7);
   if (!card) return baseYm;
   const pDay = parseInt(purchaseDateStr.slice(8, 10), 10) || 1;
-  return pDay >= Number(card.closeDay || 32) ? shiftYmStr(baseYm, 1) : baseYm;
+  const closeDay = parseInt(card.closeDay, 10);
+  if (!closeDay || closeDay < 1 || closeDay > 31) return baseYm;
+  return pDay >= closeDay ? shiftYmStr(baseYm, 1) : baseYm;
 }
 
 function buildBillDateInYm(billYm, dueDay){
@@ -4239,6 +4290,7 @@ function render(){
   document.querySelectorAll('li[data-id]').forEach(l => first.set(l.dataset.id, l.getBoundingClientRect().top));
 
   $('month').textContent = new Date(ym.y, ym.m, 1).toLocaleDateString('pt-BR', {month:'long', year:'numeric'});
+  if (typeof syncFormMonthNotices === 'function') syncFormMonthNotices();
   $('undo').disabled = !past.length;
   $('redo').disabled = !future.length;
   document.querySelectorAll('input[data-pref]').forEach(cb => { cb.checked = !!prefs[cb.dataset.pref]; });
@@ -4307,19 +4359,91 @@ function render(){
   });
 }
 
+/* ---------- aviso rápido de lançamento fora do mês atual ---------- */
+function realTodayYm(){
+  const d = new Date();
+  return { y: d.getFullYear(), m: d.getMonth() };
+}
+
+function shortMonthLabel(y, m, refY){
+  const raw = new Date(y, m, 1).toLocaleDateString('pt-BR', { month: 'long' });
+  const cap = raw.charAt(0).toUpperCase() + raw.slice(1);
+  return y !== refY ? `${cap}/${String(y).slice(-2)}` : cap;
+}
+
+function syncFormMonthNotices(){
+  const real = realTodayYm();
+  const isDiff = (ym.y !== real.y || ym.m !== real.m);
+  const viewedLbl = shortMonthLabel(ym.y, ym.m, real.y);
+  const realCap = shortMonthLabel(real.y, real.m, real.y);
+  ['in', 'out'].forEach(p => {
+    const box = $(p + 'MonthNotice');
+    const lbl = $(p + 'MonthNoticeLbl');
+    if (!box || !lbl) return;
+    box.hidden = !isDiff;
+    if (isDiff){
+      lbl.innerHTML = `Lançando em <b>${viewedLbl}</b>`;
+      const btn = box.querySelector('[data-go-today]');
+      if (btn) btn.textContent = `Ir p/ ${realCap}`;
+    }
+  });
+}
+
+document.querySelectorAll('[data-go-today]').forEach(btn => {
+  btn.onclick = () => {
+    const targetCardId = btn.dataset.goToday;
+    const card = $(targetCardId);
+    const f = card?.querySelector('form');
+    const savedDesc = f?.desc?.value || '';
+    const savedVal = f?.val?.value || '';
+    const real = realTodayYm();
+    goToMonth(real.y, real.m);
+    openPanel(targetCardId, true);
+    if (f){
+      if (savedDesc) f.desc.value = savedDesc;
+      if (savedVal) f.val.value = savedVal;
+      if (targetCardId === 'cardIn') syncInFormExtras();
+      else syncOutFormExtras();
+    }
+    toast(`Mês alterado para ${shortMonthLabel(real.y, real.m, real.y)}`);
+  };
+});
+
 /* ---------- controle de expandir/recolher painéis ---------- */
 function openPanel(cardId, focusInput = true){
+  syncFormMonthNotices();
   const card = $(cardId);
   card.classList.add('open');
   if (focusInput) setTimeout(() => card.querySelector('input[name="desc"]')?.focus(), 140);
 }
 
 function closePanel(cardId){
+  if (typeof closeFixedFreqPopover === 'function') closeFixedFreqPopover();
+  if (typeof closeCustomSelectPopover === 'function') closeCustomSelectPopover(false);
   const card = $(cardId);
+  if (!card) return;
+  if (document.activeElement && card.contains(document.activeElement) && typeof document.activeElement.blur === 'function'){
+    document.activeElement.blur();
+  }
   const f = card.querySelector('form');
   f.reset();
   f.date.value = defaultDate();
-  f.querySelector('.btn').textContent = 'Adicionar';
+  const subBtn = f.querySelector('button[type="submit"]');
+  if (subBtn) subBtn.textContent = 'Adicionar';
+  if (cardId === 'cardIn' && typeof inRepeatCtrl !== 'undefined'){
+    inRepeatCtrl.reset();
+    if (inInstChk) inInstChk.checked = false;
+    if (inInstCur) inInstCur.value = '1';
+    if (inInstTot) inInstTot.value = '2';
+    syncInFormExtras();
+  } else if (cardId === 'cardOut' && typeof outRepeatCtrl !== 'undefined'){
+    outRepeatCtrl.reset();
+    if (outInstChk) outInstChk.checked = false;
+    if (outInstCur) outInstCur.value = '1';
+    if (outInstTot) outInstTot.value = '2';
+    renderOutCardSelect(false);
+    syncOutFormExtras();
+  }
   card.classList.remove('editing', 'open');
   if (editing) { editing = null; render(); }
 }
@@ -4334,96 +4458,381 @@ document.querySelectorAll('[data-close]').forEach(btn => {
 /* ---------- formulários e controle de repetição ("Se repete") ---------- */
 const forms = document.querySelectorAll('form[data-kind]');
 
+const FIXED_FREQ_OPTIONS = [
+  { value: 'weekly', label: 'Semanal', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' },
+  { value: 'monthly', label: 'Mensal', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>' },
+  { value: 'custom', label: 'Personalizado', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>' }
+];
+
+let activeFixedPopoverCtrl = null;
+const fixedFreqPopover = document.createElement('div');
+fixedFreqPopover.className = 'cselect-popover';
+fixedFreqPopover.setAttribute('role', 'listbox');
+fixedFreqPopover.hidden = true;
+document.body.appendChild(fixedFreqPopover);
+
+function closeFixedFreqPopover(){
+  if (activeFixedPopoverCtrl){
+    const prevBtn = activeFixedPopoverCtrl.getBtn();
+    if (prevBtn) prevBtn.setAttribute('aria-expanded', 'false');
+    activeFixedPopoverCtrl = null;
+  }
+  fixedFreqPopover.classList.remove('open');
+  fixedFreqPopover.hidden = true;
+}
+
+document.addEventListener('pointerdown', e => {
+  if (!fixedFreqPopover.hidden && !e.target.closest('.cselect-popover') && !e.target.closest('.f-fixed-freq-btn')){
+    closeFixedFreqPopover();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !fixedFreqPopover.hidden){
+    const btn = activeFixedPopoverCtrl?.getBtn();
+    closeFixedFreqPopover();
+    if (btn) btn.focus();
+  }
+});
+window.addEventListener('resize', () => {
+  if (!fixedFreqPopover.hidden && activeFixedPopoverCtrl) activeFixedPopoverCtrl.positionPopover();
+});
+window.addEventListener('scroll', () => {
+  if (!fixedFreqPopover.hidden && activeFixedPopoverCtrl) activeFixedPopoverCtrl.positionPopover();
+}, true);
+
+let activeCustomRepeatModalCtx = null;
+
+function getCustomModalSelectedDays(){
+  const box = $('crDays');
+  if (!box) return [];
+  return Array.from(box.querySelectorAll('.rep-day-btn.on'))
+    .map(b => Number(b.dataset.dow))
+    .filter(n => Number.isInteger(n) && n >= 0 && n <= 6)
+    .sort((a, b) => a - b);
+}
+
+function setCustomModalSelectedDays(daysArr){
+  const box = $('crDays');
+  if (!box) return;
+  const set = new Set((daysArr || []).map(Number));
+  box.querySelectorAll('.rep-day-btn').forEach(btn => {
+    btn.classList.toggle('on', set.has(Number(btn.dataset.dow)));
+  });
+}
+
+function syncCustomRepeatModalUI(){
+  if (!activeCustomRepeatModalCtx) return;
+  const anchorDate = activeCustomRepeatModalCtx.getAnchorDate() || defaultDate();
+  const unit = $('crUnit')?.value || 'week';
+  const interval = Math.min(365, Math.max(1, parseInt($('crInterval')?.value || '1', 10) || 1));
+  const daysWrap = $('crDaysWrap');
+  if (daysWrap) daysWrap.hidden = (unit !== 'week');
+  if (unit === 'week' && getCustomModalSelectedDays().length === 0){
+    const [ay, am, ad] = anchorDate.split('-').map(Number);
+    setCustomModalSelectedDays([new Date(Date.UTC(ay, am - 1, ad)).getUTCDay()]);
+  }
+  const hasEndDate = $('crEndType')?.value === 'date';
+  const endWrap = $('crEndDateWrap');
+  const endInp = $('crEndDate');
+  if (endWrap) endWrap.hidden = !hasEndDate;
+  if (hasEndDate && endInp && !endInp.value){
+    endInp.value = addMonthsToDateStr(anchorDate, 3);
+  }
+  const until = (hasEndDate && endInp && /^\d{4}-\d{2}-\d{2}$/.test(endInp.value)) ? endInp.value : null;
+  const daysOfWeek = unit === 'week' ? getCustomModalSelectedDays() : null;
+  const previewRule = normalizeRepeatRule({ freq: 'custom', interval, unit, daysOfWeek, until, anchorDate }, anchorDate, false);
+  const sumTxt = $('crSummaryTxt');
+  if (sumTxt) sumTxt.textContent = formatRepeatSummary(previewRule);
+}
+
+function openCustomRepeatModal(ctx){
+  const modal = $('customRepeatModal');
+  if (!modal) return;
+  activeCustomRepeatModalCtx = ctx;
+  const anchorDate = ctx.getAnchorDate() || defaultDate();
+  const draft = ctx.initialDraft;
+
+  if ($('crUnit')) $('crUnit').value = draft.unit || 'week';
+  if ($('crInterval')) $('crInterval').value = String(draft.interval || 2);
+  if (Array.isArray(draft.daysOfWeek) && draft.daysOfWeek.length){
+    setCustomModalSelectedDays(draft.daysOfWeek);
+  } else {
+    const [ay, am, ad] = anchorDate.split('-').map(Number);
+    setCustomModalSelectedDays([new Date(Date.UTC(ay, am - 1, ad)).getUTCDay()]);
+  }
+  if ($('crEndType')) $('crEndType').value = draft.endType || 'never';
+  if ($('crEndDate')) $('crEndDate').value = draft.endDate || '';
+
+  if (typeof syncCustomSelect === 'function'){
+    syncCustomSelect('crUnit');
+    syncCustomSelect('crEndType');
+  }
+  syncCustomRepeatModalUI();
+  modal.classList.add('show');
+  setTimeout(() => $('crInterval')?.focus(), 50);
+}
+
+function closeCustomRepeatModal(confirmed = false){
+  if (typeof closeCustomSelectPopover === 'function') closeCustomSelectPopover(false);
+  const modal = $('customRepeatModal');
+  if (modal) modal.classList.remove('show');
+  const ctx = activeCustomRepeatModalCtx;
+  activeCustomRepeatModalCtx = null;
+  if (!ctx) return;
+
+  if (confirmed){
+    const unit = $('crUnit')?.value || 'week';
+    const interval = Math.min(365, Math.max(1, parseInt($('crInterval')?.value || '1', 10) || 1));
+    const daysOfWeek = unit === 'week' ? getCustomModalSelectedDays() : [];
+    const endType = $('crEndType')?.value || 'never';
+    const endDate = (endType === 'date' && $('crEndDate')?.value) ? $('crEndDate').value : '';
+    ctx.onConfirm({ unit, interval, daysOfWeek, endType, endDate });
+  } else {
+    ctx.onCancel();
+  }
+}
+
+if ($('closeCustomRepeatModal')) $('closeCustomRepeatModal').onclick = () => closeCustomRepeatModal(false);
+if ($('cancelCustomRepeatBtn')) $('cancelCustomRepeatBtn').onclick = () => closeCustomRepeatModal(false);
+if ($('confirmCustomRepeatBtn')) $('confirmCustomRepeatBtn').onclick = () => closeCustomRepeatModal(true);
+if ($('customRepeatModal')) $('customRepeatModal').onclick = e => {
+  if (e.target === $('customRepeatModal')) closeCustomRepeatModal(false);
+};
+if ($('crUnit')) $('crUnit').onchange = syncCustomRepeatModalUI;
+if ($('crInterval')) $('crInterval').oninput = syncCustomRepeatModalUI;
+if ($('crEndType')) $('crEndType').onchange = syncCustomRepeatModalUI;
+if ($('crEndDate')) $('crEndDate').onchange = syncCustomRepeatModalUI;
+if ($('crDays')) $('crDays').onclick = e => {
+  const btn = e.target.closest('.rep-day-btn');
+  if (!btn) return;
+  btn.classList.toggle('on');
+  if (getCustomModalSelectedDays().length === 0) btn.classList.add('on');
+  syncCustomRepeatModalUI();
+};
+
 function createRepeatFormController(prefix, getAnchorDateFn, onChangeExtra){
   const freqSel = $(prefix + 'RepeatFreq');
+  const fixedChk = $(prefix + 'FixedChk');
+  const fixedSelRow = $(prefix + 'FixedSelRow');
+  const fixedFreqBtn = $(prefix + 'FixedFreqBtn');
+  const fixedFreqIco = $(prefix + 'FixedFreqIco');
+  const fixedFreqLbl = $(prefix + 'FixedFreqLbl');
   const panel = $(prefix + 'RepeatPanel');
   const summaryEl = $(prefix + 'RepeatSummary');
   const toggleBtn = $(prefix + 'RepeatToggleBtn');
-  const bodyEl = $(prefix + 'RepeatBody');
-  const unitWrap = $(prefix + 'RepUnitWrap');
-  const intWrap = $(prefix + 'RepIntWrap');
-  const unitSel = $(prefix + 'RepUnit');
-  const intInp = $(prefix + 'RepInterval');
-  const daysWrap = $(prefix + 'RepDaysWrap');
-  const daysBox = $(prefix + 'RepDays');
-  const endTypeSel = $(prefix + 'RepEndType');
-  const endDateWrap = $(prefix + 'RepEndDateWrap');
-  const endDateInp = $(prefix + 'RepEndDate');
 
-  let bodyExpanded = false;
+  let customState = {
+    unit: 'week',
+    interval: 2,
+    daysOfWeek: [],
+    endType: 'never',
+    endDate: '',
+    touched: false
+  };
+  let lastNonCustomFreq = freqSel ? freqSel.value : 'never';
 
-  function setBodyExpanded(next){
-    bodyExpanded = !!next;
-    if (bodyEl) bodyEl.hidden = !bodyExpanded;
-    if (toggleBtn){
-      toggleBtn.setAttribute('aria-expanded', bodyExpanded);
-      toggleBtn.innerHTML = `<span>${bodyExpanded ? 'Recolher' : 'Opções'}</span><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
+  function ensureDefaultDow(){
+    if (customState.daysOfWeek.length === 0){
+      const aDate = getAnchorDateFn() || defaultDate();
+      const [ay, am, ad] = aDate.split('-').map(Number);
+      customState.daysOfWeek = [new Date(Date.UTC(ay, am - 1, ad)).getUTCDay()];
     }
   }
 
-  function getSelectedDays(){
-    if (!daysBox) return [];
-    return Array.from(daysBox.querySelectorAll('.rep-day-btn.on'))
-      .map(b => Number(b.dataset.dow))
-      .filter(n => Number.isInteger(n) && n >= 0 && n <= 6)
-      .sort((a, b) => a - b);
+  function snapshotState(){
+    return {
+      freq: freqSel ? freqSel.value : 'never',
+      custom: {
+        ...customState,
+        daysOfWeek: [...customState.daysOfWeek]
+      }
+    };
   }
 
-  function setSelectedDays(daysArr){
-    if (!daysBox) return;
-    const set = new Set((daysArr || []).map(Number));
-    daysBox.querySelectorAll('.rep-day-btn').forEach(btn => {
-      btn.classList.toggle('on', set.has(Number(btn.dataset.dow)));
-    });
+  function restoreSnapshot(snap){
+    if (!freqSel || !snap) return;
+    freqSel.value = snap.freq;
+    if (snap.freq !== 'custom') lastNonCustomFreq = snap.freq;
+    if (fixedChk) fixedChk.checked = (snap.freq !== 'never');
+    customState = {
+      ...snap.custom,
+      daysOfWeek: [...(snap.custom.daysOfWeek || [])]
+    };
+    if (typeof syncCustomSelect === 'function') syncCustomSelect(freqSel);
+    sync();
+    if (onChangeExtra) onChangeExtra();
   }
 
   function getRule(){
     if (!freqSel || freqSel.value === 'never') return null;
     const freq = freqSel.value;
     const anchorDate = getAnchorDateFn() || defaultDate();
-    const until = (endTypeSel && endTypeSel.value === 'date' && endDateInp && /^\d{4}-\d{2}-\d{2}$/.test(endDateInp.value))
-      ? endDateInp.value
+    const until = (customState.endType === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(customState.endDate))
+      ? customState.endDate
       : null;
     if (freq === 'weekly'){
-      return { freq: 'weekly', interval: 1, unit: 'week', daysOfWeek: null, until, anchorDate };
+      return { freq: 'weekly', interval: 1, unit: 'week', daysOfWeek: null, until: null, anchorDate };
     }
     if (freq === 'monthly'){
-      return { freq: 'monthly', interval: 1, unit: 'month', daysOfWeek: null, until, anchorDate };
+      return { freq: 'monthly', interval: 1, unit: 'month', daysOfWeek: null, until: null, anchorDate };
     }
-    const unit = unitSel ? unitSel.value : 'month';
-    const interval = Math.min(365, Math.max(1, parseInt(intInp?.value || '1', 10) || 1));
-    const daysOfWeek = unit === 'week' ? getSelectedDays() : null;
-    return normalizeRepeatRule({ freq: 'custom', interval, unit, daysOfWeek, until, anchorDate }, anchorDate, false);
+    if (customState.unit === 'week') ensureDefaultDow();
+    const daysOfWeek = customState.unit === 'week' ? [...customState.daysOfWeek] : null;
+    return normalizeRepeatRule({
+      freq: 'custom',
+      interval: customState.interval,
+      unit: customState.unit,
+      daysOfWeek,
+      until,
+      anchorDate
+    }, anchorDate, false);
+  }
+
+  function syncFixedFreqButton(){
+    if (!freqSel) return;
+    const val = freqSel.value === 'never' ? 'monthly' : freqSel.value;
+    const opt = FIXED_FREQ_OPTIONS.find(o => o.value === val) || FIXED_FREQ_OPTIONS[1];
+    if (fixedFreqIco) fixedFreqIco.innerHTML = opt.ico;
+    if (fixedFreqLbl) fixedFreqLbl.textContent = opt.label;
+  }
+
+  function positionPopover(){
+    if (!fixedFreqBtn || fixedFreqPopover.hidden) return;
+    const rect = fixedFreqBtn.getBoundingClientRect();
+    const popRect = fixedFreqPopover.getBoundingClientRect();
+    const popW = Math.max(rect.width, popRect.width || 196);
+    const popH = popRect.height || 136;
+    const margin = 10;
+    let left = rect.left;
+    if (left + popW > window.innerWidth - margin) left = window.innerWidth - margin - popW;
+    if (left < margin) left = margin;
+
+    const spaceBelow = window.innerHeight - rect.bottom - margin;
+    const spaceAbove = rect.top - margin;
+    let top;
+    if (spaceBelow < popH && spaceAbove > spaceBelow){
+      top = Math.max(margin, rect.top - popH - 6);
+      fixedFreqPopover.classList.add('flip-up');
+    } else {
+      top = Math.min(window.innerHeight - popH - margin, rect.bottom + 6);
+      fixedFreqPopover.classList.remove('flip-up');
+    }
+    fixedFreqPopover.style.width = rect.width + 'px';
+    fixedFreqPopover.style.left = left + 'px';
+    fixedFreqPopover.style.top = top + 'px';
+  }
+
+  function launchCustomModal(prevSnap){
+    const anchorDate = getAnchorDateFn() || defaultDate();
+    const [ay, am, ad] = anchorDate.split('-').map(Number);
+    const anchorDow = new Date(Date.UTC(ay, am - 1, ad)).getUTCDay();
+    const initialDraft = customState.touched
+      ? {
+          unit: customState.unit,
+          interval: customState.interval,
+          daysOfWeek: customState.daysOfWeek.length ? [...customState.daysOfWeek] : [anchorDow],
+          endType: customState.endType,
+          endDate: customState.endDate
+        }
+      : {
+          unit: 'week',
+          interval: 2,
+          daysOfWeek: [anchorDow],
+          endType: 'never',
+          endDate: ''
+        };
+
+    openCustomRepeatModal({
+      getAnchorDate: getAnchorDateFn,
+      initialDraft,
+      onConfirm: res => {
+        customState = {
+          unit: res.unit,
+          interval: res.interval,
+          daysOfWeek: [...(res.daysOfWeek || [])],
+          endType: res.endType,
+          endDate: res.endDate,
+          touched: true
+        };
+        if (freqSel) freqSel.value = 'custom';
+        if (fixedChk) fixedChk.checked = true;
+        if (typeof syncCustomSelect === 'function' && freqSel) syncCustomSelect(freqSel);
+        sync();
+        if (onChangeExtra) onChangeExtra();
+      },
+      onCancel: () => {
+        restoreSnapshot(prevSnap);
+      }
+    });
+  }
+
+  function selectFreqValue(newVal){
+    if (!freqSel) return;
+    if (newVal === 'custom'){
+      const prevSnap = snapshotState();
+      launchCustomModal(prevSnap);
+      return;
+    }
+    freqSel.value = newVal;
+    lastNonCustomFreq = newVal;
+    if (fixedChk) fixedChk.checked = (newVal !== 'never');
+    sync();
+    if (onChangeExtra) onChangeExtra();
+  }
+
+  function openPopover(){
+    if (!fixedFreqBtn || !freqSel) return;
+    if (activeFixedPopoverCtrl === ctrlObj && !fixedFreqPopover.hidden){
+      closeFixedFreqPopover();
+      return;
+    }
+    closeFixedFreqPopover();
+    activeFixedPopoverCtrl = ctrlObj;
+    const curVal = freqSel.value === 'never' ? 'monthly' : freqSel.value;
+    fixedFreqPopover.innerHTML = FIXED_FREQ_OPTIONS.map(opt => {
+      const sel = opt.value === curVal;
+      return `<button type="button" class="cselect-opt ${sel ? 'selected' : ''}" role="option" aria-selected="${sel}" data-freq-opt="${opt.value}">
+        <span class="cselect-opt-left">
+          <span class="cselect-opt-ico">${opt.ico}</span>
+          <span class="cselect-opt-lbl">${opt.label}</span>
+        </span>
+        <svg class="cselect-opt-chk" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+      </button>`;
+    }).join('');
+    fixedFreqPopover.querySelectorAll('[data-freq-opt]').forEach(optBtn => {
+      optBtn.onclick = e => {
+        e.stopPropagation();
+        const chosen = optBtn.dataset.freqOpt;
+        closeFixedFreqPopover();
+        selectFreqValue(chosen);
+      };
+    });
+    fixedFreqBtn.setAttribute('aria-expanded', 'true');
+    fixedFreqPopover.hidden = false;
+    positionPopover();
+    requestAnimationFrame(() => {
+      fixedFreqPopover.classList.add('open');
+      positionPopover();
+    });
   }
 
   function sync(){
-    if (!freqSel || !panel) return;
+    if (!freqSel) return;
     const freq = freqSel.value;
-    if (freq === 'never'){
+    const isActive = freq !== 'never';
+    if (freq !== 'custom') lastNonCustomFreq = freq;
+    if (fixedChk) fixedChk.checked = isActive;
+    if (fixedSelRow) fixedSelRow.hidden = !isActive;
+    syncFixedFreqButton();
+
+    if (!panel) return;
+    const isCustom = freq === 'custom';
+    if (!isActive || !isCustom){
       panel.hidden = true;
-      setBodyExpanded(false);
       return;
     }
     panel.hidden = false;
-    const isCustom = freq === 'custom';
-    if (unitWrap) unitWrap.hidden = !isCustom;
-    if (intWrap) intWrap.hidden = !isCustom;
-
-    const unit = isCustom ? (unitSel?.value || 'month') : (freq === 'weekly' ? 'week' : 'month');
-    if (daysWrap) daysWrap.hidden = !(isCustom && unit === 'week');
-    if (isCustom && unit === 'week' && getSelectedDays().length === 0){
-      const aDate = getAnchorDateFn() || defaultDate();
-      const [ay, am, ad] = aDate.split('-').map(Number);
-      const dow = new Date(Date.UTC(ay, am - 1, ad)).getUTCDay();
-      setSelectedDays([dow]);
-    }
-
-    const hasEndDate = endTypeSel && endTypeSel.value === 'date';
-    if (endDateWrap) endDateWrap.hidden = !hasEndDate;
-    if (hasEndDate && endDateInp && !endDateInp.value){
-      const aDate = getAnchorDateFn() || defaultDate();
-      endDateInp.value = addMonthsToDateStr(aDate, 3);
-    }
+    if (customState.unit === 'week') ensureDefaultDow();
 
     const rule = getRule();
     if (summaryEl){
@@ -4436,72 +4845,101 @@ function createRepeatFormController(prefix, getAnchorDateFn, onChangeExtra){
     if (!freqSel) return;
     if (!rule){
       freqSel.value = 'never';
-      if (unitSel) unitSel.value = 'month';
-      if (intInp) intInp.value = '1';
-      setSelectedDays([]);
-      if (endTypeSel) endTypeSel.value = 'never';
-      if (endDateInp) endDateInp.value = '';
-      setBodyExpanded(false);
+      lastNonCustomFreq = 'never';
+      if (fixedChk) fixedChk.checked = false;
+      customState = { unit: 'week', interval: 2, daysOfWeek: [], endType: 'never', endDate: '', touched: false };
+      if (typeof syncCustomSelect === 'function') syncCustomSelect(freqSel);
       sync();
       return;
     }
-    freqSel.value = rule.freq || 'monthly';
-    if (unitSel) unitSel.value = rule.unit || 'month';
-    if (intInp) intInp.value = String(rule.interval || 1);
+    const rFreq = rule.freq || 'monthly';
+    freqSel.value = rFreq;
+    if (rFreq !== 'custom') lastNonCustomFreq = rFreq;
+    if (fixedChk) fixedChk.checked = true;
+
+    let dows = [];
     if (Array.isArray(rule.daysOfWeek) && rule.daysOfWeek.length){
-      setSelectedDays(rule.daysOfWeek);
+      dows = [...rule.daysOfWeek];
     } else if (anchorDate){
       const [ay, am, ad] = anchorDate.split('-').map(Number);
-      setSelectedDays([new Date(Date.UTC(ay, am - 1, ad)).getUTCDay()]);
-    } else {
-      setSelectedDays([]);
+      dows = [new Date(Date.UTC(ay, am - 1, ad)).getUTCDay()];
     }
-    if (rule.until){
-      if (endTypeSel) endTypeSel.value = 'date';
-      if (endDateInp) endDateInp.value = rule.until;
-    } else {
-      if (endTypeSel) endTypeSel.value = 'never';
-      if (endDateInp) endDateInp.value = '';
-    }
-    setBodyExpanded(rule.freq === 'custom' || !!rule.until);
+    customState = {
+      unit: rule.unit || (rFreq === 'custom' ? 'week' : 'month'),
+      interval: rule.interval || (rFreq === 'custom' ? 2 : 1),
+      daysOfWeek: dows,
+      endType: rule.until ? 'date' : 'never',
+      endDate: rule.until || '',
+      touched: rFreq === 'custom' || !!rule.until
+    };
+    if (typeof syncCustomSelect === 'function') syncCustomSelect(freqSel);
     sync();
   }
 
-  if (freqSel) freqSel.onchange = () => {
-    if (freqSel.value === 'custom'){
-      if (unitSel && !unitSel.dataset.touched) unitSel.value = 'week';
-      if (intInp && (!intInp.value || intInp.value === '1')) intInp.value = '2';
-      setBodyExpanded(true);
-    } else if (freqSel.value === 'weekly' || freqSel.value === 'monthly'){
-      setBodyExpanded(false);
-    }
-    sync();
-    if (onChangeExtra) onChangeExtra();
-  };
-  if (toggleBtn) toggleBtn.onclick = () => setBodyExpanded(!bodyExpanded);
-  if (unitSel) unitSel.onchange = () => { unitSel.dataset.touched = '1'; sync(); };
-  if (intInp) intInp.oninput = sync;
-  if (endTypeSel) endTypeSel.onchange = sync;
-  if (endDateInp) endDateInp.onchange = sync;
-  if (daysBox) daysBox.onclick = e => {
-    const btn = e.target.closest('.rep-day-btn');
-    if (!btn) return;
-    btn.classList.toggle('on');
-    if (getSelectedDays().length === 0) btn.classList.add('on');
-    sync();
-  };
+  if (fixedChk){
+    fixedChk.onchange = () => {
+      if (activeFixedPopoverCtrl === ctrlObj) closeFixedFreqPopover();
+      if (fixedChk.checked){
+        freqSel.value = 'monthly';
+        lastNonCustomFreq = 'monthly';
+      } else {
+        freqSel.value = 'never';
+        lastNonCustomFreq = 'never';
+      }
+      sync();
+      if (onChangeExtra) onChangeExtra();
+    };
+  }
+  if (fixedFreqBtn){
+    fixedFreqBtn.onclick = e => {
+      e.stopPropagation();
+      openPopover();
+    };
+  }
+  if (freqSel && !fixedFreqBtn){
+    freqSel.addEventListener('change', () => {
+      if (freqSel.value === 'custom'){
+        const prevSnap = {
+          freq: lastNonCustomFreq || 'never',
+          custom: { ...customState, daysOfWeek: [...customState.daysOfWeek] }
+        };
+        launchCustomModal(prevSnap);
+      } else {
+        lastNonCustomFreq = freqSel.value;
+        sync();
+        if (onChangeExtra) onChangeExtra();
+      }
+    });
+  }
+  if (panel){
+    panel.onclick = e => {
+      e.preventDefault();
+      e.stopPropagation();
+      launchCustomModal(snapshotState());
+    };
+  }
+  if (toggleBtn){
+    toggleBtn.onclick = e => {
+      e.preventDefault();
+      e.stopPropagation();
+      launchCustomModal(snapshotState());
+    };
+  }
 
-  return {
+  const ctrlObj = {
     getFreq: () => (freqSel ? freqSel.value : 'never'),
     isRepeating: () => !!(freqSel && freqSel.value !== 'never'),
     getRule,
     setFromRule,
     sync,
+    getBtn: () => fixedFreqBtn,
+    positionPopover,
     reset: () => {
-      if (unitSel) delete unitSel.dataset.touched;
+      if (activeFixedPopoverCtrl === ctrlObj) closeFixedFreqPopover();
       setFromRule(null, null);
     }
   };
+  return ctrlObj;
 }
 
 const inInstChk = $('inInstChk');
@@ -4510,12 +4948,34 @@ const inInstCur = $('inInstCur');
 const inInstTot = $('inInstTot');
 const inValLabel = $('inValLabel');
 const inInstHint = $('inInstHint');
+const inValInput = document.querySelector('form[data-kind="in"] input[name="val"]');
+let inInstBaseTotal = null;
+let inInstLastTot = null;
+
+function divideTotalForInstallments(totalVal, totParcels){
+  const n = Math.max(1, parseInt(totParcels, 10) || 1);
+  return Math.round((Number(totalVal) / n) * 100) / 100;
+}
+
+function formatInstallmentHint(totalVal, totParcels){
+  const tot = Math.max(2, parseInt(totParcels, 10) || 2);
+  const cleanTotal = (!isNaN(totalVal) && totalVal > 0) ? totalVal : 0;
+  const perParcela = cleanTotal > 0 ? divideTotalForInstallments(cleanTotal, tot) : 0;
+  return `Parcelado em ${tot}x de ${brl(perParcela)}`;
+}
+
+function onInInstallmentToggle(){
+  if (inInstChk && inInstChk.checked) inRepeatCtrl.reset();
+  syncInFormExtras();
+}
 
 const inRepeatCtrl = createRepeatFormController(
   'in',
   () => document.querySelector('form[data-kind="in"] input[name="date"]')?.value || defaultDate(),
   () => {
-    if (inRepeatCtrl.isRepeating() && inInstChk) inInstChk.checked = false;
+    if (inRepeatCtrl.isRepeating() && inInstChk && inInstChk.checked){
+      inInstChk.checked = false;
+    }
     syncInFormExtras();
   }
 );
@@ -4523,34 +4983,33 @@ const inRepeatCtrl = createRepeatFormController(
 function syncInFormExtras(){
   if (!inInstRow) return;
   const isRep = inRepeatCtrl.isRepeating();
-  if ($('inInstToggleWrap')) $('inInstToggleWrap').hidden = isRep;
-  const isInst = !isRep && !!(inInstChk && inInstChk.checked);
-  if ($('inRepeatWrap')) $('inRepeatWrap').hidden = isInst;
+  if ($('inInstToggleWrap')) $('inInstToggleWrap').hidden = false;
+  const isInst = !!(inInstChk && inInstChk.checked);
+  if ($('inFixedToggleWrap')) $('inFixedToggleWrap').hidden = false;
+  if (isInst && inRepeatCtrl.isRepeating()) inRepeatCtrl.reset();
   if (isRep && inInstChk) inInstChk.checked = false;
   inInstRow.hidden = !isInst;
   if (!isInst && inInstTot) inInstTot.value = '2';
   const tot = Math.max(2, parseInt(inInstTot?.value || '2', 10) || 2);
   if (inInstCur && parseInt(inInstCur.value || '1', 10) > tot) inInstCur.value = String(tot);
-  const cur = Math.max(1, parseInt(inInstCur?.value || '1', 10) || 1);
 
   if (inValLabel){
-    inValLabel.textContent = isInst ? 'Valor da parcela (R$)' : 'Valor (R$)';
+    inValLabel.textContent = 'Valor (R$)';
   }
   if (inInstHint && isInst){
-    const rem = tot - cur;
-    inInstHint.textContent = rem > 0
-      ? `Serão lançadas ${rem + 1} parcelas (${cur}/${tot} até ${tot}/${tot}) nos próximos meses.`
-      : `Última parcela (${cur}/${tot}) será lançada neste mês.`;
+    const totalTyped = parseFloat(inValInput?.value || '');
+    inInstHint.textContent = formatInstallmentHint(totalTyped, tot);
   }
   inRepeatCtrl.sync();
+  if ($('inFixedSelRow')) $('inFixedSelRow').hidden = !inRepeatCtrl.isRepeating();
 }
 
 const inDateInputEl = document.querySelector('form[data-kind="in"] input[name="date"]');
 if (inDateInputEl) inDateInputEl.addEventListener('change', () => inRepeatCtrl.sync());
-if (inInstChk) inInstChk.onchange = () => {
-  if (inInstChk.checked) inRepeatCtrl.reset();
-  syncInFormExtras();
-};
+if (inValInput) inValInput.addEventListener('input', () => {
+  if (inInstChk && inInstChk.checked) syncInFormExtras();
+});
+if (inInstChk) inInstChk.onchange = onInInstallmentToggle;
 if (inInstCur) inInstCur.oninput = syncInFormExtras;
 if (inInstTot) inInstTot.oninput = syncInFormExtras;
 
@@ -4561,12 +5020,22 @@ const outInstCur = $('outInstCur');
 const outInstTot = $('outInstTot');
 const outValLabel = $('outValLabel');
 const outInstHint = $('outInstHint');
+const outValInput = document.querySelector('form[data-kind="out"] input[name="val"]');
+let outInstBaseTotal = null;
+let outInstLastTot = null;
+
+function onOutInstallmentToggle(){
+  if (outInstChk && outInstChk.checked) outRepeatCtrl.reset();
+  syncOutFormExtras();
+}
 
 const outRepeatCtrl = createRepeatFormController(
   'out',
   () => document.querySelector('form[data-kind="out"] input[name="date"]')?.value || defaultDate(),
   () => {
-    if (outRepeatCtrl.isRepeating() && outInstChk) outInstChk.checked = false;
+    if (outRepeatCtrl.isRepeating() && outInstChk && outInstChk.checked){
+      outInstChk.checked = false;
+    }
     syncOutFormExtras();
   }
 );
@@ -4657,27 +5126,25 @@ function updateOutCardBillHint(){
 function syncOutFormExtras(){
   if (!outPayType || !outInstRow) return;
   const isRep = outRepeatCtrl.isRepeating();
-  if ($('outInstToggleWrap')) $('outInstToggleWrap').hidden = isRep;
-  const isInst = !isRep && !!(outInstChk && outInstChk.checked);
-  if ($('outRepeatWrap')) $('outRepeatWrap').hidden = isInst;
+  if ($('outInstToggleWrap')) $('outInstToggleWrap').hidden = false;
+  const isInst = !!(outInstChk && outInstChk.checked);
+  if ($('outFixedToggleWrap')) $('outFixedToggleWrap').hidden = false;
+  if (isInst && outRepeatCtrl.isRepeating()) outRepeatCtrl.reset();
   if (isRep && outInstChk) outInstChk.checked = false;
   outInstRow.hidden = !isInst;
   if (!isInst && outInstTot) outInstTot.value = '2';
   const tot = Math.max(2, parseInt(outInstTot?.value || '2', 10) || 2);
   if (outInstCur && parseInt(outInstCur.value || '1', 10) > tot) outInstCur.value = String(tot);
-  const cur = Math.max(1, parseInt(outInstCur?.value || '1', 10) || 1);
 
   if (outValLabel){
-    outValLabel.textContent = isInst ? 'Valor da parcela (R$)' : 'Valor (R$)';
+    outValLabel.textContent = 'Valor (R$)';
   }
   if (outInstHint && isInst){
-    const rem = tot - cur;
-    const isDeb = outPayType.value !== 'cred';
-    outInstHint.textContent = rem > 0
-      ? `Serão lançadas ${rem + 1} parcelas (${cur}/${tot} até ${tot}/${tot})${isDeb ? ' no Débito/Pix' : ''} nos próximos meses.`
-      : `Última parcela (${cur}/${tot}) será lançada neste mês.`;
+    const totalTyped = parseFloat(outValInput?.value || '');
+    outInstHint.textContent = formatInstallmentHint(totalTyped, tot);
   }
   outRepeatCtrl.sync();
+  if ($('outFixedSelRow')) $('outFixedSelRow').hidden = !outRepeatCtrl.isRepeating();
   updateOutCardBillHint();
 }
 
@@ -4688,10 +5155,10 @@ if (outDateInputEl) outDateInputEl.addEventListener('change', () => {
   outRepeatCtrl.sync();
   updateOutCardBillHint();
 });
-if (outInstChk) outInstChk.onchange = () => {
-  if (outInstChk.checked) outRepeatCtrl.reset();
-  syncOutFormExtras();
-};
+if (outValInput) outValInput.addEventListener('input', () => {
+  if (outInstChk && outInstChk.checked) syncOutFormExtras();
+});
+if (outInstChk) outInstChk.onchange = onOutInstallmentToggle;
 if (outInstCur) outInstCur.oninput = syncOutFormExtras;
 if (outInstTot) outInstTot.oninput = syncOutFormExtras;
 
@@ -4794,15 +5261,20 @@ function resetForms(){
   forms.forEach(f => {
     f.reset();
     f.date.value = defaultDate();
-    f.querySelector('.btn').textContent = 'Adicionar';
+    const subBtn = f.querySelector('button[type="submit"]');
+    if (subBtn) subBtn.textContent = 'Adicionar';
     f.closest('.card').classList.remove('editing');
   });
+  inInstBaseTotal = null;
+  inInstLastTot = null;
   inRepeatCtrl.reset();
   if (inInstChk) inInstChk.checked = false;
   if (inInstCur) inInstCur.value = '1';
   if (inInstTot) inInstTot.value = '2';
   syncInFormExtras();
 
+  outInstBaseTotal = null;
+  outInstLastTot = null;
   outRepeatCtrl.reset();
   if (outInstChk) outInstChk.checked = false;
   if (outInstCur) outInstCur.value = '1';
@@ -4852,21 +5324,18 @@ function syncEditModalExtras(){
   if (!editingItemObj) return;
   const isIn = editingItemObj.kind === 'in';
   const isRep = edRepeatCtrl.isRepeating();
-  $('edInstToggleWrap').hidden = isRep;
-  const isInst = !isRep && !!$('edInstChk').checked;
-  if ($('edRepeatWrap')) $('edRepeatWrap').hidden = isInst;
+  $('edInstToggleWrap').hidden = false;
+  const isInst = !!$('edInstChk').checked;
+  if ($('edRepeatWrap')) $('edRepeatWrap').hidden = false;
   if (isRep && $('edInstChk')) $('edInstChk').checked = false;
   $('edInstRow').hidden = !isInst;
   if (!isInst) $('edInstTot').value = '2';
   const tot = Math.max(2, parseInt($('edInstTot').value || '2', 10) || 2);
   if (parseInt($('edInstCur').value || '1', 10) > tot) $('edInstCur').value = String(tot);
-  const cur = Math.max(1, parseInt($('edInstCur').value || '1', 10) || 1);
-  $('edValLabel').textContent = isInst ? 'Valor da parcela (R$)' : 'Valor (R$)';
+  $('edValLabel').textContent = 'Valor (R$)';
   if (isInst){
-    const rem = tot - cur;
-    $('edInstHint').textContent = rem > 0
-      ? `Parcelas ${cur}/${tot} até ${tot}/${tot} nos próximos meses.`
-      : `Última parcela (${cur}/${tot}) neste mês.`;
+    const totalTyped = parseFloat($('edVal')?.value || '');
+    $('edInstHint').textContent = formatInstallmentHint(totalTyped, tot);
   }
   edRepeatCtrl.sync();
 
@@ -4933,12 +5402,18 @@ function startEdit(i){
   $('editModalKindBadge').className = 'pill ' + (isIn ? 'fix' : (i.type === 'cred' ? 'cred' : 'deb'));
   $('edDescLbl').childNodes[0].textContent = isIn ? 'Entrada ' : 'Gasto ';
 
+  const hasInst = !!(i.instTot && i.instTot > 1);
+  const editTotalVal = hasInst
+    ? ((i.instTotalVal && Math.abs(i.instTotalVal - i.val * i.instTot) < 1)
+        ? i.instTotalVal
+        : Math.round(i.val * i.instTot * 100) / 100)
+    : i.val;
+
   $('edDesc').value = i.desc;
-  $('edVal').value = i.val;
+  $('edVal').value = editTotalVal;
   editingOrigInputDate = (!isIn && i.purchaseDate) ? i.purchaseDate : i.date;
   $('edDate').value = editingOrigInputDate;
 
-  const hasInst = !!(i.instTot && i.instTot > 1);
   const existingRule = !hasInst ? normalizeRepeatRule(i.repeat, editingOrigInputDate, !!i.fixed) : null;
   if (isIn){
     edRepeatCtrl.setFromRule(existingRule, editingOrigInputDate);
@@ -4951,7 +5426,7 @@ function startEdit(i){
     edRepeatCtrl.setFromRule(existingRule, editingOrigInputDate);
     $('edInstChk').checked = hasInst;
     $('edInstCur').value = String(i.instCur || 1);
-    $('edInstTot').value = String(i.instTot || 1);
+    $('edInstTot').value = String(i.instTot || 2);
   }
 
   syncEditModalExtras();
@@ -4970,6 +5445,7 @@ if ($('edInstChk')) $('edInstChk').onchange = () => {
   if ($('edInstChk').checked) edRepeatCtrl.reset();
   syncEditModalExtras();
 };
+if ($('edVal')) $('edVal').oninput = syncEditModalExtras;
 if ($('edInstCur')) $('edInstCur').oninput = syncEditModalExtras;
 if ($('edInstTot')) $('edInstTot').oninput = syncEditModalExtras;
 
@@ -4982,9 +5458,10 @@ if ($('editItemForm')){
 
     const kind = existingItem.kind;
     const rawVal = parseFloat($('edVal').value);
+    const totalInputVal = Math.round(rawVal * 100) / 100;
     const data = {
       desc: $('edDesc').value.trim(),
-      val: Math.round(rawVal * 100) / 100,
+      val: totalInputVal,
       date: $('edDate').value
     };
     let repeatRule = edRepeatCtrl.getRule();
@@ -5003,6 +5480,8 @@ if ($('editItemForm')){
         instCur = Math.min(instTot, Math.max(1, parseInt($('edInstCur').value || '1', 10) || 1));
         data.instCur = instCur;
         data.instTot = instTot;
+        data.instTotalVal = totalInputVal;
+        data.val = divideTotalForInstallments(totalInputVal, instTot);
       }
     } else {
       data.type = $('edType').value;
@@ -5016,6 +5495,8 @@ if ($('editItemForm')){
         instCur = Math.min(instTot, Math.max(1, parseInt($('edInstCur').value || '1', 10) || 1));
         data.instCur = instCur;
         data.instTot = instTot;
+        data.instTotalVal = totalInputVal;
+        data.val = divideTotalForInstallments(totalInputVal, instTot);
       }
       if (data.type === 'cred'){
         const chosenCardId = $('edCardId') ? $('edCardId').value : '';
@@ -5051,10 +5532,13 @@ if ($('editItemForm')){
 
     const currentViewKey = curKey();
     const dateMonthKey = data.date.slice(0, 7);
+    const isCardBillingEdit = !!(kind === 'out' && data.type === 'cred' && data.cardId && data.purchaseDate);
     let keepInCurrentMonth = false;
 
     if (dateMonthKey !== currentViewKey){
-      if (existingItem.viewMonth === currentViewKey && existingItem.date.slice(0, 7) === dateMonthKey){
+      if (isCardBillingEdit){
+        keepInCurrentMonth = false;
+      } else if (existingItem.viewMonth === currentViewKey && existingItem.date.slice(0, 7) === dateMonthKey){
         keepInCurrentMonth = true;
       } else {
         keepInCurrentMonth = await askOtherMonth(data.date, {...ym});
@@ -5064,7 +5548,7 @@ if ($('editItemForm')){
     const wasRepeatSeries = !!(existingItem.repeat || existingItem.fixed) && !(existingItem.instTot && existingItem.instTot > 1);
     let seriesScope = 'single';
     let preEditSiblings = [];
-    if ((existingItem.instTot && existingItem.instTot > 1) || existingItem.seriesId){
+    if ((existingItem.instTot && existingItem.instTot > 1) || existingItem.seriesId || wasRepeatSeries){
       preEditSiblings = findInstallmentSiblings(existingItem);
       if (preEditSiblings.length > 1){
         const scopeChoice = await askInstallmentSeriesScope(
@@ -5077,7 +5561,7 @@ if ($('editItemForm')){
         );
         if (!scopeChoice) return;
         seriesScope = scopeChoice;
-      } else if (instTot > 1 || isFixed){
+      } else if (instTot > 1 || isFixed || wasRepeatSeries){
         seriesScope = 'all';
       }
     } else if (isFixed){
@@ -5097,8 +5581,10 @@ if ($('editItemForm')){
         data.viewMonth = currentViewKey;
       } else {
         delete data.viewMonth;
-        const [y, m] = data.date.split('-').map(Number);
-        ym = {y, m: m - 1};
+        if (isCardBillingEdit || dateMonthKey !== currentViewKey){
+          const [y, m] = data.date.split('-').map(Number);
+          ym = {y, m: m - 1};
+        }
       }
 
       const target = items.find(x => x.id === id);
@@ -5129,6 +5615,7 @@ if ($('editItemForm')){
 
           delete target.instCur;
           delete target.instTot;
+          delete target.instTotalVal;
           if (!keepInCurrentMonth) delete target.viewMonth;
           if (!data.cardId){ delete target.cardId; delete target.purchaseDate; }
           Object.assign(target, data);
@@ -5150,6 +5637,7 @@ if ($('editItemForm')){
           items = items.filter(x => !removeIds.has(x.id));
           delete target.instCur;
           delete target.instTot;
+          delete target.instTotalVal;
           delete target.seriesId;
           delete target.fixed;
           delete target.repeat;
@@ -5183,6 +5671,7 @@ if ($('editItemForm')){
               delete existingP.repeat;
               existingP.desc = data.desc;
               existingP.val = data.val;
+              existingP.instTotalVal = data.instTotalVal;
               existingP.date = pDate;
               existingP.instCur = p;
               existingP.instTot = instTot;
@@ -5205,6 +5694,7 @@ if ($('editItemForm')){
                 kind,
                 desc: data.desc,
                 val: data.val,
+                instTotalVal: data.instTotalVal,
                 date: pDate,
                 paid: false,
                 instCur: p,
@@ -5241,6 +5731,7 @@ if ($('editItemForm')){
         if (instTot <= 1 && !isFixed){
           delete target.instCur;
           delete target.instTot;
+          delete target.instTotalVal;
           delete target.seriesId;
         }
         if (isFixed && !target.seriesId) target.seriesId = target.id;
@@ -5265,7 +5756,8 @@ forms.forEach(f => {
     e.preventDefault();
     const kind = f.dataset.kind;
     const rawVal = parseFloat(f.val.value);
-    const data = {desc: f.desc.value.trim(), val: Math.round(rawVal * 100) / 100, date: f.date.value};
+    const totalInputVal = Math.round(rawVal * 100) / 100;
+    const data = {desc: f.desc.value.trim(), val: totalInputVal, date: f.date.value};
     const repCtrl = kind === 'in' ? inRepeatCtrl : outRepeatCtrl;
     const repeatRule = repCtrl.getRule();
     const isFixed = !!repeatRule;
@@ -5282,6 +5774,8 @@ forms.forEach(f => {
         instCur = Math.min(instTot, Math.max(1, parseInt(f.instCur?.value || '1', 10) || 1));
         data.instCur = instCur;
         data.instTot = instTot;
+        data.instTotalVal = totalInputVal;
+        data.val = divideTotalForInstallments(totalInputVal, instTot);
       }
     } else if (kind === 'out'){
       data.type = f.type.value;
@@ -5295,6 +5789,8 @@ forms.forEach(f => {
         instCur = Math.min(instTot, Math.max(1, parseInt(f.instCur?.value || '1', 10) || 1));
         data.instCur = instCur;
         data.instTot = instTot;
+        data.instTotalVal = totalInputVal;
+        data.val = divideTotalForInstallments(totalInputVal, instTot);
       }
       if (data.type === 'cred'){
         const chosenCardId = $('outCardId') ? $('outCardId').value : '';
@@ -5316,10 +5812,15 @@ forms.forEach(f => {
     const currentViewKey = curKey();
     const dateMonthKey = data.date.slice(0, 7);
     const existingItem = editing ? items.find(x => x.id === editing) : null;
+    const isCardBillingItem = !!(kind === 'out' && data.type === 'cred' && data.cardId && data.purchaseDate);
     let keepInCurrentMonth = false;
 
     if (dateMonthKey !== currentViewKey){
-      if (existingItem && existingItem.viewMonth === currentViewKey && existingItem.date.slice(0, 7) === dateMonthKey){
+      if (isCardBillingItem){
+        // Compra em cartão de crédito vai direto para o mês da fatura calculado pelo fechamento do cartão,
+        // sem perguntar se quer manter no mês anterior ou se tem certeza da data.
+        keepInCurrentMonth = false;
+      } else if (existingItem && existingItem.viewMonth === currentViewKey && existingItem.date.slice(0, 7) === dateMonthKey){
         keepInCurrentMonth = true;
       } else {
         keepInCurrentMonth = await askOtherMonth(data.date, {...ym});
@@ -5502,6 +6003,7 @@ forms.forEach(f => {
               kind,
               desc: data.desc,
               val: data.val,
+              instTotalVal: data.instTotalVal,
               date: nextDate,
               paid: false,
               instCur: p,
@@ -5532,8 +6034,12 @@ forms.forEach(f => {
           );
           const repLabel = formatRepeatBadge(mainNewItem.repeat).toLowerCase();
           toastMsg = extraInMonth > 0
-            ? `${extraInMonth + 1} ocorrências (${repLabel}) lançadas neste mês`
+            ? `${extraInMonth + 1} ocorrências (${repLabel}) lançadas`
             : `${kind === 'in' ? 'Entrada' : 'Gasto'} (${repLabel}) adicionado`;
+        }
+        const realNow = realTodayYm();
+        if (ym.y !== realNow.y || ym.m !== realNow.m){
+          toastMsg += ` em ${shortMonthLabel(ym.y, ym.m, realNow.y)}`;
         }
       }
     }, toastMsg, true);
@@ -5541,13 +6047,10 @@ forms.forEach(f => {
     if (!id && typeof evaluateNotificationPermissionPrompt === 'function'){
       evaluateNotificationPermissionPrompt('first_item');
     }
+    const targetCardId = kind === 'in' ? 'cardIn' : 'cardOut';
+    f.querySelectorAll('input, select').forEach(el => el.blur());
+    closePanel(targetCardId);
     if (window.matchMedia && window.matchMedia('(max-width: 680px)').matches) {
-      if (document.activeElement && typeof document.activeElement.blur === 'function') {
-        document.activeElement.blur();
-      }
-      f.querySelectorAll('input, select').forEach(el => el.blur());
-      const targetCardId = kind === 'in' ? 'cardIn' : 'cardOut';
-      closePanel(targetCardId);
       requestAnimationFrame(() => {
         const cardEl = $(targetCardId);
         const headerEl = document.querySelector('header');
@@ -5557,8 +6060,6 @@ forms.forEach(f => {
           window.scrollTo({ top: Math.max(0, top), behavior: prefs.reduceMotion ? 'auto' : 'smooth' });
         }
       });
-    } else {
-      f.desc.focus();
     }
   };
 });
@@ -6304,6 +6805,7 @@ function isAnyBlockingScreenOpen(){
   const lateEl = $('lateModal');
   const seriesEl = $('seriesDialog');
   const editEl = $('editItemModal');
+  const crEl = $('customRepeatModal');
   const cardsEl = $('cardsModal');
   const payEl = $('ccPayDialog');
   const trashEl = $('trashModal');
@@ -6314,6 +6816,7 @@ function isAnyBlockingScreenOpen(){
     (lateEl && lateEl.classList.contains('show')) ||
     (seriesEl && seriesEl.classList.contains('show')) ||
     (editEl && editEl.classList.contains('show')) ||
+    (crEl && crEl.classList.contains('show')) ||
     (cardsEl && cardsEl.classList.contains('show')) ||
     (payEl && payEl.classList.contains('show')) ||
     (trashEl && trashEl.classList.contains('show')) ||
@@ -6490,37 +6993,107 @@ document.addEventListener('visibilitychange', () => {
   } catch(_) {}
 })();
 
-/* ---------- modal "O que foi adicionado" ---------- */
+/* ---------- Tela "Novidades no DinDin" (estilo iOS · abre 1x por versão) ---------- */
+// Para lançar uma próxima atualização, basta alterar `version` e os itens de `features` abaixo:
+const RELEASE_NOTES = {
+  version: '2.82',
+  title: 'Novidades no DinDin',
+  features: [
+    {
+      color: 'blue',
+      icon: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M7 15h3M14 15h3"/></svg>',
+      title: 'Parcelamento pelo valor total',
+      desc: 'Digite o valor cheio da compra e veja na hora o cálculo de cada parcela lançada nos meses seguintes.'
+    },
+    {
+      color: 'green',
+      icon: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+      title: 'Formulários mais limpos e ágeis',
+      desc: 'Fechamento automático ao salvar, repetição personalizada em popup e aviso rápido ao planejar outros meses.'
+    },
+    {
+      color: 'purple',
+      icon: '<svg viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>',
+      title: 'Faturas flexíveis no cartão',
+      desc: 'Agrupe compras por cartão, registre pagamentos parciais ou jogue o saldo restante para o próximo mês.'
+    },
+    {
+      color: 'amber',
+      icon: '<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+      title: 'Lembretes e Chat Rápido',
+      desc: 'Receba alertas às 7h e 19h para contas próximas do vencimento e lance gastos por mensagem.'
+    }
+  ]
+};
+
+const SEEN_VERSION_KEY = KEY + '-seen-version';
 const whatsNewModal = $('whatsNewModal');
-function openWhatsNew(){
-  toggleSettings(false);
-  const tip = $('wnTipBox');
-  if (tip){
-    tip.innerHTML = currentUser
-      ? '<b>Sincronização na nuvem ativa:</b> Como você está conectado à sua conta, seus lançamentos são salvos automaticamente na nuvem. Se usar o app sem login em outro navegador, lembre-se de usar <b>Exportar backup</b> para não perder nada.'
-      : '<b>Dica importante:</b> Caso ainda não esteja logado em sua conta, seus dados ficam salvos apenas localmente neste navegador. Se abrir o link pelo navegador interno do WhatsApp/Instagram ou trocar de aparelho sem entrar na conta, use <b>Exportar backup</b> para não perder nada.';
+
+function renderReleaseNotesUI(){
+  const verFoot = $('appVersion');
+  if (verFoot) verFoot.textContent = `DinDin · v${RELEASE_NOTES.version}`;
+  const titleEl = $('wnTitle');
+  if (titleEl) titleEl.textContent = RELEASE_NOTES.title;
+  const badgeEl = $('wnVerBadge');
+  if (badgeEl) badgeEl.textContent = `Versão ${RELEASE_NOTES.version}`;
+  const listEl = $('wnFeaturesList');
+  if (listEl){
+    listEl.innerHTML = RELEASE_NOTES.features.map(f => `
+      <div class="wn-ios-row">
+        <div class="wn-ios-ico ${f.color || 'blue'}">${f.icon}</div>
+        <div class="wn-ios-copy">
+          <b>${f.title}</b>
+          <span>${f.desc}</span>
+        </div>
+      </div>
+    `).join('');
   }
-  whatsNewModal.classList.add('show');
-}
-function closeWhatsNew(){
-  whatsNewModal.classList.remove('show');
+  syncWhatsNewMenuPill();
 }
 
+function hasSeenCurrentRelease(){
+  try {
+    return localStorage.getItem(SEEN_VERSION_KEY) === RELEASE_NOTES.version;
+  } catch(_) {
+    return false;
+  }
+}
+
+function markCurrentReleaseSeen(){
+  try { localStorage.setItem(SEEN_VERSION_KEY, RELEASE_NOTES.version); } catch(_) {}
+  syncWhatsNewMenuPill();
+}
+
+function syncWhatsNewMenuPill(){
+  const pill = $('wnMenuPill');
+  if (pill) pill.textContent = hasSeenCurrentRelease() ? '' : 'Novo';
+}
+
+function openWhatsNew(){
+  toggleSettings(false);
+  renderReleaseNotesUI();
+  whatsNewModal.classList.add('show');
+  setTimeout(() => $('closeWhatsNewBtn')?.focus(), 80);
+}
+
+function closeWhatsNew(){
+  whatsNewModal.classList.remove('show');
+  markCurrentReleaseSeen();
+}
+
+renderReleaseNotesUI();
 $('openWhatsNew').onclick = openWhatsNew;
-$('closeWhatsNew').onclick = closeWhatsNew;
 $('closeWhatsNewBtn').onclick = closeWhatsNew;
 whatsNewModal.onclick = e => { if (e.target === whatsNewModal) closeWhatsNew(); };
 $('loadSample').onclick = () => { toggleSettings(false); loadSampleData(); };
-$('wnSampleBtn').onclick = () => { closeWhatsNew(); loadSampleData(); };
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if ($('customRepeatModal')?.classList.contains('show')) return closeCustomRepeatModal(false);
     if ($('editItemModal')?.classList.contains('show')) return closeEditModal();
     if (whatsNewModal.classList.contains('show')) return closeWhatsNew();
-    if (editing) {
-      const activeCard = document.querySelector('.card.editing');
-      if (activeCard) closePanel(activeCard.id);
-    }
+    const activeCard = (document.activeElement && document.activeElement.closest('.card.open')) || document.querySelector('.card.editing, .card.open');
+    if (activeCard) closePanel(activeCard.id);
   }
 });
 
@@ -10083,28 +10656,28 @@ restoreChatFeed();
 function getDoodlePayTypeIcon(val){
   if (val === 'cred'){
     return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="2.5" y="5" width="19" height="14" rx="3.5" fill="rgba(245,158,11,0.16)" stroke="#d97706" stroke-width="2"/>
-      <path d="M2.5 9.5h19" stroke="#d97706" stroke-width="2"/>
-      <rect x="5.5" y="13" width="4" height="2.8" rx="0.8" fill="#d97706"/>
-      <path d="M15.5 14.4h3" stroke="#d97706" stroke-width="2"/>
+      <rect x="2.5" y="5" width="19" height="14" rx="3.5" fill="rgba(128,128,128,0.1)" stroke="var(--muted)" stroke-width="1.9"/>
+      <path d="M2.5 9.5h19" stroke="var(--muted)" stroke-width="1.9"/>
+      <rect x="5.5" y="13" width="4" height="2.8" rx="0.8" fill="var(--muted)"/>
+      <path d="M15.5 14.4h3" stroke="var(--muted)" stroke-width="2"/>
     </svg>`;
   }
   return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 2.8L21.2 12 12 21.2 2.8 12 12 2.8z" fill="rgba(0,168,132,0.16)" stroke="#00a884" stroke-width="2"/>
-    <path d="M8.5 9.5l3.5 3.5 3.5-3.5M8.5 14.5l3.5-3.5 3.5 3.5" stroke="#00a884" stroke-width="2"/>
+    <path d="M12 2.8L21.2 12 12 21.2 2.8 12 12 2.8z" fill="rgba(128,128,128,0.1)" stroke="var(--muted)" stroke-width="1.9"/>
+    <path d="M8.5 9.5l3.5 3.5 3.5-3.5M8.5 14.5l3.5-3.5 3.5 3.5" stroke="var(--muted)" stroke-width="1.9"/>
   </svg>`;
 }
 
 function getDoodleCardIcon(cardVal){
   if (!cardVal){
     return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="2.5" y="5" width="19" height="14" rx="3.5" fill="rgba(245,158,11,0.12)" stroke="#d97706" stroke-width="1.9" stroke-dasharray="3 2.5"/>
-      <path d="M9.5 12h5" stroke="#d97706" stroke-width="2"/>
+      <rect x="2.5" y="5" width="19" height="14" rx="3.5" fill="rgba(128,128,128,0.1)" stroke="var(--muted)" stroke-width="1.9" stroke-dasharray="3 2.5"/>
+      <path d="M9.5 12h5" stroke="var(--muted)" stroke-width="2"/>
     </svg>`;
   }
   if (cardVal === '__none__'){
     return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="2.5" y="5" width="19" height="14" rx="3.5" fill="rgba(128,128,128,0.12)" stroke="var(--muted)" stroke-width="1.9"/>
+      <rect x="2.5" y="5" width="19" height="14" rx="3.5" fill="rgba(128,128,128,0.1)" stroke="var(--muted)" stroke-width="1.9"/>
       <line x1="4.5" y1="19.5" x2="19.5" y2="4.5" stroke="var(--muted)" stroke-width="2"/>
     </svg>`;
   }
@@ -10121,25 +10694,25 @@ function getDoodleCardIcon(cardVal){
 function getDoodleRepeatIcon(freqVal){
   if (freqVal === 'weekly'){
     return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="4.5" width="18" height="16" rx="3.5" fill="rgba(26,115,232,0.14)" stroke="var(--primary)" stroke-width="2"/>
-      <path d="M8 2.8v3.4M16 2.8v3.4M3 9.5h18" stroke="var(--primary)" stroke-width="2"/>
-      <path d="M7.5 14h9" stroke="var(--primary)" stroke-width="2.2"/>
+      <rect x="3" y="4.5" width="18" height="16" rx="3.5" fill="rgba(128,128,128,0.1)" stroke="var(--muted)" stroke-width="1.9"/>
+      <path d="M8 2.8v3.4M16 2.8v3.4M3 9.5h18" stroke="var(--muted)" stroke-width="1.9"/>
+      <path d="M7.5 14h9" stroke="var(--muted)" stroke-width="2"/>
     </svg>`;
   }
   if (freqVal === 'monthly'){
     return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="17 2 21 6 17 10" stroke="#137333" stroke-width="2.1"/>
-      <path d="M3 11.5V9.5a3.5 3.5 0 0 1 3.5-3.5H21" stroke="#137333" stroke-width="2.1"/>
-      <polyline points="7 22 3 18 7 14" stroke="#137333" stroke-width="2.1"/>
-      <path d="M21 12.5v2a3.5 3.5 0 0 1-3.5 3.5H3" stroke="#137333" stroke-width="2.1"/>
+      <polyline points="17 2 21 6 17 10" stroke="var(--muted)" stroke-width="1.9"/>
+      <path d="M3 11.5V9.5a3.5 3.5 0 0 1 3.5-3.5H21" stroke="var(--muted)" stroke-width="1.9"/>
+      <polyline points="7 22 3 18 7 14" stroke="var(--muted)" stroke-width="1.9"/>
+      <path d="M21 12.5v2a3.5 3.5 0 0 1-3.5 3.5H3" stroke="var(--muted)" stroke-width="1.9"/>
     </svg>`;
   }
   if (freqVal === 'custom'){
     return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <line x1="4" y1="7" x2="20" y2="7" stroke="#a855f7" stroke-width="2.1"/>
-      <circle cx="9" cy="7" r="2.6" fill="var(--surface)" stroke="#a855f7" stroke-width="2.1"/>
-      <line x1="4" y1="17" x2="20" y2="17" stroke="#a855f7" stroke-width="2.1"/>
-      <circle cx="15" cy="17" r="2.6" fill="var(--surface)" stroke="#a855f7" stroke-width="2.1"/>
+      <line x1="4" y1="7" x2="20" y2="7" stroke="var(--muted)" stroke-width="1.9"/>
+      <circle cx="9" cy="7" r="2.6" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.9"/>
+      <line x1="4" y1="17" x2="20" y2="17" stroke="var(--muted)" stroke-width="1.9"/>
+      <circle cx="15" cy="17" r="2.6" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.9"/>
     </svg>`;
   }
   return `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -10351,9 +10924,7 @@ enhanceCustomSelect('outPayType', getDoodlePayTypeIcon);
 enhanceCustomSelect('outCardId', getDoodleCardIcon);
 enhanceCustomSelect('edType', getDoodlePayTypeIcon);
 enhanceCustomSelect('edCardId', getDoodleCardIcon);
-enhanceCustomSelect('inRepeatFreq', getDoodleRepeatIcon);
-enhanceCustomSelect('outRepeatFreq', getDoodleRepeatIcon);
-enhanceCustomSelect('edRepeatFreq', getDoodleRepeatIcon);
+
 
 // Inicializa imediatamente a interface antes de qualquer chamada de rede
 updateTrashBadge();
@@ -10547,9 +11118,18 @@ unboxDemoCheck.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter'){ e.pre
 
 if ($('openUnboxMenu')) $('openUnboxMenu').onclick = openOnboarding;
 
-// Exibe o unboxing imediatamente se for a primeira visita do usuário
-if (!isOnboardingDone()){
+// Exibe o unboxing para novos usuários OU a tela estilo iOS "Novidades" 1 única vez após atualização
+const forceWhatsNewPreview = (() => {
+  try { return new URLSearchParams(window.location.search).get('preview') === 'novidades'; } catch(_) { return false; }
+})();
+
+if (forceWhatsNewPreview){
+  openWhatsNew();
+} else if (!isOnboardingDone()){
+  markCurrentReleaseSeen();
   openOnboarding();
+} else if (!hasSeenCurrentRelease() && !(chatView && chatView.classList.contains('show'))){
+  openWhatsNew();
 }
 
 if (sb){
@@ -10593,7 +11173,11 @@ if (sb){
       const nowMs = Date.now();
       if (nowMs - lastVisibilityPullAt > 2500){
         lastVisibilityPullAt = nowMs;
-        if (hasUnsyncedChanges) syncAllToCloud(false);
+        if (hasUnsyncedChanges || cloudSyncTimer) {
+          clearTimeout(cloudSyncTimer);
+          cloudSyncTimer = null;
+          syncAllToCloud(false);
+        }
         else if (nowMs - lastLocalWriteAt >= 4000) pullFromCloud(false, false);
       }
     }
@@ -10617,7 +11201,7 @@ if (sb){
         initialAuthChecked = true;
         let ack = false;
         try { ack = sessionStorage.getItem(GUEST_ACK_KEY) === '1'; } catch(_) {}
-        if (!ack && !unboxOverlay.classList.contains('show') && !chatView.classList.contains('show')) openAuthModal('login');
+        if (!ack && !unboxOverlay.classList.contains('show') && !whatsNewModal.classList.contains('show') && !chatView.classList.contains('show')) openAuthModal('login');
       }
     }
     initialAuthChecked = true;
@@ -10625,7 +11209,7 @@ if (sb){
 } else {
   let ack = false;
   try { ack = sessionStorage.getItem(GUEST_ACK_KEY) === '1'; } catch(_) {}
-  if (!ack && !unboxOverlay.classList.contains('show') && !chatView.classList.contains('show')) openAuthModal('login');
+  if (!ack && !unboxOverlay.classList.contains('show') && !whatsNewModal.classList.contains('show') && !chatView.classList.contains('show')) openAuthModal('login');
 }
 
 </script>
