@@ -1705,6 +1705,10 @@ try {
           </span>
         </label>
         <div id="pushPermNote" style="padding:2px 10px 6px;font-size:11.5px;color:var(--muted);line-height:1.35;display:none"></div>
+        <button type="button" class="s-item" id="testNotifBtn" role="menuitem" style="font-size:12.5px;padding:7px 10px;color:var(--muted)">
+          <svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M22 17H2l3-4v-5a7 7 0 0 1 14 0v5l3 4z"/><path d="M9.5 21a2.5 2.5 0 0 0 5 0"/></svg>
+          <span>Testar notificação</span>
+        </button>
         <label class="s-tog-row mob-only-tog" title="Enviar itens já recebidos e pagos para o fim das listas">
           <span class="s-tog-lbl">
             <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>
@@ -1758,7 +1762,7 @@ try {
           <span>O que foi adicionado</span>
           <span class="new-pill">Novo</span>
         </button>
-        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.73</div>
+        <div class="s-ver-foot" id="appVersion" title="Versão atual carregada">DinDin · v2.74</div>
         <input type="file" id="file" accept=".json" hidden>
       </div>
     </div>
@@ -2387,7 +2391,7 @@ try {
   <div class="wn-modal-box">
     <div class="wn-hero">
       <div>
-        <span class="wn-ver">Versão 2.73 · Novidades</span>
+        <span class="wn-ver">Versão 2.74 · Novidades</span>
         <h3 id="wnTitle">O que foi adicionado</h3>
         <p>Melhorias recentes de organização e uso no celular e no computador.</p>
       </div>
@@ -6148,6 +6152,53 @@ $('optPushEnabled').onchange = async e => {
     toast('Lembretes pausados');
   }
 };
+
+async function triggerLocalTestNotification(){
+  toggleSettings(false);
+  if (!('Notification' in window)){
+    return toast('Este navegador não suporta notificações');
+  }
+  let perm = Notification.permission;
+  if (perm === 'default'){
+    try {
+      perm = await Notification.requestPermission();
+    } catch(_) {
+      perm = Notification.permission;
+    }
+  }
+  updatePushUiState();
+  if (perm !== 'granted'){
+    return toast('Permissão de notificação não concedida neste aparelho');
+  }
+
+  const title = 'DinDin';
+  const body = 'Teste: Fatura do cartão vence amanhã — R$ 120,00';
+  const targetUrl = `./?month=${encodeURIComponent(curKey())}`;
+
+  try {
+    if ('serviceWorker' in navigator){
+      const swUrl = new URL('./sw.js', window.location.href).href;
+      const reg = await navigator.serviceWorker.register(swUrl);
+      const readyReg = await navigator.serviceWorker.ready.catch(() => reg);
+      if (readyReg && typeof readyReg.showNotification === 'function'){
+        await readyReg.showNotification(title, {
+          body,
+          tag: 'dindin-local-test',
+          renotify: true,
+          data: { url: targetUrl }
+        });
+        return toast('Notificação de teste disparada neste aparelho');
+      }
+    }
+    new Notification(title, { body });
+    toast('Notificação de teste disparada neste aparelho');
+  } catch(err) {
+    console.warn('Falha no teste local de notificação:', err);
+    toast('Não foi possível exibir a notificação neste contexto');
+  }
+}
+
+if ($('testNotifBtn')) $('testNotifBtn').onclick = triggerLocalTestNotification;
 
 // Abre mês indicado na URL (?month=YYYY-MM) quando o usuário toca numa notificação push
 (function applyDeepLinkMonth(){
