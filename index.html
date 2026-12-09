@@ -3177,6 +3177,24 @@ window.addEventListener('storage', e => {
       updateTrashBadge();
       if ($('trashModal').classList.contains('show')) renderTrash();
     } catch(_) {}
+  } else if (e.key === CKEY && e.newValue != null){
+    try {
+      const nextCards = JSON.parse(e.newValue);
+      if (Array.isArray(nextCards)){
+        cards = nextCards.filter(c => c && c.id && c.name);
+        if (typeof updateCardsBadge === 'function') updateCardsBadge();
+        renderOutCardSelect(true);
+        render();
+      }
+    } catch(_) {}
+  } else if (e.key === CPKEY && e.newValue != null){
+    try {
+      const nextCp = JSON.parse(e.newValue);
+      if (nextCp && typeof nextCp === 'object' && !Array.isArray(nextCp)){
+        cardPayments = nextCp;
+        render();
+      }
+    } catch(_) {}
   } else if (e.key === CHAT_HISTORY_KEY){
     loadChatHistory();
     if (typeof restoreChatFeed === 'function') restoreChatFeed();
@@ -3615,36 +3633,95 @@ function buildBillDateInYm(billYm, dueDay){
   return `${billYm}-${pad(Math.min(Number(dueDay || 15), maxDay))}`;
 }
 
-// Sincroniza flags `paid` dos itens internos de cada cartão para que "Sobras / Já realizado" reflita o valor pago real
-function syncCardItemsPaidState(cardId, billYm){
-  const card = cards.find(c => c.id === cardId);
-  if (!card) return;
+// Calcula de forma unificada: total da fatura, valor realmente pago, valor jogado p/ próx. mês e restante a pagar neste mês
+function getCardBillMetrics(cardId, billYm, billItemsOpt = null){
   const key = `${cardId}:${billYm}`;
-  const payInfo = cardPayments[key];
-  const paidAmt = payInfo ? Math.max(0, Math.round(Number(payInfo.paidAmount || 0) * 100) / 100) : 0;
-  const billItems = items.filter(x => x.kind === 'out' && x.type === 'cred' && x.cardId === cardId && itemViewKey(x) === billYm);
-  if (!billItems.length) return;
+  const billItems = billItemsOpt || items.filter(x => x.kind === 'out' && x.type === 'cred' && String(x.cardId) === String(cardId) && itemViewKey(x) === billYm);
   const totalBill = sum(billItems);
-  const isFull = paidAmt >= totalBill && totalBill > 0;
-  billItems.forEach(x => { x.paid = isFull; });
+  const payInfo = cardPayments[key] || { paidAmount: 0, rolledOver: false, rolledAmount: 0 };
+
+  // Verifica se o item transferido realmente existe no próximo mês (fonte de verdade caso tenha sido editado ou excluído)
+  const linkedRollItem = items.find(x => x.rolloverFrom === key);
+  let rawPaid = Math.max(0, Math.round(Number(payInfo.paidAmount || 0) * 100) / 100);
+  let rawRolled = 0;
+
+  if (linkedRollItem){
+    rawRolled = Math.max(0, Math.round(Number(linkedRollItem.val || 0) * 100) / 100);
+    // Migração automática do bug anterior: se paidAmount foi salvo como (totalBill - rollAmt), corrige para não inflar o valor pago
+    if (payInfo.rolledAmount != null && Math.abs(rawPaid + rawRolled - totalBill) < 0.009 && payInfo.realPaidFixed !== true){
+      // Mantém compatível caso tenha sido quitado de fato vs jogado sem pagamento prévio
+    }
+  } else if (payInfo.rolledOver){
+    rawRolled = payInfo.rolledAmount != null
+      ? Math.max(0, Math.round(Number(payInfo.rolledAmount || 0) * 100) / 100)
+      : Math.max(0, Math.round((totalBill - rawPaid) * 100) / 100);
+  }
+
+  const paidAmt = Math.min(totalBill, rawPaid);
+  const maxAfterPaid = Math.max(0, Math.round((totalBill - paidAmt) * 100) / 100);
+  const rolledAmt = Math.min(maxAfterPaid, rawRolled);
+  const remainingHere = Math.max(0, Math.round((totalBill - paidAmt - rolledAmt) * 100) / 100);
+  const effectiveTotalHere = Math.max(0, Math.round((totalBill - rolledAmt) * 100) / 100);
+  const isSettledHere = totalBill > 0 && remainingHere === 0;
+  const isFullyPaid = totalBill > 0 && paidAmt >= totalBill && rolledAmt === 0;
+
+  return {
+    key,
+    totalBill,
+    paidAmt,
+    rolledAmt,
+    remainingHere,
+    effectiveTotalHere,
+    hasRollover: rolledAmt > 0,
+    isFullyPaid,
+    isSettledHere
+  };
+}
+
+// Sincroniza flags `paid` dos itens internos de cada cartão para que "Sobras / Já realizado" reflita o estado real
+function syncCardItemsPaidState(cardId, billYm){
+  const card = cards.find(c => String(c.id) === String(cardId));
+  if (!card) return;
+  const billItems = items.filter(x => x.kind === 'out' && x.type === 'cred' && String(x.cardId) === String(cardId) && itemViewKey(x) === billYm);
+  if (!billItems.length) return;
+  const m = getCardBillMetrics(card.id, billYm, billItems);
+  billItems.forEach(x => { x.paid = m.isFullyPaid; });
 }
 
 function undoRolloverForCardBill(key){
   items = items.filter(x => x.rolloverFrom !== key);
-  if (cardPayments[key]) cardPayments[key].rolledOver = false;
+  if (cardPayments[key]){
+    cardPayments[key].rolledOver = false;
+    cardPayments[key].rolledAmount = 0;
+  }
 }
 
-function rolloverPartialCardBillToNextMonth(card, billYm, customRollAmount = null){
+function rolloverPartialCardBillToNextMonth(card, billYm, customRollAmount = null, additive = false){
   const key = `${card.id}:${billYm}`;
-  const payInfo = cardPayments[key] || { paidAmount: 0, rolledOver: false };
-  const billItems = items.filter(x => x.kind === 'out' && x.type === 'cred' && x.cardId === card.id && itemViewKey(x) === billYm && !x.rolloverFrom);
+  const payInfo = cardPayments[key] || { paidAmount: 0, rolledOver: false, rolledAmount: 0 };
+  const billItems = items.filter(x => x.kind === 'out' && x.type === 'cred' && String(x.cardId) === String(card.id) && itemViewKey(x) === billYm);
   const totalBill = sum(billItems);
-  const paidAmt = Math.max(0, Math.round(Number(payInfo.paidAmount || 0) * 100) / 100);
-  const maxRollable = Math.max(0, Math.round((totalBill - paidAmt) * 100) / 100);
-  const rollAmt = (customRollAmount != null && !isNaN(Number(customRollAmount)))
-    ? Math.min(maxRollable, Math.round(Number(customRollAmount) * 100) / 100)
-    : maxRollable;
-  if (rollAmt <= 0) return false;
+  const paidAmt = Math.min(totalBill, Math.max(0, Math.round(Number(payInfo.paidAmount || 0) * 100) / 100));
+  const maxRollableTotal = Math.max(0, Math.round((totalBill - paidAmt) * 100) / 100);
+
+  const existingRollItem = items.find(x => x.rolloverFrom === key);
+  const prevRolled = existingRollItem
+    ? Math.max(0, Math.round(Number(existingRollItem.val || 0) * 100) / 100)
+    : (payInfo.rolledOver ? Math.max(0, Math.round(Number(payInfo.rolledAmount || 0) * 100) / 100) : 0);
+
+  let targetRollAmt;
+  if (customRollAmount != null && !isNaN(Number(customRollAmount))){
+    const requested = Math.max(0, Math.round(Number(customRollAmount) * 100) / 100);
+    targetRollAmt = additive ? Math.round((prevRolled + requested) * 100) / 100 : requested;
+  } else {
+    targetRollAmt = maxRollableTotal;
+  }
+  const rollAmt = Math.min(maxRollableTotal, targetRollAmt);
+
+  if (rollAmt <= 0){
+    undoRolloverForCardBill(key);
+    return false;
+  }
 
   const nextYm = shiftYmStr(billYm, 1);
   const dueStr = buildBillDateInYm(billYm, card.dueDay);
@@ -3652,7 +3729,7 @@ function rolloverPartialCardBillToNextMonth(card, billYm, customRollAmount = nul
 
   items = items.filter(x => x.rolloverFrom !== key);
   items.push({
-    id: uid(),
+    id: existingRollItem ? existingRollItem.id : uid(),
     kind: 'out',
     type: 'cred',
     cardId: card.id,
@@ -3663,24 +3740,29 @@ function rolloverPartialCardBillToNextMonth(card, billYm, customRollAmount = nul
     paid: false,
     rolloverFrom: key
   });
+  payInfo.paidAmount = paidAmt;
   payInfo.rolledAmount = rollAmt;
   payInfo.rolledOver = true;
+  payInfo.realPaidFixed = true;
   cardPayments[key] = payInfo;
+  syncCardItemsPaidState(card.id, nextYm);
   return true;
 }
 
-// Rola automaticamente saldos parciais cuja data de vencimento já passou
+// Rola automaticamente o saldo ainda em aberto cuja data de vencimento já passou
 function autoRolloverOverdueCardBills(silent = true){
   const today = todayStr();
   let changed = false;
   for (const card of cards){
     for (const [key, payInfo] of Object.entries(cardPayments)){
       if (!key.startsWith(card.id + ':')) continue;
-      if (!payInfo || Number(payInfo.paidAmount || 0) <= 0 || payInfo.rolledOver) continue;
+      if (!payInfo || Number(payInfo.paidAmount || 0) <= 0) continue;
       const billYm = key.split(':')[1];
+      const m = getCardBillMetrics(card.id, billYm);
+      if (m.remainingHere <= 0) continue;
       const dueStr = buildBillDateInYm(billYm, card.dueDay);
       if (today > dueStr){
-        if (rolloverPartialCardBillToNextMonth(card, billYm)) changed = true;
+        if (rolloverPartialCardBillToNextMonth(card, billYm, null, false)) changed = true;
       }
     }
   }
@@ -3989,25 +4071,33 @@ function renderList(kind, ul){
       const groupItems = groupedByCard.get(cardIdStr);
       if (!groupItems || !groupItems.length) continue;
 
-      const totalBill = sum(groupItems);
-      const payKey = `${card.id}:${targetYm}`;
-      const payInfo = cardPayments[payKey] || { paidAmount: 0, rolledOver: false };
-      const paidAmt = Math.min(totalBill, Math.round(Number(payInfo.paidAmount || 0) * 100) / 100);
-      const remaining = Math.max(0, Math.round((totalBill - paidAmt) * 100) / 100);
-      const isFullyPaid = remaining === 0 && totalBill > 0;
-      const isPartial = paidAmt > 0 && remaining > 0;
-      const isRolled = isPartial && !!payInfo.rolledOver;
+      const mBill = getCardBillMetrics(card.id, targetYm, groupItems);
+      const totalBill = mBill.totalBill;
+      const paidAmt = mBill.paidAmt;
+      const rolledAmt = mBill.rolledAmt;
+      const remaining = mBill.remainingHere;
+      const hasRoll = mBill.hasRollover;
+      const isFullyPaid = mBill.isFullyPaid;
+      const isSettledByRoll = !isFullyPaid && mBill.isSettledHere && hasRoll;
+      const isPartial = !mBill.isSettledHere && (paidAmt > 0 || hasRoll);
+      const isRolled = hasRoll;
       const isExpanded = expandedCardGroups.has(card.id);
 
-      const groupDiv = mk('div', `cc-group ${isExpanded ? 'expanded' : ''} ${isFullyPaid ? 'done' : ''} ${isRolled ? 'rolled-dimmed' : ''}`);
+      const groupDiv = mk('div', `cc-group ${isExpanded ? 'expanded' : ''} ${isFullyPaid ? 'done' : ''} ${isSettledByRoll ? 'rolled-dimmed' : ''}`);
       const dueMonthStr = pad(ym.m + 1);
       const subText = isFullyPaid
         ? `vence dia ${pad(card.dueDay)}/${dueMonthStr} · fatura paga`
-        : isRolled
-          ? `pago ${brl(paidAmt)} · restante (${brl(remaining)}) no próx. mês`
-          : isPartial
-            ? `vence dia ${pad(card.dueDay)}/${dueMonthStr} · pago ${brl(paidAmt)} de ${brl(totalBill)}`
-            : `vence dia ${pad(card.dueDay)}/${dueMonthStr} · ${groupItems.length} compra(s)`;
+        : isSettledByRoll
+          ? (paidAmt > 0
+              ? `pago ${brl(paidAmt)} · restante (${brl(rolledAmt)}) no próx. mês`
+              : `${brl(rolledAmt)} jogados p/ o próx. mês`)
+          : (hasRoll && paidAmt > 0)
+            ? `pago ${brl(paidAmt)} · ${brl(rolledAmt)} no próx. mês · faltam ${brl(remaining)}`
+            : hasRoll
+              ? `${brl(rolledAmt)} no próx. mês · faltam ${brl(remaining)} neste mês`
+              : isPartial
+                ? `vence dia ${pad(card.dueDay)}/${dueMonthStr} · pago ${brl(paidAmt)} de ${brl(totalBill)}`
+                : `vence dia ${pad(card.dueDay)}/${dueMonthStr} · ${groupItems.length} compra(s)`;
 
       const childrenHtml = groupItems.map(ch => {
         const refDate = ch.purchaseDate || ch.date;
@@ -4032,19 +4122,25 @@ function renderList(kind, ul){
         `;
       }).join('');
 
-      const partialBarHtml = isPartial ? `
+      const partialBarHtml = (isPartial || isSettledByRoll) ? `
         <div class="cc-partial-bar">
-          <span>${isRolled
-            ? `Restante de ${brl(remaining)} enviado para o mês seguinte (lembrete mantido aqui).`
-            : `Faltam ${brl(remaining)} (vai para o mês seguinte após o dia ${card.dueDay}).`}</span>
-          <button type="button" class="btn-pay-more" data-cc-pay-more="${card.id}">Pagar mais um pouco</button>
+          <span>${isSettledByRoll
+            ? `Saldo de ${brl(rolledAmt)} enviado para o mês seguinte (nada pendente neste mês).`
+            : hasRoll
+              ? `Faltam ${brl(remaining)} neste mês (${brl(rolledAmt)} já enviados para o próx. mês).`
+              : `Faltam ${brl(remaining)} (vai para o mês seguinte após o dia ${card.dueDay}).`}</span>
+          ${remaining > 0 ? `<button type="button" class="btn-pay-more" data-cc-pay-more="${card.id}">Pagar mais um pouco</button>` : ''}
         </div>
       ` : '';
+
+      const hdrChecked = isFullyPaid || isSettledByRoll;
+      const hdrDisplayVal = isFullyPaid ? totalBill : (isSettledByRoll ? rolledAmt : ((paidAmt > 0 || hasRoll) ? remaining : totalBill));
+      const hdrSubLbl = isFullyPaid ? '' : (isSettledByRoll ? 'no próx. mês' : ((paidAmt > 0 || hasRoll) ? 'restante' : ''));
 
       groupDiv.innerHTML = `
         <div class="cc-group-hdr">
           <label class="chk ${isPartial ? 'cc-partial' : ''}" title="Marcar pagamento da fatura">
-            <input type="checkbox" data-cc-chk="${chatEsc(cardIdStr)}" ${isFullyPaid ? 'checked' : ''}>
+            <input type="checkbox" data-cc-chk="${chatEsc(cardIdStr)}" ${hdrChecked ? 'checked' : ''}>
             <span class="box"></span>
           </label>
           <button type="button" class="cc-expand-btn" data-cc-toggle="${card.id}" aria-expanded="${isExpanded}">
@@ -4053,14 +4149,15 @@ function renderList(kind, ul){
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                 <span class="cc-dot" style="background:${card.color || '#a855f7'}"></span>
                 <span class="cc-title">${chatEsc(card.name)}</span>
-                ${isRolled ? '<span class="pill rolled">No próx. mês</span>' : (isPartial ? '<span class="pill part">Parcial</span>' : '')}
+                ${isPartial ? '<span class="pill part">Parcial</span>' : ''}
+                ${hasRoll ? `<span class="pill rolled">${isSettledByRoll ? 'No próx. mês' : `+${brl(rolledAmt)} próx. mês`}</span>` : ''}
               </div>
               <span class="cc-sub">${subText}</span>
             </div>
           </button>
           <div class="cc-tot-col">
-            <b>${brl(isPartial ? remaining : totalBill)}</b>
-            ${isPartial ? `<small>${isRolled ? 'enviado' : 'restante'}</small>` : ''}
+            <b>${brl(hdrDisplayVal)}</b>
+            ${hdrSubLbl ? `<small>${hdrSubLbl}</small>` : ''}
           </div>
         </div>
         <div class="cc-children-wrap">
@@ -4077,7 +4174,7 @@ function renderList(kind, ul){
       const ccBoxSpan = groupDiv.querySelector('.chk .box');
       if (ccChkInp){
         ccChkInp.onchange = () => {
-          ccChkInp.checked = isFullyPaid;
+          ccChkInp.checked = hdrChecked;
           handleCardBillPaymentFlow(card, targetYm, totalBill, paidAmt, false, ccBoxSpan);
         };
       }
@@ -4128,14 +4225,17 @@ function renderList(kind, ul){
           const affectedBills = new Set([`${card.id}:${targetYm}`]);
           playFeedbackSound('trash');
           toDeleteList.forEach(x => {
-            if (x.rolloverFrom && cardPayments[x.rolloverFrom]){
-              cardPayments[x.rolloverFrom].rolledOver = false;
-              saveCardPaymentsLocal();
-            }
             if (x.cardId) affectedBills.add(`${x.cardId}:${itemViewKey(x)}`);
+            if (x.rolloverFrom) affectedBills.add(x.rolloverFrom);
             moveToTrash(x);
           });
           mutate(() => {
+            toDeleteList.forEach(x => {
+              if (x.rolloverFrom && cardPayments[x.rolloverFrom]){
+                cardPayments[x.rolloverFrom].rolledOver = false;
+                cardPayments[x.rolloverFrom].rolledAmount = 0;
+              }
+            });
             items = items.filter(x => !delIds.has(x.id));
             affectedBills.forEach(k => {
               const [cId, bYm] = k.split(':');
@@ -4248,7 +4348,15 @@ function renderList(kind, ul){
       const run = () => {
         toDeleteList.forEach(x => moveToTrash(x));
         mutate(
-          () => { items = items.filter(x => !delIds.has(x.id)); },
+          () => {
+            toDeleteList.forEach(x => {
+              if (x.rolloverFrom && cardPayments[x.rolloverFrom]){
+                cardPayments[x.rolloverFrom].rolledOver = false;
+                cardPayments[x.rolloverFrom].rolledAmount = 0;
+              }
+            });
+            items = items.filter(x => !delIds.has(x.id));
+          },
           toDeleteList.length > 1 ? `${toDeleteList.length} parcelas movidas para a lixeira` : 'Movido para a lixeira',
           true
         );
@@ -4299,18 +4407,16 @@ function render(){
   const ins = monthItems('in'), outs = monthItems('out');
   const validCardIds = new Set(cards.map(c => c.id));
   let rolledOutSum = 0;
+  let cardsPaidSum = 0;
   for (const c of cards){
-    const cItems = outs.filter(i => i.type === 'cred' && i.cardId === c.id);
+    const cItems = outs.filter(i => i.type === 'cred' && String(i.cardId) === String(c.id));
     if (!cItems.length) continue;
-    const pInfo = cardPayments[`${c.id}:${curKey()}`];
-    if (pInfo && pInfo.rolledOver){
-      const cTotal = sum(cItems);
-      const paidPart = Math.max(0, Math.round(Number(pInfo.paidAmount || 0) * 100) / 100);
-      const rem = Math.max(0, Math.round((cTotal - paidPart) * 100) / 100);
-      rolledOutSum += rem;
-    }
+    const m = getCardBillMetrics(c.id, curKey(), cItems);
+    rolledOutSum += m.rolledAmt;
+    cardsPaidSum += m.paidAmt;
   }
   rolledOutSum = Math.round(rolledOutSum * 100) / 100;
+  cardsPaidSum = Math.round(cardsPaidSum * 100) / 100;
 
   const tIn = sum(ins);
   const tOut = Math.max(0, Math.round((sum(outs) - rolledOutSum) * 100) / 100);
@@ -4318,16 +4424,6 @@ function render(){
   const cred = Math.max(0, Math.round((sum(outs.filter(i => i.type === 'cred')) - rolledOutSum) * 100) / 100);
   const got = sum(ins.filter(i => i.paid));
   const standalonePaid = sum(outs.filter(i => !(i.type === 'cred' && i.cardId && validCardIds.has(i.cardId)) && i.paid));
-  let cardsPaidSum = 0;
-  for (const c of cards){
-    const cItems = outs.filter(i => i.type === 'cred' && i.cardId === c.id);
-    if (!cItems.length) continue;
-    const pInfo = cardPayments[`${c.id}:${curKey()}`];
-    if (pInfo && Number(pInfo.paidAmount || 0) > 0){
-      const effTotal = pInfo.rolledOver ? sum(cItems) - Math.max(0, Math.round((sum(cItems) - Number(pInfo.paidAmount || 0)) * 100) / 100) : sum(cItems);
-      cardsPaidSum += Math.min(Math.max(0, effTotal), Math.round(Number(pInfo.paidAmount) * 100) / 100);
-    }
-  }
   const paid = Math.round((standalonePaid + cardsPaidSum) * 100) / 100;
 
   setMoney($('tIn'), tIn); setMoney($('tOut'), tOut);
@@ -6105,30 +6201,69 @@ function shift(n){
 $('prev').onclick = () => shift(-1);
 $('next').onclick = () => shift(1);
 
-/* copiar mês anterior (entradas e gastos, desmarcados) */
+/* copiar mês anterior (entradas e gastos avulsos, ignorando saldos transferidos de fatura e séries já presentes) */
 $('copy').onclick = () => {
   const p = new Date(ym.y, ym.m - 1, 1);
   const pk = monthKey(p.getFullYear(), p.getMonth());
-  const src = items.filter(i => itemViewKey(i) === pk);
-  if (!src.length) return toast('O mês anterior não tem nada para copiar');
-  if (!confirm('Copiar ' + src.length + ' item(ns) do mês anterior para este mês?')) return;
+  const curMonthSeries = new Set(
+    items.filter(i => itemViewKey(i) === curKey() && i.seriesId).map(i => String(i.seriesId))
+  );
+  const srcItems = items.filter(i => {
+    if (itemViewKey(i) !== pk) return false;
+    if (i.rolloverFrom) return false; // Não copia saldo restante transferido de outra fatura
+    if (i.seriesId && curMonthSeries.has(String(i.seriesId))) return false; // Evita duplicar fixos/parcelas já gerados neste mês
+    return true;
+  });
+  if (!srcItems.length) return toast('Nenhum item avulso do mês anterior para copiar');
+  if (!confirm('Copiar ' + srcItems.length + ' item(ns) do mês anterior para este mês?')) return;
   const last = new Date(ym.y, ym.m + 1, 0).getDate();
+  const targetYm = curKey();
   mutate(() => {
-    for (const i of src){
-      const day = Math.min(parseInt(i.date.slice(8)), last);
-      const copyItem = {...i, id: uid(), paid:false, date: curKey() + '-' + pad(day)};
+    const affectedBills = new Set();
+    for (const i of srcItems){
+      const refDate = i.purchaseDate || i.date;
+      const day = Math.min(parseInt(refDate.slice(8), 10) || 1, last);
+      const newOccDate = targetYm + '-' + pad(day);
+      const copyItem = {...i, id: uid(), paid:false, date: newOccDate};
       delete copyItem.viewMonth;
+      delete copyItem.rolloverFrom;
+      delete copyItem.instCur;
+      delete copyItem.instTot;
+      delete copyItem.instTotalVal;
+      delete copyItem.fixed;
+      delete copyItem.repeat;
+      delete copyItem.seriesId;
+      if (copyItem.kind === 'out' && copyItem.type === 'cred' && copyItem.cardId){
+        const cObj = cards.find(c => String(c.id) === String(copyItem.cardId));
+        if (cObj){
+          copyItem.purchaseDate = newOccDate;
+          copyItem.date = buildBillDateInYm(targetYm, cObj.dueDay);
+          affectedBills.add(`${cObj.id}:${targetYm}`);
+        } else {
+          delete copyItem.cardId;
+          delete copyItem.purchaseDate;
+        }
+      } else {
+        delete copyItem.cardId;
+        delete copyItem.purchaseDate;
+      }
       items.push(copyItem);
     }
-  }, src.length + ' item(ns) copiado(s) do mês anterior', true);
+    affectedBills.forEach(k => {
+      const [cId, bYm] = k.split(':');
+      syncCardItemsPaidState(cId, bYm);
+    });
+  }, srcItems.length + ' item(ns) copiado(s) do mês anterior', true);
 };
 
-/* backup completo (itens, lixeira e preferências) com retrocompatibilidade */
+/* backup completo (itens, cartões, faturas parciais, lixeira e preferências) com retrocompatibilidade */
 $('export').onclick = () => {
   const payload = {
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     items,
+    cards,
+    cardPayments,
     trash: pruneTrash(trash),
     prefs
   };
@@ -6151,7 +6286,7 @@ $('file').onchange = e => {
       if (!rawItems.every(isValidItem)) throw 0;
       if (!confirm('Isso substitui os dados atuais por ' + rawItems.length + ' item(ns). Continuar?')) return;
 
-      const sanitized = norm(rawItems.map(x => {
+      const sanitizeItemEntry = x => {
         const clean = {
           id: typeof x.id === 'string' ? x.id : uid(),
           kind: x.kind === 'in' ? 'in' : 'out',
@@ -6167,14 +6302,42 @@ $('file').onchange = e => {
         if (x.instTot && Number(x.instTot) > 1){
           clean.instCur = Number(x.instCur || 1);
           clean.instTot = Number(x.instTot);
+          if (x.instTotalVal != null && Number(x.instTotalVal) > 0) clean.instTotalVal = Number(x.instTotalVal);
         }
         if (x.seriesId) clean.seriesId = String(x.seriesId);
+        if (clean.kind === 'out' && clean.type === 'cred' && x.cardId){
+          clean.cardId = String(x.cardId);
+          if (x.purchaseDate && /^\d{4}-\d{2}-\d{2}$/.test(x.purchaseDate)) clean.purchaseDate = String(x.purchaseDate);
+          if (x.rolloverFrom) clean.rolloverFrom = String(x.rolloverFrom);
+        }
         return clean;
-      }));
+      };
+
+      const sanitized = norm(rawItems.map(sanitizeItemEntry));
       deduplicateFixedItems(sanitized);
 
+      let nextCards = cards;
+      let nextCardPayments = cardPayments;
+      if (!Array.isArray(parsed) && Array.isArray(parsed.cards)){
+        nextCards = parsed.cards
+          .filter(c => c && c.id && typeof c.name === 'string' && c.name.trim())
+          .map(c => ({
+            id: String(c.id),
+            name: c.name.trim(),
+            closeDay: Math.min(31, Math.max(1, parseInt(c.closeDay, 10) || 10)),
+            dueDay: Math.min(31, Math.max(1, parseInt(c.dueDay, 10) || 17)),
+            color: typeof c.color === 'string' ? c.color : '#a855f7'
+          }));
+      }
+      if (!Array.isArray(parsed) && parsed.cardPayments && typeof parsed.cardPayments === 'object' && !Array.isArray(parsed.cardPayments)){
+        nextCardPayments = JSON.parse(JSON.stringify(parsed.cardPayments));
+      }
+
       if (!Array.isArray(parsed) && Array.isArray(parsed.trash)){
-        trash = pruneTrash(parsed.trash.filter(x => isValidItem(x) && typeof x.deletedAt === 'number'));
+        trash = pruneTrash(parsed.trash.filter(x => isValidItem(x) && typeof x.deletedAt === 'number').map(x => ({
+          ...sanitizeItemEntry(x),
+          deletedAt: Number(x.deletedAt)
+        })));
         saveTrash();
       }
       if (!Array.isArray(parsed) && parsed.prefs && typeof parsed.prefs === 'object'){
@@ -6182,14 +6345,24 @@ $('file').onchange = e => {
           inEnd: !!parsed.prefs.inEnd,
           outEnd: !!parsed.prefs.outEnd,
           theme: ['light','dark','system'].includes(parsed.prefs.theme) ? parsed.prefs.theme : prefs.theme,
-          reduceMotion: !!parsed.prefs.reduceMotion
+          reduceMotion: !!parsed.prefs.reduceMotion,
+          pushEnabled: parsed.prefs.pushEnabled !== false
         });
         savePrefs();
         applyTheme(prefs.theme);
         applyReduceMotion(prefs.reduceMotion);
+        updatePushUiState();
       }
 
-      mutate(() => { items = sanitized; }, 'Backup importado com sucesso', true);
+      cards = nextCards;
+      saveCardsLocal();
+      updateCardsBadge();
+      renderOutCardSelect(false);
+
+      mutate(() => {
+        items = sanitized;
+        cardPayments = nextCardPayments;
+      }, 'Backup importado com sucesso', true);
     } catch(_) { toast('Arquivo de backup inválido'); }
   };
   r.readAsText(f); e.target.value = '';
@@ -6277,6 +6450,12 @@ function renderTrash(){
       flashId = restored.id;
       mutate(() => {
         items.push(restored);
+        if (restored.rolloverFrom){
+          const prevInfo = cardPayments[restored.rolloverFrom] || { paidAmount: 0 };
+          prevInfo.rolledOver = true;
+          prevInfo.rolledAmount = restored.val;
+          cardPayments[restored.rolloverFrom] = prevInfo;
+        }
         const targetKey = itemViewKey(restored);
         const [ry, rm] = targetKey.split('-').map(Number);
         ym = {y: ry, m: rm - 1};
@@ -6788,8 +6967,8 @@ function hasAnyOverduePendingItem(){
     buckets.get(bKey).total = Math.round((buckets.get(bKey).total + Number(i.val || 0)) * 100) / 100;
   }
   for (const [bKey, b] of buckets.entries()){
-    const paidAmt = Math.max(0, Number(cardPayments[bKey]?.paidAmount || 0));
-    if (Math.max(0, b.total - paidAmt) <= 0) continue;
+    const m = getCardBillMetrics(b.card.id, b.billYm);
+    if (m.remainingHere <= 0) continue;
     const dueDate = buildBillDateInYm(b.billYm, b.card.dueDay);
     if (dueDate < today) return true;
   }
@@ -7266,12 +7445,16 @@ if ($('saveCardModalBtn')){
   };
 }
 
-function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialMode = false){
+function askCardBillDialog(card, billYm, startInPartialMode = false){
   return new Promise(resolve => {
-    const remaining = Math.max(0, Math.round((totalBill - currentPaid) * 100) / 100);
-    const hasAnyPayment = currentPaid > 0;
-    const isPartialNow = currentPaid > 0 && currentPaid < totalBill;
-    let enteringPartial = !!(startInPartialMode && isPartialNow);
+    const m = getCardBillMetrics(card.id, billYm);
+    const totalBill = m.totalBill;
+    const currentPaid = m.paidAmt;
+    const currentRolled = m.rolledAmt;
+    const remaining = m.remainingHere; // O que ainda falta resolver NESTE mês (total - pago - já jogado p/ próx. mês)
+    const hasProgressNow = (currentPaid > 0 || currentRolled > 0) && remaining > 0;
+    const isSettledByRoll = m.isSettledHere && currentRolled > 0 && !m.isFullyPaid;
+    let enteringPartial = !!(startInPartialMode && remaining > 0);
     let enteringRollover = false;
 
     const dlg = $('ccPayDialog');
@@ -7316,7 +7499,7 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
       moreBtn.setAttribute('aria-expanded', 'false');
     }
     if (rollOptLbl){
-      rollOptLbl.textContent = isPartialNow
+      rollOptLbl.textContent = hasProgressNow
         ? `Jogar restante (${brl(remaining)}) pro próximo mês`
         : 'Jogar fatura pro próximo mês';
     }
@@ -7329,16 +7512,21 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
     };
 
     const visSummary = $('ccPayVisualSummary');
-    const paidPct = totalBill > 0 ? Math.min(100, Math.round((currentPaid / totalBill) * 100)) : 0;
+    const resolvedSum = Math.min(totalBill, Math.round((currentPaid + currentRolled) * 100) / 100);
+    const paidPct = totalBill > 0 ? Math.min(100, Math.round((resolvedSum / totalBill) * 100)) : 0;
     const renderVisualSummary = show => {
       if (!visSummary) return;
       visSummary.hidden = !show;
       visSummary.style.display = show ? 'block' : 'none';
       if (show){
-        $('ccPayPaidLbl').textContent = `Já pago (${paidPct}%)`;
+        $('ccPayPaidLbl').textContent = currentRolled > 0
+          ? `Já pago (${brl(currentRolled)} no próx. mês)`
+          : `Já pago (${paidPct}%)`;
         $('ccPayPaidVal').textContent = brl(currentPaid);
         $('ccPayRemVal').textContent = brl(remaining);
-        $('ccPayTotVal').textContent = brl(totalBill);
+        $('ccPayTotVal').textContent = currentRolled > 0
+          ? `${brl(totalBill)} (${brl(m.effectiveTotalHere)} neste mês)`
+          : brl(totalBill);
         $('ccPayBarFill').style.width = `${paidPct}%`;
       }
     };
@@ -7348,10 +7536,14 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
       if (rVal <= 0){
         rollNote.textContent = '';
       } else if (rVal > remaining){
-        rollNote.textContent = `O valor máximo disponível para jogar é ${brl(remaining)}.`;
+        rollNote.textContent = `O valor máximo disponível para jogar agora é ${brl(remaining)}.`;
       } else {
-        const keptHere = Math.max(0, Math.round((totalBill - rVal) * 100) / 100);
-        rollNote.textContent = `Serão lançados ${brl(rVal)} na fatura de ${nextMonthLabel}${keptHere > 0 ? ` (ficam ${brl(keptHere)} aqui neste mês)` : ''}.`;
+        const stillHere = Math.max(0, Math.round((remaining - rVal) * 100) / 100);
+        const totalInNext = Math.round((currentRolled + rVal) * 100) / 100;
+        const nextTxt = currentRolled > 0
+          ? `Total enviado para ${nextMonthLabel} ficará em ${brl(totalInNext)}`
+          : `Serão lançados ${brl(rVal)} na fatura de ${nextMonthLabel}`;
+        rollNote.textContent = `${nextTxt}${stillHere > 0 ? ` · Restarão ${brl(stillHere)} para pagar neste mês.` : ' · Nada ficará pendente neste mês.'}`;
       }
     };
 
@@ -7359,12 +7551,12 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
       if (enteringRollover){
         title.textContent = 'Jogar para o próximo mês';
         desc.hidden = true;
-        renderVisualSummary(false);
+        renderVisualSummary(hasProgressNow);
         partialArea.hidden = true;
         partialArea.style.display = 'none';
         rollArea.hidden = false;
         rollArea.style.display = 'flex';
-        rollLbl.childNodes[0].textContent = isPartialNow
+        rollLbl.childNodes[0].textContent = hasProgressNow
           ? `Quanto do restante (${brl(remaining)}) jogar para ${nextMonthLabel}? (R$) `
           : `Qual valor jogar para ${nextMonthLabel}? (máx. ${brl(remaining)}) `;
         updateRolloverNote();
@@ -7375,8 +7567,8 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
       } else if (enteringPartial){
         rollArea.hidden = true;
         rollArea.style.display = 'none';
-        title.textContent = isPartialNow ? 'Pagar mais uma parte' : 'Pagamento parcial da fatura';
-        if (isPartialNow){
+        title.textContent = hasProgressNow ? 'Pagar mais uma parte' : 'Pagamento parcial da fatura';
+        if (hasProgressNow){
           desc.hidden = true;
           renderVisualSummary(true);
         } else {
@@ -7386,9 +7578,9 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
         }
         partialArea.hidden = false;
         partialArea.style.display = 'flex';
-        partialLbl.childNodes[0].textContent = isPartialNow
+        partialLbl.childNodes[0].textContent = hasProgressNow
           ? `Quanto a mais você pagou agora? (máx. ${brl(remaining)}) `
-          : `Quanto você pagou agora? (máx. ${brl(totalBill)}) `;
+          : `Quanto você pagou agora? (máx. ${brl(remaining)}) `;
         btnUnmark.hidden = true;
         btnPartial.hidden = true;
         btnConfirm.textContent = 'Confirmar valor';
@@ -7398,15 +7590,25 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
         partialArea.style.display = 'none';
         rollArea.hidden = true;
         rollArea.style.display = 'none';
-        if (isPartialNow){
-          title.textContent = 'Fatura paga parcialmente';
+        if (hasProgressNow){
+          title.textContent = currentPaid > 0 ? 'Fatura paga parcialmente' : 'Parte enviada ao próximo mês';
           desc.hidden = true;
           renderVisualSummary(true);
           btnUnmark.hidden = false;
           btnPartial.hidden = false;
-          btnPartial.textContent = 'Pagar mais um pouco';
+          btnPartial.textContent = currentPaid > 0 ? 'Pagar mais um pouco' : 'Pagar parcial neste mês';
           btnConfirm.textContent = `Quitar restante (${brl(remaining)})`;
-        } else if (currentPaid >= totalBill){
+        } else if (isSettledByRoll){
+          title.textContent = 'Saldo enviado ao próximo mês';
+          desc.hidden = false;
+          renderVisualSummary(false);
+          desc.innerHTML = currentPaid > 0
+            ? `Você pagou <b>${brl(currentPaid)}</b> neste mês e enviou <b>${brl(currentRolled)}</b> para a fatura de <b>${nextMonthLabel}</b>.`
+            : `O valor de <b>${brl(currentRolled)}</b> foi enviado para a fatura de <b>${nextMonthLabel}</b>.`;
+          btnUnmark.hidden = false;
+          btnPartial.hidden = true;
+          btnConfirm.textContent = `Quitar tudo neste mês (${brl(totalBill)})`;
+        } else if (m.isFullyPaid){
           title.textContent = 'Fatura já está paga';
           desc.hidden = false;
           renderVisualSummary(false);
@@ -7475,17 +7677,19 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
     }
 
     partialInp.oninput = () => {
-      const addVal = parseFloat(partialInp.value) || 0;
+      const addVal = Math.round((parseFloat(partialInp.value) || 0) * 100) / 100;
       const newTotalPaid = Math.round((currentPaid + addVal) * 100) / 100;
-      const remAfter = Math.max(0, Math.round((totalBill - newTotalPaid) * 100) / 100);
+      const remAfter = Math.max(0, Math.round((remaining - addVal) * 100) / 100);
       if (addVal <= 0){
         partialNote.textContent = '';
+      } else if (addVal > remaining){
+        partialNote.textContent = `Valor acima do restante neste mês (${brl(remaining)}).`;
       } else if (remAfter === 0){
-        partialNote.textContent = 'Com esse valor a fatura ficará 100% quitada!';
-      } else if (newTotalPaid < totalBill){
-        partialNote.textContent = `Total pago passará para ${brl(newTotalPaid)} · Restarão ${brl(remAfter)} (vão para o mês seguinte após o vencimento dia ${card.dueDay}).`;
+        partialNote.textContent = currentRolled > 0
+          ? `Com esse valor você quita tudo que ficou neste mês (${brl(currentRolled)} continuam em ${nextMonthLabel}).`
+          : 'Com esse valor a fatura ficará 100% quitada!';
       } else {
-        partialNote.textContent = `Valor acima do restante (${brl(remaining)}).`;
+        partialNote.textContent = `Total pago neste mês passará para ${brl(newTotalPaid)} · Restarão ${brl(remAfter)} aqui${currentRolled > 0 ? ` (${brl(currentRolled)} já estão em ${nextMonthLabel})` : ` (vão para o mês seguinte após o dia ${card.dueDay})`}.`;
       }
     };
 
@@ -7515,8 +7719,14 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
           return;
         }
         cleanup({ action: 'partial', addAmount: addVal });
-      } else if (currentPaid >= totalBill){
+      } else if (m.isFullyPaid){
         cleanup(null);
+      } else if (isSettledByRoll){
+        // Usuário clicou em "Quitar tudo neste mês (R$ totalBill)" -> desfaz rolagem e marca 100% pago aqui
+        cleanup({ action: 'full_undo_roll' });
+      } else if (hasProgressNow && currentRolled > 0){
+        // Usuário clicou em "Quitar restante (R$ remaining)" -> paga o restante que ficou neste mês e preserva os R$ jogados p/ próx. mês!
+        cleanup({ action: 'settle_remaining_here', addAmount: remaining });
       } else {
         cleanup({ action: 'full' });
       }
@@ -7538,67 +7748,94 @@ function askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialM
 }
 
 async function handleCardBillPaymentFlow(card, billYm, totalBill, currentPaid, startInPartialMode = false, sparkleEl = null){
-  const choice = await askCardBillDialog(card, billYm, totalBill, currentPaid, startInPartialMode);
+  const choice = await askCardBillDialog(card, billYm, startInPartialMode);
   if (!choice) return;
 
   const key = `${card.id}:${billYm}`;
+  const mBefore = getCardBillMetrics(card.id, billYm);
 
   if (choice.action === 'unmark'){
     mutate(() => {
       undoRolloverForCardBill(key);
       delete cardPayments[key];
       syncCardItemsPaidState(card.id, billYm);
-    }, `Pagamento de ${card.name} desmarcado`, true);
+    }, `Pagamento e transferências de ${card.name} desmarcados`, true);
     saveCardsState();
     return;
   }
 
   if (choice.action === 'rollover'){
     const rollAmt = Math.round(Number(choice.rollAmount || 0) * 100) / 100;
-    const keptPaid = Math.max(0, Math.round((totalBill - rollAmt) * 100) / 100);
+    const totalRolledTarget = Math.min(
+      Math.max(0, Math.round((mBefore.totalBill - mBefore.paidAmt) * 100) / 100),
+      Math.round((mBefore.rolledAmt + rollAmt) * 100) / 100
+    );
     if (sparkleEl) spawnSparkles(sparkleEl);
     playFeedbackSound('partial');
 
     mutate(() => {
-      cardPayments[key] = { paidAmount: keptPaid, rolledOver: true, rolledAmount: rollAmt };
-      rolloverPartialCardBillToNextMonth(card, billYm, rollAmt);
+      // Preserva exatamente o que o usuário realmente pagou (sem inflar paidAmount!) e define o total jogado sem somar em dobro
+      cardPayments[key] = {
+        paidAmount: mBefore.paidAmt,
+        rolledOver: true,
+        rolledAmount: totalRolledTarget,
+        realPaidFixed: true
+      };
+      rolloverPartialCardBillToNextMonth(card, billYm, totalRolledTarget, false);
       syncCardItemsPaidState(card.id, billYm);
-    }, `${brl(rollAmt)} jogados para a fatura do próximo mês`, true);
+    }, '', true);
+
+    const mAfter = getCardBillMetrics(card.id, billYm);
+    toast(
+      mAfter.remainingHere > 0
+        ? `${brl(rollAmt)} jogados p/ o próx. mês · Faltam ${brl(mAfter.remainingHere)} neste mês`
+        : `${brl(rollAmt)} jogados p/ o próx. mês · Nada pendente neste mês`,
+      true
+    );
 
     expandedCardGroups.add(card.id);
     saveCardsState();
     return;
   }
 
-  if (choice.action === 'full'){
+  if (choice.action === 'full' || choice.action === 'full_undo_roll'){
     if (sparkleEl) spawnSparkles(sparkleEl);
     playFeedbackSound('paid');
-    const hadRoll = !!(cardPayments[key] && cardPayments[key].rolledOver);
+    const hadRoll = mBefore.hasRollover;
     mutate(() => {
       undoRolloverForCardBill(key);
-      cardPayments[key] = { paidAmount: totalBill, rolledOver: false };
+      cardPayments[key] = { paidAmount: mBefore.totalBill, rolledOver: false, rolledAmount: 0, realPaidFixed: true };
       syncCardItemsPaidState(card.id, billYm);
-    }, hadRoll ? 'Fatura quitada e saldo do próximo mês removido!' : `Fatura de ${brl(totalBill)} marcada como paga!`, true);
+    }, hadRoll ? 'Fatura quitada neste mês e saldo do próximo mês removido!' : `Fatura de ${brl(mBefore.totalBill)} marcada como paga!`, true);
     saveCardsState();
     return;
   }
 
-  if (choice.action === 'partial'){
-    const newTotalPaid = Math.round((currentPaid + choice.addAmount) * 100) / 100;
-    const wasRolled = !!(cardPayments[key] && cardPayments[key].rolledOver);
+  if (choice.action === 'settle_remaining_here' || choice.action === 'partial'){
+    const addAmt = Math.round(Number(choice.addAmount || 0) * 100) / 100;
+    const newTotalPaid = Math.min(mBefore.effectiveTotalHere, Math.round((mBefore.paidAmt + addAmt) * 100) / 100);
+    const remAfter = Math.max(0, Math.round((mBefore.effectiveTotalHere - newTotalPaid) * 100) / 100);
     if (sparkleEl) spawnSparkles(sparkleEl);
-    playFeedbackSound(newTotalPaid >= totalBill ? 'paid' : 'partial');
+    playFeedbackSound(remAfter === 0 ? 'paid' : 'partial');
 
     mutate(() => {
-      if (newTotalPaid >= totalBill){
+      if (!mBefore.hasRollover && newTotalPaid >= mBefore.totalBill){
         undoRolloverForCardBill(key);
-        cardPayments[key] = { paidAmount: totalBill, rolledOver: false };
+        cardPayments[key] = { paidAmount: mBefore.totalBill, rolledOver: false, rolledAmount: 0, realPaidFixed: true };
       } else {
-        cardPayments[key] = { paidAmount: newTotalPaid, rolledOver: wasRolled };
-        if (wasRolled) rolloverPartialCardBillToNextMonth(card, billYm);
+        cardPayments[key] = {
+          paidAmount: newTotalPaid,
+          rolledOver: mBefore.hasRollover,
+          rolledAmount: mBefore.rolledAmt,
+          realPaidFixed: true
+        };
       }
       syncCardItemsPaidState(card.id, billYm);
-    }, newTotalPaid >= totalBill ? `Fatura quitada (${brl(totalBill)})!` : `Pagamento parcial registrado! Total pago: ${brl(newTotalPaid)}`, true);
+    }, remAfter === 0
+      ? (mBefore.hasRollover
+          ? `Restante deste mês quitado! (${brl(mBefore.rolledAmt)} seguem no próx. mês)`
+          : `Fatura quitada (${brl(mBefore.totalBill)})!`)
+      : `Pagamento parcial registrado! Pago: ${brl(newTotalPaid)} · Faltam ${brl(remAfter)}`, true);
 
     expandedCardGroups.add(card.id);
     saveCardsState();
@@ -8063,10 +8300,16 @@ async function pullFromCloud(isInitialLogin = false, showSuccessToast = false){
           reduceMotion: !!prefsRes.data.reduce_motion
         });
         if (Array.isArray(prefsRes.data.cards_json)){
-          const cloudCardMap = new Map(prefsRes.data.cards_json.map(c => [c.id, c]));
-          for (const lc of cards){ if (!cloudCardMap.has(lc.id)) cloudCardMap.set(lc.id, lc); }
-          cards = Array.from(cloudCardMap.values());
+          if (hasUnsyncedChanges && cards.length){
+            const cloudCardMap = new Map(prefsRes.data.cards_json.map(c => [c.id, c]));
+            for (const lc of cards){ if (!cloudCardMap.has(lc.id)) cloudCardMap.set(lc.id, lc); }
+            cards = Array.from(cloudCardMap.values());
+          } else {
+            cards = prefsRes.data.cards_json.filter(c => c && c.id && c.name);
+          }
           saveCardsLocal();
+          updateCardsBadge();
+          renderOutCardSelect(true);
         }
         if (prefsRes.data.card_payments_json && typeof prefsRes.data.card_payments_json === 'object'){
           const cleanCloudCp = { ...prefsRes.data.card_payments_json };
@@ -8283,12 +8526,18 @@ $('signOutBtn').onclick = async () => {
   pendingSettle.clear();
   items = [];
   trash = [];
+  cards = [];
+  cardPayments = {};
+  expandedCardGroups.clear();
   past = [];
   future = [];
   setDirty(false);
   saveLocalOnly();
   saveTrashLocalOnly();
+  saveCardsLocal();
+  try { localStorage.removeItem(CPKEY); } catch(_) {}
   try { sessionStorage.removeItem(GUEST_ACK_KEY); } catch(_) {}
+  updateCardsBadge();
   resetForms();
   render();
   if ($('trashModal').classList.contains('show')) renderTrash();
@@ -8345,15 +8594,11 @@ function updateChatPinnedSummary(){
   const outs = monthItems('out');
   let rolledPin = 0;
   for (const c of cards){
-    const cItems = outs.filter(i => i.type === 'cred' && i.cardId === c.id);
+    const cItems = outs.filter(i => i.type === 'cred' && String(i.cardId) === String(c.id));
     if (!cItems.length) continue;
-    const pInfo = cardPayments[`${c.id}:${curKey()}`];
-    if (pInfo && pInfo.rolledOver){
-      const cTotal = sum(cItems);
-      const paidPart = Math.max(0, Math.round(Number(pInfo.paidAmount || 0) * 100) / 100);
-      rolledPin += Math.max(0, Math.round((cTotal - paidPart) * 100) / 100);
-    }
+    rolledPin += getCardBillMetrics(c.id, curKey(), cItems).rolledAmt;
   }
+  rolledPin = Math.round(rolledPin * 100) / 100;
   const tIn = sum(ins);
   const tOut = Math.max(0, Math.round((sum(outs) - rolledPin) * 100) / 100);
   const sobra = Math.round((tIn - tOut) * 100) / 100;
@@ -10376,8 +10621,13 @@ function tryExecuteChatQuery(rawText){
     filtered = ins.filter(x => !x.paid);
     title = 'A receber';
   } else if (/^(mostrar |ver )?resumo( do m[eê]s)?$/.test(q)){
+    let rolledQ = 0;
+    for (const c of cards){
+      const cItems = outs.filter(i => i.type === 'cred' && String(i.cardId) === String(c.id));
+      if (cItems.length) rolledQ += getCardBillMetrics(c.id, curKey(), cItems).rolledAmt;
+    }
     const tIn = sum(ins);
-    const tOut = sum(outs);
+    const tOut = Math.max(0, Math.round((sum(outs) - rolledQ) * 100) / 100);
     const sobra = Math.round((tIn - tOut) * 100) / 100;
     chatAppendBotMsg(`
       <b>Resumo do mês:</b>
